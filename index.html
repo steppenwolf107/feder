@@ -32,6 +32,8 @@
   --doc-heading-font: var(--doc-font);
   --doc-size: 11;
   --pt: 1.53px;
+  --page-text-w: 694px;
+  --page-min-h: 1287px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -268,26 +270,54 @@ button, select, input { font: inherit; color: inherit; }
 }
 body.outline-open .outline { display: block; }
 .outline h3 {
+  padding-left: 0.5rem !important;
   font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
   color: var(--muted); font-weight: 600; padding: 0 0.5rem 0.5rem;
 }
+.ol-item { display: flex; align-items: center; border-radius: 6px; position: relative; }
+.ol-item.dragging { opacity: 0.4; }
+.ol-item .grip {
+  flex-shrink: 0; width: 22px; align-self: stretch; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); cursor: grab; touch-action: none; opacity: 0.45; user-select: none; -webkit-user-select: none;
+}
+.ol-item:hover .grip { opacity: 1; }
+@media (pointer: coarse) { .ol-item .grip { width: 30px; opacity: 0.8; } }
+.ol-item .grip svg { width: 12px; height: 12px; }
+.ol-item .grip.disabled { visibility: hidden; }
+.ol-drop { height: 2px; background: var(--accent); border-radius: 2px; margin: -1px 0; position: relative; z-index: 2; }
+.ol-ghost {
+  position: fixed; z-index: 80; pointer-events: none; padding: 0.4rem 0.7rem; border-radius: 6px;
+  background: var(--chrome); border: 1px solid var(--accent); box-shadow: var(--shadow); font-size: 0.85rem;
+  max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body.dragging-outline, body.dragging-outline * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 .outline button {
-  display: block; width: 100%; text-align: left; background: none; border: none;
+  display: block; width: 100%; text-align: left; background: none; border: none; min-width: 0;
   padding: 0.42rem 0.5rem; border-radius: 6px; font-size: 0.85rem; cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   -webkit-tap-highlight-color: transparent;
 }
 .outline button:hover { background: var(--accent-soft); }
 .outline button.current { color: var(--accent); }
-.outline .l1 { font-weight: 600; }
-.outline .l2 { padding-left: 1.2rem; }
-.outline .l3 { padding-left: 1.9rem; color: var(--muted); }
-.outline .l4 { padding-left: 2.6rem; color: var(--muted); font-size: 0.8rem; }
-.outline .l3.current, .outline .l4.current { color: var(--accent); }
+.outline .l1 button { font-weight: 600; }
+.outline .l2 { padding-left: 0.8rem; }
+.outline .l3 { padding-left: 1.5rem; }
+.outline .l3 button { color: var(--muted); }
+.outline .l4 { padding-left: 2.2rem; }
+.outline .l4 button { color: var(--muted); font-size: 0.8rem; }
+.outline button.current { color: var(--accent) !important; }
 .outline .empty { font-size: 0.82rem; color: var(--muted); padding: 0.3rem 0.5rem; line-height: 1.45; }
 @media (max-width: 1000px) {
   .outline { position: absolute; left: 0; top: 0; bottom: 0; z-index: 40; box-shadow: var(--shadow); }
 }
+
+/* ---------- Colour split buttons ---------- */
+.split { display: inline-flex; align-items: center; border-radius: 6px; }
+.split:hover { background: var(--accent-soft); }
+.split .tool.split-main { border-radius: 6px 0 0 6px; padding-right: 0.25rem; min-width: 34px; }
+.split .tool.split-arrow { border-radius: 0 6px 6px 0; min-width: 20px; padding: 0 0.2rem; color: var(--muted); }
+.split .tool.split-arrow svg { width: 12px; height: 12px; }
+@media (pointer: coarse) { .split .tool.split-arrow { min-width: 26px; } }
 
 /* ---------- Colour buttons & popover ---------- */
 .color-glyph { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; font-weight: 700; font-size: 15px; font-family: Georgia, serif; }
@@ -316,14 +346,14 @@ body.outline-open .outline { display: block; }
   font-family: var(--sans); font-size: 0.82rem; font-weight: 500; color: var(--muted);
 }
 .doc-title:focus { color: var(--ink); }
-body.page-view .doc-title { max-width: calc(694px + 2 * var(--page-pad)); }
+body.page-view .doc-title { max-width: calc(var(--page-text-w) + 2 * var(--page-pad)); }
 
 /* ---------- Page view ---------- */
 .document { position: relative; }
 body.page-view { --page-pad: 108px; }
-body.page-view .document { width: calc(694px + 2 * var(--page-pad)); max-width: none; border-radius: 2px; }
+body.page-view .document { width: calc(var(--page-text-w) + 2 * var(--page-pad)); max-width: none; border-radius: 2px; }
 body.page-view .editor {
-  padding: 108px var(--page-pad); line-height: 1.4; min-height: 1287px;
+  padding: 108px var(--page-pad); line-height: 1.4; min-height: var(--page-min-h);
 }
 body.page-view .editor p { margin: 0 0 calc(8 * var(--pt)); }
 body.page-view .editor ul, body.page-view .editor ol { margin: 0 0 calc(8 * var(--pt)); }
@@ -460,6 +490,7 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
   <div class="toolbar" id="toolbar">
     <div class="tool-group">
       <button class="tool" id="outlineBtn" title="Outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="12.5" y1="8" x2="17" y2="8"/><line x1="12.5" y1="12" x2="17" y2="12"/><line x1="12.5" y1="16" x2="15.5" y2="16"/></svg></button>
+      <button class="tool" id="orientBtn" title="Portrait or landscape"><svg id="orientIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/></svg></button>
       <button class="tool" id="pageViewBtn" title="Page view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="9" rx="1"/><rect x="5" y="13" width="14" height="9" rx="1"/></svg></button>
     </div>
     <div class="tool-group">
@@ -486,8 +517,8 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
       <button class="tool" data-cmd="italic" title="Italic (Ctrl+I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
       <button class="tool" data-cmd="underline" title="Underline (Ctrl+U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
       <button class="tool" data-cmd="strikeThrough" title="Strikethrough"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
-      <button class="tool" id="colorBtn" title="Text colour"><span class="color-glyph">A<span class="color-bar" id="colorBar" style="background:#C00000"></span></span></button>
-      <button class="tool" id="highlightBtn" title="Highlight"><span class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="color-bar" id="highlightBar" style="background:#FFFF00"></span></span></button>
+      <span class="split"><button class="tool split-main" id="colorBtn" title="Apply text colour"><span class="color-glyph">A<span class="color-bar" id="colorBar" style="background:#C00000"></span></span></button><button class="tool split-arrow" id="colorMore" title="Choose text colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
+      <span class="split"><button class="tool split-main" id="highlightBtn" title="Apply highlight"><span class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="color-bar" id="highlightBar" style="background:#FFFF00"></span></span></button><button class="tool split-arrow" id="highlightMore" title="Choose highlight colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
       <button class="tool" data-cmd="link" title="Link (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
     </div>
     <div class="tool-group">
@@ -20782,6 +20813,9 @@ var __async = (__this, __arguments, generator) => {
       pageNumbers: 'none',   // none | center | right
       pageFormat: 'nofm',    // n | nofm
       pageCount: 1,
+      orientation: 'portrait',
+      textColor: 'C00000',
+      highlightColor: 'FFFF00',
       fileHandle: null,      // File System Access handle (desktop Chromium)
       fileName: null,
       dirty: false,
@@ -20925,12 +20959,59 @@ var __async = (__this, __arguments, generator) => {
         sizeSelect.appendChild(o);
       });
       sizeSelect.value = String(state.sizePt);
-      fontSelect.title = 'Document font' +
-        (state.headingFont && state.headingFont !== state.font ? ` (headings: ${state.headingFont})` : '');
+      fontSelect.title = 'Document font (select text to change only that part)' +
+        (state.headingFont && state.headingFont !== state.font ? ` · headings: ${state.headingFont}` : '');
     }
 
+    function hasTextSelection() {
+      const r = state.savedRange;
+      return !!(r && !r.collapsed && r.startContainer.isConnected && editor.contains(r.commonAncestorContainer));
+    }
+    function firstFamily(css) { return (css || '').split(',')[0].replace(/["']/g, '').trim(); }
+    function setFontSelect(name, forSelection) {
+      if (name && !Array.from(fontSelect.options).some(o => o.value === name)) {
+        const o = document.createElement('option'); o.value = name; o.textContent = name;
+        fontSelect.insertBefore(o, fontSelect.firstChild);
+      }
+      fontSelect.value = name;
+      fontSelect.title = forSelection ? 'Font of the selected text' : 'Document font (select text to change only that part)';
+    }
+    function selectionFont() {
+      const r = state.savedRange;
+      let el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+      if (r.startContainer.nodeType === 3 && r.startOffset >= r.startContainer.length && r.startContainer.nextSibling) {
+        el = r.startContainer.nextSibling.nodeType === 1 ? r.startContainer.nextSibling : el;
+      }
+      return firstFamily(getComputedStyle(el).fontFamily) || state.font;
+    }
+    function syncFontSelect() {
+      if (hasTextSelection()) setFontSelect(selectionFont(), true);
+      else setFontSelect(state.font, false);
+    }
+    // Font for the selected text only; picking the document font removes the override
+    function applySelectionFont(name) {
+      restoreSelection();
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      document.execCommand('fontName', false, 'fs-tmp-font');
+      try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+      editor.querySelectorAll('[style*="fs-tmp-font"]').forEach(el => {
+        el.style.fontFamily = name === state.font ? '' : fontStack(name);
+        if (!el.getAttribute('style')) el.removeAttribute('style');
+      });
+      editor.querySelectorAll('font[face="fs-tmp-font"]').forEach(f => {
+        if (name === state.font) { f.removeAttribute('face'); return; }
+        f.removeAttribute('face'); f.style.fontFamily = fontStack(name);
+      });
+      saveSelection(); onEdit();
+    }
     fontSelect.addEventListener('change', () => {
-      state.font = fontSelect.value;
+      const name = fontSelect.value;
+      if (hasTextSelection()) {
+        applySelectionFont(name);
+        setFontSelect(name, true);
+        return;
+      }
+      state.font = name;
       state.headingFont = null;
       applyFonts(); markDirty();
       restoreSelection();
@@ -21005,7 +21086,7 @@ var __async = (__this, __arguments, generator) => {
 
     // Plain text, alignment and page-number fields of the default header and footer
     async function readHeaderFooter(zip, attr) {
-      const res = { header: null, footer: null };
+      const res = { header: null, footer: null, orientation: null };
       try {
         const docFile = zip.file('word/document.xml');
         const relsFile = zip.file('word/_rels/document.xml.rels');
@@ -21017,6 +21098,11 @@ var __async = (__this, __arguments, generator) => {
         const sects = doc.getElementsByTagNameNS(W_NS, 'sectPr');
         const sect = sects[sects.length - 1];
         if (!sect) return res;
+        const pgSz = Array.from(sect.children).find(c => c.localName === 'pgSz');
+        if (pgSz) {
+          const w = parseInt(attr(pgSz, 'w'), 10), h = parseInt(attr(pgSz, 'h'), 10);
+          res.orientation = attr(pgSz, 'orient') === 'landscape' || (w && h && w > h) ? 'landscape' : 'portrait';
+        }
         const alignOf = v => v === 'center' ? 'center' : (v === 'right' || v === 'end') ? 'right' : 'left';
         for (const kind of ['header', 'footer']) {
           const refs = Array.from(sect.children).filter(c => c.localName === kind + 'Reference');
@@ -21133,6 +21219,7 @@ var __async = (__this, __arguments, generator) => {
       btn.addEventListener('click', () => {
         const cmd = btn.dataset.cmd;
         if (cmd === 'link') return insertLink();
+        if (cmd === 'undo' && undoStructural()) return;
         if (cmd === 'clear') {
           exec('removeFormat');
           exec('unlink');
@@ -21178,6 +21265,7 @@ var __async = (__this, __arguments, generator) => {
       return b ? b.tagName : 'P';
     }
     function updateToolStates() {
+      if (document.activeElement !== fontSelect) syncFontSelect();
       ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList',
         'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
         const btn = document.querySelector(`[data-cmd="${cmd}"]`);
@@ -21443,6 +21531,7 @@ var __async = (__this, __arguments, generator) => {
           html: editor.innerHTML, title: docTitle.value, font: state.font,
           headingFont: state.headingFont, sizePt: state.sizePt, lang: state.lang,
           header: state.header, footer: state.footer, pageNumbers: state.pageNumbers, pageFormat: state.pageFormat,
+          orientation: state.orientation,
           fileName: state.fileName, dirty: state.dirty, ts: Date.now()
         }));
       } catch (e) {
@@ -21463,6 +21552,7 @@ var __async = (__this, __arguments, generator) => {
         state.footer = d.footer || { text: '', align: 'left' };
         state.pageNumbers = d.pageNumbers || 'none';
         state.pageFormat = d.pageFormat || 'nofm';
+        state.orientation = d.orientation === 'landscape' ? 'landscape' : 'portrait';
         state.fileName = d.fileName || null;
         state.dirty = !!d.dirty;
         const when = new Date(d.ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -21488,9 +21578,9 @@ var __async = (__this, __arguments, generator) => {
       Object.assign(state, {
         font: DEFAULT_FONT, headingFont: null, sizePt: DEFAULT_SIZE, lang: DEFAULT_LANG,
         header: { text: '', align: 'left' }, footer: { text: '', align: 'left' }, pageNumbers: 'none', pageFormat: 'nofm',
-        fileHandle: null, fileName: null, dirty: false
+        orientation: 'portrait', fileHandle: null, fileName: null, dirty: false
       });
-      applyFonts(); applyLang(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
+      applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
       setStatus('New document');
       placeCaret(editor.firstElementChild);
       editor.focus();
@@ -21608,11 +21698,12 @@ var __async = (__this, __arguments, generator) => {
             return src ? (src.pageAlign === 'right' ? 'right' : 'center') : 'none';
           })(),
           pageFormat: ((fonts.footer && fonts.footer.total) || (fonts.header && fonts.header.total)) ? 'nofm' : 'n',
+          orientation: fonts.orientation || 'portrait',
           fileHandle: handle || null,
           fileName: file.name,
           dirty: false
         });
-        applyFonts(); applyLang(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
+        applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
         workspace.scrollTop = 0;
         setStatus(`Opened · ${state.font} ${state.sizePt} pt`);
         const skipped = (result.messages || []).filter(m => m.type === 'warning').length;
@@ -21630,9 +21721,9 @@ var __async = (__this, __arguments, generator) => {
     // ======================================================================
     // Export: editor HTML → native .docx (docx.js)
     // ======================================================================
-    const PAGE = { width: 11906, height: 16838, margin: 1418 };  // A4, 2.5 cm margins
-    const TEXT_WIDTH = PAGE.width - 2 * PAGE.margin;              // twips
-    const MAX_IMG_PX = Math.round(TEXT_WIDTH / 15);               // 1px = 15 twips
+    const PAGE = { width: 11906, height: 16838, margin: 1418 };  // A4 portrait, 2.5 cm margins
+    const textWidthTwips = () => (state.orientation === 'landscape' ? PAGE.height : PAGE.width) - 2 * PAGE.margin;
+    const maxImgPx = () => Math.round(textWidthTwips() / 15);     // 1px = 15 twips
 
     function cssColorToHex(c) {
       c = (c || '').trim();
@@ -21653,6 +21744,7 @@ var __async = (__this, __arguments, generator) => {
       const bodyFont = state.font;
       const headFont = state.headingFont || state.font;
       const halfPts = Math.round(state.sizePt * 2);
+      const TEXT_WIDTH = textWidthTwips();
       let numberingInstance = 0;
 
       const BLOCK = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'UL', 'OL',
@@ -21673,6 +21765,7 @@ var __async = (__this, __arguments, generator) => {
         if (fmt.strike) o.strike = true;
         if (fmt.sup) o.superScript = true;
         if (fmt.sub) o.subScript = true;
+        if (fmt.font) o.font = fmt.font;
         if (fmt.mono) o.font = 'Courier New';
         if (fmt.color) o.color = fmt.color;
         if (fmt.highlight) o.highlight = fmt.highlight;
@@ -21691,7 +21784,11 @@ var __async = (__this, __arguments, generator) => {
           case 'SUB': f.sub = true; break;
           case 'CODE': f.mono = true; break;
           case 'MARK': f.highlight = 'yellow'; f.fill = null; break;
-          case 'FONT': { const c = cssColorToHex(el.getAttribute('color')); if (c) f.color = c; break; }
+          case 'FONT': {
+            const c = cssColorToHex(el.getAttribute('color')); if (c) f.color = c;
+            const face = firstFamily(el.getAttribute('face')); if (face && face !== bodyFont) f.font = face;
+            break;
+          }
         }
         const st = el.style;
         if (st) {
@@ -21704,6 +21801,10 @@ var __async = (__this, __arguments, generator) => {
           if (td.includes('line-through')) f.strike = true;
           if (st.verticalAlign === 'super') f.sup = true;
           if (st.verticalAlign === 'sub') f.sub = true;
+          if (st.fontFamily) {
+            const fam = firstFamily(st.fontFamily);
+            if (fam && fam !== bodyFont) f.font = fam; else delete f.font;
+          }
           const col = cssColorToHex(st.color);
           if (col) f.color = col;
           if (st.backgroundColor) {
@@ -21952,7 +22053,8 @@ var __async = (__this, __arguments, generator) => {
         sections: [{
           properties: {
             page: {
-              size: { width: PAGE.width, height: PAGE.height },
+              size: { width: PAGE.width, height: PAGE.height,
+                orientation: state.orientation === 'landscape' ? D.PageOrientation.LANDSCAPE : D.PageOrientation.PORTRAIT },
               margin: { top: PAGE.margin, right: PAGE.margin, bottom: PAGE.margin, left: PAGE.margin, header: 709, footer: 709 }
             }
           },
@@ -21982,7 +22084,8 @@ var __async = (__this, __arguments, generator) => {
           const data = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
           const shownW = img.getBoundingClientRect().width || probe.naturalWidth;
-          let width = Math.min(probe.naturalWidth, MAX_IMG_PX, Math.round(shownW) || MAX_IMG_PX);
+          const maxPx = maxImgPx();
+          let width = Math.min(probe.naturalWidth, maxPx, Math.round(shownW) || maxPx);
           let height = Math.round(width * probe.naturalHeight / probe.naturalWidth);
           map.set(img, { data, width, height });
         } catch (e) {
@@ -22216,7 +22319,8 @@ var __async = (__this, __arguments, generator) => {
       if (e.key === 'Escape') { menu.classList.remove('open'); closePopover(); if (findbar.classList.contains('open')) closeFind(); }
       if (!mod) return;
       const k = e.key.toLowerCase();
-      if (e.key === 'Enter' && selectionInEditor()) { e.preventDefault(); insertPageBreak(); }
+      if (k === 'z' && !e.shiftKey && structUndo && undoStructural()) { e.preventDefault(); }
+      else if (e.key === 'Enter' && selectionInEditor()) { e.preventDefault(); insertPageBreak(); }
       else if (k === 's') { e.preventDefault(); save(e.shiftKey); }
       else if (k === 'o') { e.preventDefault(); openDialog(); }
       else if (k === 'f' || k === 'h') { e.preventDefault(); openFind(); }
@@ -22231,11 +22335,11 @@ var __async = (__this, __arguments, generator) => {
     const HIGHLIGHT_COLORS = [['FFFF00', 'Yellow'], ['00FF00', 'Green'], ['00FFFF', 'Turquoise'], ['FF00FF', 'Pink'],
       ['C0C0C0', 'Grey'], [null, 'No highlight']];
     const popover = $('popover');
-    let popoverMode = null;
-    function openPopover(btn, mode) {
+    let popoverMode = null, popoverAnchor = null;
+    function openPopover(anchor, mode) {
       if (popover.classList.contains('open') && popoverMode === mode) return closePopover();
       saveSelection();
-      popoverMode = mode;
+      popoverMode = mode; popoverAnchor = anchor;
       $('popoverLabel').textContent = mode === 'text' ? 'Text colour' : 'Highlight';
       const sw = $('swatches');
       sw.innerHTML = '';
@@ -22247,27 +22351,34 @@ var __async = (__this, __arguments, generator) => {
         b.title = name; b.setAttribute('aria-label', name);
         b.addEventListener('pointerdown', e => e.preventDefault());
         b.addEventListener('mousedown', e => e.preventDefault());
-        b.addEventListener('click', () => applyColor(mode, hex));
+        b.addEventListener('click', e => { e.stopPropagation(); applyColor(mode, hex); });
         sw.appendChild(b);
       });
       popover.classList.add('open');
-      const r = btn.getBoundingClientRect();
+      const r = anchor.getBoundingClientRect();
       const w = popover.offsetWidth;
-      popover.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      popover.style.left = Math.max(8, Math.min(r.left - 40, window.innerWidth - w - 8)) + 'px';
       popover.style.top = (r.bottom + 6) + 'px';
     }
     function closePopover() { popover.classList.remove('open'); popoverMode = null; }
+    // Applies the colour and keeps the text selected, so another colour can be tried right away
     function applyColor(mode, hex) {
       restoreSelection();
+      const sel = selectionInEditor();
+      if (!sel || sel.isCollapsed) { toast('Select some text first'); return; }
       try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
       document.execCommand(mode === 'text' ? 'foreColor' : 'hiliteColor', false, hex ? '#' + hex : 'transparent');
       try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
-      if (hex) $(mode === 'text' ? 'colorBar' : 'highlightBar').style.background = '#' + hex;
+      if (hex) {
+        if (mode === 'text') state.textColor = hex; else state.highlightColor = hex;
+        $(mode === 'text' ? 'colorBar' : 'highlightBar').style.background = '#' + hex;
+      }
       saveSelection(); onEdit();
-      closePopover();
     }
-    $('colorBtn').addEventListener('click', e => { e.stopPropagation(); openPopover($('colorBtn'), 'text'); });
-    $('highlightBtn').addEventListener('click', e => { e.stopPropagation(); openPopover($('highlightBtn'), 'highlight'); });
+    $('colorBtn').addEventListener('click', e => { e.stopPropagation(); applyColor('text', state.textColor); });
+    $('highlightBtn').addEventListener('click', e => { e.stopPropagation(); applyColor('highlight', state.highlightColor); });
+    $('colorMore').addEventListener('click', e => { e.stopPropagation(); openPopover($('colorMore'), 'text'); });
+    $('highlightMore').addEventListener('click', e => { e.stopPropagation(); openPopover($('highlightMore'), 'highlight'); });
     document.addEventListener('click', e => { if (!popover.contains(e.target)) closePopover(); });
     workspace.addEventListener('scroll', closePopover, { passive: true });
 
@@ -22290,20 +22401,123 @@ var __async = (__this, __arguments, generator) => {
         return;
       }
       heads.forEach(h => {
+        const row = document.createElement('div');
+        row.className = 'ol-item l' + h.tagName[1];
+        row._target = h;
+        const grip = document.createElement('span');
+        grip.className = 'grip' + (h.parentElement === editor ? '' : ' disabled');
+        grip.title = 'Drag to move this section';
+        grip.innerHTML = '<svg viewBox="0 0 12 12" fill="currentColor"><circle cx="4" cy="2.5" r="1.1"/><circle cx="8" cy="2.5" r="1.1"/><circle cx="4" cy="6" r="1.1"/><circle cx="8" cy="6" r="1.1"/><circle cx="4" cy="9.5" r="1.1"/><circle cx="8" cy="9.5" r="1.1"/></svg>';
+        if (h.parentElement === editor) grip.addEventListener('pointerdown', e => startOutlineDrag(e, row));
         const b = document.createElement('button');
-        b.className = 'l' + h.tagName[1];
         b.textContent = h.textContent.trim() || '(empty heading)';
         b.title = b.textContent;
         b._target = h;
+        row.append(grip, b);
         b.addEventListener('click', () => {
           const top = h.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop - 24;
           workspace.scrollTo({ top, behavior: 'smooth' });
           placeCaret(h);
           if (narrow()) toggleOutline(false);
         });
-        outlineList.appendChild(b);
+        outlineList.appendChild(row);
       });
       markCurrentHeading();
+    }
+
+    // ---- Drag a heading in the outline to move its whole section ----
+    const HEAD_RE = /^H[1-4]$/;
+    function sectionNodes(h) {
+      const level = +h.tagName[1];
+      const nodes = [h];
+      for (let n = h.nextSibling; n; n = n.nextSibling) {
+        if (n.nodeType === 1 && HEAD_RE.test(n.tagName) && +n.tagName[1] <= level) break;
+        nodes.push(n);
+      }
+      return nodes;
+    }
+    let drag = null, structUndo = null;
+    function startOutlineDrag(e, row) {
+      if (e.button > 0) return;
+      e.preventDefault();
+      const grip = e.currentTarget;
+      try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+      const ghost = document.createElement('div');
+      ghost.className = 'ol-ghost';
+      ghost.textContent = row.textContent;
+      const line = document.createElement('div');
+      line.className = 'ol-drop';
+      drag = { row, grip, ghost, line, target: undefined, moved: false, x0: e.clientX, y0: e.clientY, id: e.pointerId };
+      grip.addEventListener('pointermove', onDragMove);
+      grip.addEventListener('pointerup', onDragEnd);
+      grip.addEventListener('pointercancel', onDragCancel);
+    }
+    function onDragMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) return;
+        drag.moved = true;
+        drag.row.classList.add('dragging');
+        document.body.classList.add('dragging-outline');
+        document.body.appendChild(drag.ghost);
+      }
+      drag.ghost.style.left = (e.clientX + 12) + 'px';
+      drag.ghost.style.top = (e.clientY - 14) + 'px';
+      // auto-scroll the outline near its edges
+      const box = $('outline').getBoundingClientRect();
+      if (e.clientY < box.top + 30) $('outline').scrollTop -= 12;
+      else if (e.clientY > box.bottom - 30) $('outline').scrollTop += 12;
+      const rows = Array.from(outlineList.querySelectorAll('.ol-item')).filter(r => r._target.parentElement === editor);
+      let before = null;
+      for (const r of rows) {
+        const rr = r.getBoundingClientRect();
+        if (e.clientY < rr.top + rr.height / 2) { before = r; break; }
+      }
+      drag.target = before;
+      if (before) outlineList.insertBefore(drag.line, before);
+      else outlineList.appendChild(drag.line);
+    }
+    function endDragUi() {
+      drag.ghost.remove(); drag.line.remove();
+      drag.row.classList.remove('dragging');
+      document.body.classList.remove('dragging-outline');
+      drag.grip.removeEventListener('pointermove', onDragMove);
+      drag.grip.removeEventListener('pointerup', onDragEnd);
+      drag.grip.removeEventListener('pointercancel', onDragCancel);
+    }
+    function onDragCancel() { if (drag) { endDragUi(); drag = null; } }
+    function onDragEnd(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      endDragUi(); drag = null;
+      if (!d.moved || d.target === undefined) return;
+      const h = d.row._target;
+      const nodes = sectionNodes(h);
+      const targetHead = d.target ? d.target._target : null;
+      if (targetHead && nodes.includes(targetHead)) {
+        if (targetHead !== h) toast('A section can’t be moved into itself');
+        return;
+      }
+      const lastNode = nodes[nodes.length - 1];
+      if (!targetHead && !lastNode.nextSibling) return;          // already at the end
+      const before = editor.innerHTML;
+      const frag = document.createDocumentFragment();
+      nodes.forEach(n => frag.appendChild(n));
+      if (targetHead) editor.insertBefore(frag, targetHead); else editor.appendChild(frag);
+      structUndo = { before, after: editor.innerHTML };
+      onEdit(); buildOutline();
+      placeCaret(h);
+      const top = h.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop - 24;
+      workspace.scrollTo({ top, behavior: 'smooth' });
+      setStatus(`Moved “${(h.textContent || '').trim().slice(0, 40)}” · Undo puts it back`);
+    }
+    function undoStructural() {
+      if (!structUndo || editor.innerHTML !== structUndo.after) { structUndo = null; return false; }
+      editor.innerHTML = structUndo.before;
+      structUndo = null;
+      onEdit(); buildOutline();
+      setStatus('Move undone');
+      return true;
     }
     let headingFrame;
     function markCurrentHeading() {
@@ -22311,7 +22525,7 @@ var __async = (__this, __arguments, generator) => {
       headingFrame = requestAnimationFrame(() => {
         const limit = workspace.getBoundingClientRect().top + 90;
         let current = null;
-        outlineList.querySelectorAll('button').forEach(b => {
+        outlineList.querySelectorAll('.ol-item button').forEach(b => {
           if (b._target.getBoundingClientRect().top <= limit) current = b;
           b.classList.remove('current');
         });
@@ -22334,8 +22548,27 @@ var __async = (__this, __arguments, generator) => {
     // ======================================================================
     // Page view & page breaks (approximate A4 pagination at Word's metrics)
     // ======================================================================
-    const PAGE_TEXT_W = 694;    // 16 cm at 1.53 px per pt
-    const PAGE_TEXT_H = 1071;   // 24.7 cm
+    // A4 text area at 1.53 px per pt: 16 cm × 24.7 cm (portrait), swapped for landscape
+    const pageTextW = () => state.orientation === 'landscape' ? 1071 : 694;
+    const pageTextH = () => state.orientation === 'landscape' ? 694 : 1071;
+    const ORIENT_ICONS = {
+      portrait: '<rect x="6" y="3" width="12" height="18" rx="1.5"/>',
+      landscape: '<rect x="3" y="6" width="18" height="12" rx="1.5"/>'
+    };
+    function applyOrientation() {
+      const root = document.documentElement.style;
+      root.setProperty('--page-text-w', pageTextW() + 'px');
+      root.setProperty('--page-min-h', (pageTextH() + 216) + 'px');
+      $('orientIcon').innerHTML = ORIENT_ICONS[state.orientation];
+      $('orientBtn').title = state.orientation === 'landscape' ? 'Landscape (tap for portrait)' : 'Portrait (tap for landscape)';
+      updatePrintStyle();
+    }
+    $('orientBtn').addEventListener('click', () => {
+      state.orientation = state.orientation === 'landscape' ? 'portrait' : 'landscape';
+      applyOrientation(); markDirty();
+      if (!document.body.classList.contains('page-view')) setPageView(true); else paginate();
+      setStatus(state.orientation === 'landscape' ? 'Landscape A4' : 'Portrait A4');
+    });
     function insertPageBreak() {
       const label = BREAK_LABEL[state.lang.slice(0, 2)] || BREAK_LABEL.en;
       exec('insertHTML', `<hr class="page-break" data-label="${label}"><p><br></p>`);
@@ -22358,9 +22591,9 @@ var __async = (__this, __arguments, generator) => {
       const cs = getComputedStyle(editor);
       const pad = parseFloat(cs.paddingLeft), padTop = parseFloat(cs.paddingTop);
       const er = editor.getBoundingClientRect();
-      const k = er.width / (PAGE_TEXT_W + 2 * pad);          // screen px per CSS px (zoom)
+      const k = er.width / (pageTextW() + 2 * pad);          // screen px per CSS px (zoom)
       const origin = er.top + padTop * k;
-      const pageH = PAGE_TEXT_H * k;
+      const pageH = pageTextH() * k;
       const units = [];
       Array.from(editor.children).forEach(el => {
         if (el.tagName === 'UL' || el.tagName === 'OL') el.querySelectorAll('li').forEach(li => units.push(li));
@@ -22452,7 +22685,7 @@ var __async = (__this, __arguments, generator) => {
         footerBox[pos] = footerBox[pos] ? `${footerBox[pos]} ${cssString('   ')} ${num}` : num;
       }
       Object.keys(footerBox).forEach(pos => rules.push(`@bottom-${box[pos]} { content: ${footerBox[pos]}; ${style} }`));
-      $('printStyle').textContent = rules.length ? `@media print { @page { ${rules.join(' ')} } }` : '';
+      $('printStyle').textContent = `@media print { @page { size: A4 ${state.orientation}; ${rules.join(' ')} } }`;
     }
     const hfDialog = $('hfDialog');
     function openHeaderFooter() {
@@ -22501,11 +22734,12 @@ var __async = (__this, __arguments, generator) => {
     }
     applyFonts();
     applyLang();
+    applyOrientation();
     renderFileName();
     updateCounts();
     const ui = loadUi();
     if (ui.outline) toggleOutline(true);
-    setPageView(!!ui.pageView);
+    setPageView(ui.pageView !== false);   // A4 page view unless switched off
 
     // Offline support when served as a PWA (no effect when opened as a plain file)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {

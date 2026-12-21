@@ -1,7 +1,7 @@
 // Feder service worker: lets the Home Screen app start without a connection.
 // Pages load from the cache first and refresh it in the background,
 // so an updated index.html arrives on the next launch.
-const CACHE = 'feder-v4';
+const CACHE = 'feder-v5';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'fonts.css', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/carlito-latin-400-italic.woff2',
   'fonts/carlito-latin-400-normal.woff2',
