@@ -35,6 +35,9 @@
   --page-text-w: 694px;
   --m-top: 108px; --m-bottom: 108px; --m-left: 108px; --m-right: 108px;
   --hf-top: 54px; --hf-bottom: 50px;
+  --doc-line: 1.15; --para-after: 8; --para-indent: 0; --text-align: left;
+  --h1: 20; --h2: 16; --h3: 13; --h4: 11; --title-size: 28;
+  --h-color: #1f3864; --h-variant: normal; --h-weight: 700; --title-align: left;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -154,7 +157,31 @@ button, select, input { font: inherit; color: inherit; }
 }
 .tool-select:hover { background-color: var(--accent-soft); }
 .tool-select option { color: #1a1612; background: #fff; }
-#blockSelect { min-width: 7.4rem; }
+#styleBtn { min-width: 8.4rem; text-align: left; }
+.dm-style { display: block !important; }
+.dm-style .pv { display: block; line-height: 1.2; color: var(--ink); }
+.dm-style.active .pv { color: var(--accent); }
+.dropmenu .dm-check::before { content: ''; display: inline-block; width: 1.1em; }
+.dropmenu .dm-check.on::before { content: '✓'; }
+
+/* ---------- Resize frame for images, shapes and text boxes ---------- */
+.rframe { position: absolute; z-index: 3; display: none; pointer-events: none; outline: 2px solid #b8552f; outline-offset: 1px; }
+.rframe.on { display: block; }
+.rframe .rh {
+  position: absolute; width: 14px; height: 14px; background: #fff; border: 2px solid #b8552f; border-radius: 3px;
+  pointer-events: auto; touch-action: none;
+}
+.rframe .rh.se { right: -9px; bottom: -9px; cursor: nwse-resize; }
+.rframe .rh.e { right: -9px; top: calc(50% - 7px); cursor: ew-resize; }
+.rframe .rh.s { bottom: -9px; left: calc(50% - 7px); cursor: ns-resize; }
+.rframe .rsize {
+  position: absolute; left: 0; top: -1.9em; font: 500 11px/1.6 var(--sans); background: #b8552f; color: #fff;
+  padding: 0 6px; border-radius: 4px; white-space: nowrap; display: none;
+}
+.rframe.dragging .rsize { display: block; }
+@media (pointer: coarse) { .rframe .rh { width: 22px; height: 22px; } .rframe .rh.se { right: -13px; bottom: -13px; } .rframe .rh.e { right: -13px; } .rframe .rh.s { bottom: -13px; } }
+.fn-item.flash, .fn-end-item.flash { animation: fnflash 1.6s ease-out; }
+@keyframes fnflash { 0%, 30% { background: rgba(184, 85, 47, 0.28); } 100% { background: transparent; } }
 #fontSelect { max-width: 10rem; }
 #sizeSelect { min-width: 4.2rem; }
 
@@ -276,7 +303,7 @@ body.marks .editor h4::after, body.marks .editor li::after {
 .editor {
   font-family: var(--doc-font);
   font-size: calc(var(--doc-size) * var(--pt));
-  line-height: 1.45;
+  line-height: var(--doc-line);
   padding: 1.25rem 3.5rem 5rem;
   min-height: 60vh; outline: none;
   word-wrap: break-word; overflow-wrap: anywhere;
@@ -284,16 +311,62 @@ body.marks .editor h4::after, body.marks .editor li::after {
 }
 .editor:empty::before { content: attr(data-placeholder); color: #a59a88; font-style: italic; }
 .editor h1, .editor h2, .editor h3, .editor h4, .editor h5, .editor h6 {
-  font-family: var(--doc-heading-font); font-weight: 700; line-height: 1.2;
+  font-family: var(--doc-heading-font); font-weight: var(--h-weight); line-height: 1.2;
+  color: var(--h-color); font-variant: var(--h-variant);
 }
-.editor h1 { font-size: calc(20 * var(--pt)); margin: 1.4em 0 0.45em; }
-.editor h2 { font-size: calc(16 * var(--pt)); margin: 1.3em 0 0.4em; }
-.editor h3 { font-size: calc(13 * var(--pt)); margin: 1.2em 0 0.35em; }
-.editor h4, .editor h5, .editor h6 { font-size: calc(var(--doc-size) * var(--pt)); margin: 1.1em 0 0.3em; }
+.editor h1 { font-size: calc(var(--h1) * var(--pt)); margin: calc(var(--h1) * 0.9 * var(--pt)) 0 calc(6 * var(--pt)); }
+.editor h2 { font-size: calc(var(--h2) * var(--pt)); margin: calc(var(--h2) * 0.8 * var(--pt)) 0 calc(5 * var(--pt)); }
+.editor h3 { font-size: calc(var(--h3) * var(--pt)); margin: calc(var(--h3) * 0.8 * var(--pt)) 0 calc(4 * var(--pt)); }
+.editor h4, .editor h5, .editor h6 { font-size: calc(var(--h4) * var(--pt)); margin: calc(var(--h4) * 0.8 * var(--pt)) 0 calc(3 * var(--pt)); }
 .editor h4 { font-style: italic; }
 .editor > :first-child { margin-top: 0; }
-.editor p { margin: 0 0 0.7em; }
-.editor ul, .editor ol { margin: 0 0 0.7em; padding-left: 1.6em; }
+.editor p { margin: 0 0 calc(var(--para-after) * var(--pt)); text-align: var(--text-align); }
+.editor > p + p:not([class]) { text-indent: var(--para-indent); }
+.editor p.title {
+  font-family: var(--doc-heading-font); font-size: calc(var(--title-size) * var(--pt)); font-weight: var(--h-weight);
+  color: var(--h-color); font-variant: var(--h-variant); line-height: 1.15; text-align: var(--title-align);
+  margin: 0 0 calc(4 * var(--pt)); text-indent: 0;
+}
+.editor p.subtitle {
+  font-family: var(--doc-heading-font); font-size: calc((var(--doc-size) + 3) * var(--pt)); color: #595959;
+  text-align: var(--title-align); margin: 0 0 calc(14 * var(--pt)); text-indent: 0;
+}
+.editor p.abstract {
+  font-size: calc((var(--doc-size) - 1) * var(--pt)); margin: calc(6 * var(--pt)) 2.5em calc(10 * var(--pt));
+  text-align: justify; text-indent: 0;
+}
+.editor p.abstract::before { content: attr(data-label); display: block; text-align: center; font-weight: 700; font-variant: small-caps; margin-bottom: 0.3em; }
+.editor p.caption {
+  font-size: calc((var(--doc-size) - 1.5) * var(--pt)); color: #595959; font-style: italic; text-align: center;
+  margin: calc(3 * var(--pt)) 0 calc(10 * var(--pt)); text-indent: 0;
+}
+.editor pre {
+  background: #f5f3ee; border: 1px solid #e6e0d4; border-radius: 4px; padding: 0.6em 0.8em; margin: 0 0 calc(8 * var(--pt));
+  white-space: pre-wrap; font-size: calc((var(--doc-size) - 1) * var(--pt)); line-height: 1.35;
+}
+body.h-num .editor { counter-reset: h1; }
+body.h-num .editor h1 { counter-reset: h2; counter-increment: h1; }
+body.h-num .editor h2 { counter-reset: h3; counter-increment: h2; }
+body.h-num .editor h3 { counter-reset: h4; counter-increment: h3; }
+body.h-num .editor h4 { counter-increment: h4; }
+body.h-num .editor h1::before { content: counter(h1) '\2003'; }
+body.h-num .editor h2::before { content: counter(h1) '.' counter(h2) '\2003'; }
+body.h-num .editor h3::before { content: counter(h1) '.' counter(h2) '.' counter(h3) '\2003'; }
+body.h-num .editor h4::before { content: counter(h1) '.' counter(h2) '.' counter(h3) '.' counter(h4) '\2003'; }
+.editor .toc {
+  margin: 0 0 calc(14 * var(--pt)); padding: 0.2em 0; user-select: none; -webkit-user-select: none; cursor: default;
+  border-top: 1px solid #e6e0d4; border-bottom: 1px solid #e6e0d4;
+}
+.editor .toc .toc-title { font-family: var(--doc-heading-font); font-weight: var(--h-weight); color: var(--h-color); font-size: calc(var(--h2) * var(--pt)); margin: 0.4em 0 0.3em; }
+.editor .toc .toc-row { display: flex; gap: 0.4em; cursor: pointer; padding: 1px 0; }
+.editor .toc .toc-row:hover { color: #b8552f; }
+.editor .toc .toc-row .dots { flex: 1; border-bottom: 1px dotted #a59a88; margin-bottom: 0.3em; }
+.editor .toc .toc-row.l1 { font-weight: 600; }
+.editor .toc .toc-row.l2 { padding-left: 1.2em; }
+.editor .toc .toc-row.l3 { padding-left: 2.4em; }
+.editor .toc .toc-row.l4 { padding-left: 3.6em; }
+.editor .toc .toc-empty { color: #a59a88; font-style: italic; padding: 0.3em 0; }
+.editor ul, .editor ol { margin: 0 0 calc(max(var(--para-after), 4) * var(--pt)); padding-left: 1.6em; }
 .editor li { margin-bottom: 0.2em; }
 .editor li > ul, .editor li > ol, .editor ul > ul, .editor ol > ol { margin: 0.2em 0 0; }
 .editor blockquote {
@@ -451,18 +524,9 @@ body.page-view .doc-title { max-width: calc(var(--page-text-w) + var(--m-left) +
 .document { position: relative; }
 body.page-view .document { width: calc(var(--page-text-w) + var(--m-left) + var(--m-right)); max-width: none; border-radius: 2px; }
 body.page-view .editor {
-  padding: var(--m-top) var(--m-right) var(--m-bottom) var(--m-left); line-height: 1.4;
+  padding: var(--m-top) var(--m-right) var(--m-bottom) var(--m-left);
 }
-body.page-view .editor p { margin: 0 0 calc(8 * var(--pt)); }
-body.page-view .editor ul, body.page-view .editor ol { margin: 0 0 calc(8 * var(--pt)); }
 body.page-view .editor li { margin: 0; }
-body.page-view .editor h1 { margin: calc(12 * var(--pt)) 0 calc(6 * var(--pt)); }
-body.page-view .editor h2 { margin: calc(9.6 * var(--pt)) 0 calc(6 * var(--pt)); }
-body.page-view .editor h3 { margin: calc(7.8 * var(--pt)) 0 calc(6 * var(--pt)); }
-body.page-view .editor h4, body.page-view .editor h5, body.page-view .editor h6 { margin: calc(6.6 * var(--pt)) 0 calc(6 * var(--pt)); }
-body.page-view .editor > :first-child { margin-top: 0; }
-body.page-view .editor h1, body.page-view .editor h2, body.page-view .editor h3,
-body.page-view .editor h4 { line-height: 1.4; }
 .editor hr.page-break {
   border: none; border-top: 2px dashed rgba(184, 85, 47, 0.45);
   height: 0; margin: 1.4em 0; overflow: visible; position: relative;
@@ -518,7 +582,7 @@ body:not(.page-view) .document {
   max-width: 44rem; background: transparent; border: none; box-shadow: none; color: var(--ink);
 }
 body:not(.page-view) .doc-title { max-width: 44rem; }
-body:not(.page-view) .editor { padding: 1rem 1.5rem 6rem; line-height: 1.65; }
+body:not(.page-view) .editor { padding: 1rem 1.5rem 6rem; line-height: calc(var(--doc-line) + 0.2); }
 body:not(.page-view) .fn-endlist { padding: 0 1.5rem 4rem; color: var(--ink); }
 body:not(.page-view) .editor blockquote { color: var(--muted); }
 
@@ -625,8 +689,10 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
   .workspace { overflow: visible; padding: 0; }
   .document { box-shadow: none; border: none; max-width: none; background: #fff; }
   .editor { padding: 0; min-height: 0; font-size: calc(var(--doc-size) * 1pt); }
-  .editor h1 { font-size: 20pt; } .editor h2 { font-size: 16pt; } .editor h3 { font-size: 13pt; }
-  .editor h4, .editor h5, .editor h6 { font-size: calc(var(--doc-size) * 1pt); }
+  .editor h1 { font-size: calc(var(--h1) * 1pt); } .editor h2 { font-size: calc(var(--h2) * 1pt); } .editor h3 { font-size: calc(var(--h3) * 1pt); }
+  .editor h4, .editor h5, .editor h6 { font-size: calc(var(--h4) * 1pt); }
+  .editor p.title { font-size: calc(var(--title-size) * 1pt); }
+  .rframe { display: none !important; }
 }
 </style>
 </head>
@@ -675,14 +741,7 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
       <button class="tool" data-cmd="redo" title="Redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg></button>
     </div>
     <div class="tool-group">
-      <select class="tool-select" id="blockSelect" title="Paragraph style">
-        <option value="P">Body</option>
-        <option value="H1">Heading 1</option>
-        <option value="H2">Heading 2</option>
-        <option value="H3">Heading 3</option>
-        <option value="H4">Heading 4</option>
-        <option value="BLOCKQUOTE">Quote</option>
-      </select>
+      <button class="tool-select" id="styleBtn" title="Paragraph style">Body</button>
     </div>
     <div class="tool-group">
       <select class="tool-select" id="fontSelect" title="Document font"></select>
@@ -694,6 +753,7 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
       <button class="tool" data-cmd="italic" title="Italic (Ctrl+I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
       <button class="tool" data-cmd="underline" title="Underline (Ctrl+U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
       <button class="tool" data-cmd="strikeThrough" title="Strikethrough"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
+      <button class="tool" data-act="moreFormat" title="More text formats: superscript, subscript, small caps, monospace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><text x="9" y="17" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">x</text><text x="17.5" y="10" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">2</text></svg></button>
       <span class="split"><button class="tool split-main" id="colorBtn" title="Apply text colour"><span class="color-glyph">A<span class="color-bar" id="colorBar" style="background:#C00000"></span></span></button><button class="tool split-arrow" id="colorMore" title="Choose text colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
       <span class="split"><button class="tool split-main" id="highlightBtn" title="Apply highlight"><span class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="color-bar" id="highlightBar" style="background:#FFFF00"></span></span></button><button class="tool split-arrow" id="highlightMore" title="Choose highlight colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
     </div>
@@ -722,6 +782,7 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
       <button class="rbtn" data-act="textbox" title="Text box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5" stroke-dasharray="3 2"/><path d="M8.5 9.5h7M12 9.5v6"/></svg><span>Text box</span></button>
     </div>
     <div class="tool-group">
+      <button class="rbtn" data-act="toc" title="Table of contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h12M7 15h9M7 20h7"/><path d="M19 5h1M19 10h1M19 15h1M19 20h1" stroke-width="2.4"/></svg><span>Contents</span></button>
       <button class="rbtn" data-act="link" title="Link (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Link</span></button>
       <button class="rbtn" data-act="footnote" title="Footnote (Ctrl+Alt+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 11.5h16M4 16h16M4 20h7"/><text x="19" y="9" font-size="9" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">1</text></svg><span>Footnote</span></button>
       <button class="rbtn" data-act="comment" title="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Comment</span></button>
@@ -738,6 +799,9 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
     </div>
   </div>
   <div class="panel" data-panel="page">
+    <div class="tool-group">
+      <button class="rbtn" data-act="design" title="Design: fonts, spacing and headings that fit together"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><text x="9" y="16" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">A</text><text x="17" y="16" font-size="10" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial, sans-serif">a</text><path d="M3 20h18" opacity="0.45"/></svg><span>Design<i class="rcaret"></i></span></button>
+    </div>
     <div class="tool-group">
       <button class="rbtn" data-act="margins" title="Margins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><rect x="8" y="5.5" width="8" height="13" stroke-dasharray="2 1.6" stroke-width="1.3"/></svg><span>Margins<i class="rcaret"></i></span></button>
       <button class="rbtn" data-act="orient" title="Orientation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="12" height="15" rx="1"/><rect x="10" y="2" width="11" height="8" rx="1" opacity="0.5"/></svg><span>Orientation<i class="rcaret"></i></span></button>
@@ -21132,7 +21196,7 @@ var __async = (__this, __arguments, generator) => {
     // ======================================================================
     const $ = id => document.getElementById(id);
     const editor = $('editor'), docTitle = $('docTitle'), fileInput = $('fileInput');
-    const imageInput = $('imageInput'), blockSelect = $('blockSelect');
+    const imageInput = $('imageInput');
     const fontSelect = $('fontSelect'), sizeSelect = $('sizeSelect');
     const menu = $('menu'), findbar = $('findbar');
 
@@ -21154,6 +21218,8 @@ var __async = (__this, __arguments, generator) => {
       pageSize: 'A4',
       margins: { t: 2.5, b: 2.5, l: 2.5, r: 2.5 },   // cm
       columns: 1,
+      theme: 'modern',
+      numbered: false,
       hfFirst: false,
       zoom: 'fit',           // 'fit' or a factor such as 1.25
       shadeColor: 'DEEAF6',
@@ -21208,6 +21274,49 @@ var __async = (__this, __arguments, generator) => {
     function markDirty() {
       if (!state.dirty) { state.dirty = true; renderFileName(); }
       scheduleDraftSave();
+    }
+
+    // ======================================================================
+    // Design themes: fonts, sizes and spacing chosen to work together
+    // ======================================================================
+    const THEMES = {
+      modern:  { name: 'Modern', hint: 'Calibri · clean, airy, blue headings', font: 'Calibri', head: 'Calibri', size: 11, line: 1.15, after: 8,
+                 h: [20, 16, 13, 11], title: 28, color: '1F3864', justify: false, indent: false, numbered: false },
+      office:  { name: 'Swiss office', hint: 'Arial 10.5 · compact, numbered headings', font: 'Arial', head: 'Arial', size: 10.5, line: 1.2, after: 6,
+                 h: [14, 12, 11, 10.5], title: 20, color: '000000', justify: false, indent: false, numbered: true },
+      classic: { name: 'Classic (LaTeX)', hint: 'Cambria · justified, indented, numbered', font: 'Cambria', head: 'Cambria', size: 11, line: 1.2, after: 0,
+                 h: [14.4, 12, 11, 11], title: 20.7, color: '000000', justify: true, indent: true, numbered: true, centerTitle: true },
+      book:    { name: 'Book', hint: 'Garamond 12 · elegant, small-caps headings', font: 'Garamond', head: 'Garamond', size: 12, line: 1.25, after: 0,
+                 h: [18, 14, 12, 12], title: 26, color: '000000', justify: true, indent: true, numbered: false, smallCaps: true, centerTitle: true, weight: 500 },
+      thesis:  { name: 'Thesis', hint: 'Times New Roman 12 · 1.5 lines, Arial headings', font: 'Times New Roman', head: 'Arial', size: 12, line: 1.5, after: 6,
+                 h: [16, 14, 12, 12], title: 24, color: '000000', justify: true, indent: false, numbered: true },
+      document: { name: 'As in the document', font: null, head: null, size: null, line: 1.15, after: 8,
+                 h: [20, 16, 13, 11], title: 28, color: '000000', justify: false, indent: false, numbered: false }
+    };
+    const theme = () => THEMES[state.theme] || THEMES.modern;
+    function applyTheme() {
+      const t = theme(), root = document.documentElement.style;
+      root.setProperty('--doc-line', String(t.line));
+      root.setProperty('--para-after', String(t.after));
+      root.setProperty('--para-indent', t.indent ? '1.5em' : '0');
+      root.setProperty('--text-align', t.justify ? 'justify' : 'left');
+      ['h1', 'h2', 'h3', 'h4'].forEach((h, i) => root.setProperty('--' + h, String(t.h[i])));
+      root.setProperty('--title-size', String(t.title));
+      root.setProperty('--h-color', '#' + t.color);
+      root.setProperty('--h-variant', t.smallCaps ? 'small-caps' : 'normal');
+      root.setProperty('--h-weight', String(t.weight || 700));
+      root.setProperty('--title-align', t.centerTitle ? 'center' : 'left');
+      document.body.classList.toggle('h-num', !!state.numbered);
+      const abs = { de: 'Zusammenfassung', fr: 'Résumé', it: 'Riassunto', en: 'Abstract' }[(state.lang || 'en').slice(0, 2)] || 'Abstract';
+      editor.querySelectorAll('p.abstract').forEach(el => el.setAttribute('data-label', abs));
+    }
+    function setTheme(id) {
+      const t = THEMES[id];
+      state.theme = id;
+      if (t.font) { state.font = t.font; state.headingFont = t.head !== t.font ? t.head : null; state.sizePt = t.size; }
+      state.numbered = !!t.numbered;
+      applyFonts(); applyTheme(); markDirty(); renderToc(); schedulePaginate();
+      setStatus(`Design: ${t.name}`);
     }
 
     // ======================================================================
@@ -21601,32 +21710,83 @@ var __async = (__this, __arguments, generator) => {
       });
     });
 
-    blockSelect.addEventListener('change', () => {
-      const tag = blockSelect.value;
+    const PARA_STYLES = [
+      ['P', 'Body'], ['TITLE', 'Title'], ['SUBTITLE', 'Subtitle'], ['H1', 'Heading 1'], ['H2', 'Heading 2'], ['H3', 'Heading 3'],
+      ['H4', 'Heading 4'], ['BLOCKQUOTE', 'Quote'], ['ABSTRACT', 'Abstract'], ['CAPTION', 'Caption'], ['PRE', 'Code']
+    ];
+    const P_CLASSES = { TITLE: 'title', SUBTITLE: 'subtitle', ABSTRACT: 'abstract', CAPTION: 'caption' };
+    function selectedBlocks() {
+      const r = state.savedRange;
+      if (!r) return [];
+      const top = n => { while (n && n.parentNode !== editor) n = n.parentNode; return n; };
+      const a = top(r.startContainer), b = top(r.endContainer);
+      if (!a) return [];
+      const out = [];
+      for (let n = a; n; n = n.nextElementSibling) { out.push(n); if (n === b) break; }
+      return out.filter(n => n.nodeType === 1);
+    }
+    function applyParaStyle(key) {
       restoreSelection();
       const sel = selectionInEditor();
-      // leaving a quote: unwrap instead of nesting a paragraph inside it
       const quote = sel && closestInEditor(sel.anchorNode, 'blockquote');
-      if (quote && tag !== 'BLOCKQUOTE') {
+      if (quote && key !== 'BLOCKQUOTE') {
         const frag = document.createDocumentFragment();
         const kids = Array.from(quote.childNodes);
         const hasBlocks = kids.some(k => k.nodeType === 1 && /^(P|H\d|UL|OL|DIV)$/.test(k.tagName));
         if (hasBlocks) kids.forEach(k => frag.appendChild(k));
         else { const p = document.createElement('p'); kids.forEach(k => p.appendChild(k)); frag.appendChild(p); }
         quote.replaceWith(frag);
-        if (tag !== 'P') exec('formatBlock', `<${tag.toLowerCase()}>`);
-        else onEdit();
-      } else {
-        exec('formatBlock', `<${tag.toLowerCase()}>`);
+        restoreSelection();
       }
-      blockSelect.blur();
+      const cls = P_CLASSES[key];
+      const tag = cls ? 'p' : key.toLowerCase();
+      document.execCommand('formatBlock', false, `<${tag}>`);
+      normalizeStructure();
+      saveSelection();
+      selectedBlocks().forEach(el => {
+        Object.values(P_CLASSES).forEach(c => el.classList.remove(c));
+        if (cls && el.tagName === 'P') el.classList.add(cls);
+        if (!el.className) el.removeAttribute('class');
+      });
+      applyTheme(); updateToolStates(); onEdit();
+    }
+    const STYLE_PREVIEW = {
+      P: () => `font: calc(var(--doc-size) * 1.2px) / 1.2 var(--doc-font)`,
+      TITLE: () => `font: var(--h-weight) 22px/1.1 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
+      SUBTITLE: () => `font: 15px/1.2 var(--doc-heading-font); color: #7a7062`,
+      H1: () => `font: var(--h-weight) 19px/1.2 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
+      H2: () => `font: var(--h-weight) 16.5px/1.2 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
+      H3: () => `font: var(--h-weight) 14.5px/1.2 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
+      H4: () => `font: italic var(--h-weight) 13.5px/1.2 var(--doc-heading-font); color: var(--h-color)`,
+      BLOCKQUOTE: () => `font: italic 13.5px/1.2 var(--doc-font); color: #7a7062; border-left: 3px solid #b8552f; padding-left: 8px`,
+      ABSTRACT: () => `font: 12.5px/1.2 var(--doc-font); padding: 0 12px`,
+      CAPTION: () => `font: italic 12px/1.2 var(--doc-font); color: #7a7062`,
+      PRE: () => `font: 12.5px/1.2 'Courier New', monospace; background: #f5f3ee; padding: 2px 6px; border-radius: 3px`
+    };
+    const styleBtn = $('styleBtn');
+    styleBtn.addEventListener('pointerdown', e => e.preventDefault());
+    styleBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const current = currentStyleKey();
+      openDrop(styleBtn, () => {
+        PARA_STYLES.forEach(([key, label]) => {
+          const b = dmItem('', () => applyParaStyle(key), { active: key === current });
+          b.classList.add('dm-style');
+          const pv = document.createElement('span'); pv.className = 'pv'; pv.textContent = label;
+          pv.setAttribute('style', STYLE_PREVIEW[key]());
+          b.appendChild(pv);
+        });
+      });
     });
 
-    function currentBlockTag() {
-      const sel = selectionInEditor();
-      if (!sel) return 'P';
-      const b = closestInEditor(sel.anchorNode, 'h1,h2,h3,h4,h5,h6,blockquote');
-      return b ? b.tagName : 'P';
+    function currentStyleKey() {
+      const r = state.savedRange;
+      const node = r && r.startContainer.isConnected ? r.startContainer : null;
+      if (!node) return 'P';
+      const b = closestInEditor(node, 'h1,h2,h3,h4,h5,h6,blockquote,pre,p.title,p.subtitle,p.abstract,p.caption');
+      if (!b) return 'P';
+      if (b.tagName === 'P') return Object.keys(P_CLASSES).find(k => b.classList.contains(P_CLASSES[k])) || 'P';
+      return /^H[56]$/.test(b.tagName) ? 'H4' : b.tagName;
     }
     function updateToolStates() {
       if (document.activeElement !== fontSelect) syncFontSelect();
@@ -21639,8 +21799,8 @@ var __async = (__this, __arguments, generator) => {
       const sel = selectionInEditor();
       const linkBtn = document.querySelector('[data-act="link"]');
       if (linkBtn) linkBtn.classList.toggle('active', !!(sel && closestInEditor(sel.anchorNode, 'a')));
-      const tag = currentBlockTag();
-      blockSelect.value = ['H1', 'H2', 'H3', 'H4', 'BLOCKQUOTE'].includes(tag) ? tag : (/^H[56]$/.test(tag) ? 'H4' : 'P');
+      const key = currentStyleKey();
+      styleBtn.textContent = (PARA_STYLES.find(([k]) => k === key) || PARA_STYLES[0])[1];
     }
 
     // ---------- Links ----------
@@ -21818,8 +21978,10 @@ var __async = (__this, __arguments, generator) => {
     // ======================================================================
     // Editing events, paste, autosave
     // ======================================================================
+    let tocTimer;
     function onEdit() {
       renumberFootnotes();
+      clearTimeout(tocTimer); tocTimer = setTimeout(() => renderToc(), 400);
       updateCounts();
       markDirty();
       scheduleOutline();
@@ -21831,7 +21993,7 @@ var __async = (__this, __arguments, generator) => {
     const ALLOWED = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP',
       'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY',
       'TFOOT', 'TR', 'TD', 'TH', 'IMG', 'HR', 'PRE', 'CODE', 'MARK']);
-    const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'], HR: ['class', 'data-label'], SUP: ['class', 'data-fn', 'contenteditable'], TABLE: ['data-borders', 'class'] };
+    const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'], HR: ['class', 'data-label'], SUP: ['class', 'data-fn', 'contenteditable'], TABLE: ['data-borders', 'class'], P: ['class'] };
     function sanitize(root) {
       root.querySelectorAll('script,style,meta,link,title,xml,head').forEach(n => n.remove());
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
@@ -21898,6 +22060,7 @@ var __async = (__this, __arguments, generator) => {
           headingFont: state.headingFont, sizePt: state.sizePt, lang: state.lang,
           header: state.header, footer: state.footer, pageNumbers: state.pageNumbers, pageFormat: state.pageFormat,
           orientation: state.orientation, hfFirst: state.hfFirst, pageSize: state.pageSize, margins: state.margins, columns: state.columns,
+          theme: state.theme, numbered: state.numbered,
           fileName: state.fileName, dirty: state.dirty, ts: Date.now()
         }));
       } catch (e) {
@@ -21923,6 +22086,8 @@ var __async = (__this, __arguments, generator) => {
         state.pageSize = PAGE_SIZES[d.pageSize] ? d.pageSize : 'A4';
         state.margins = d.margins && typeof d.margins.t === 'number' ? d.margins : { t: 2.5, b: 2.5, l: 2.5, r: 2.5 };
         state.columns = [1, 2, 3].includes(d.columns) ? d.columns : 1;
+        state.theme = THEMES[d.theme] ? d.theme : 'document';
+        state.numbered = !!d.numbered;
         state.fileName = d.fileName || null;
         state.dirty = !!d.dirty;
         const when = new Date(d.ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -21949,8 +22114,9 @@ var __async = (__this, __arguments, generator) => {
         font: DEFAULT_FONT, headingFont: null, sizePt: DEFAULT_SIZE, lang: DEFAULT_LANG,
         header: { text: '', align: 'left' }, footer: { text: '', align: 'left' }, pageNumbers: 'none', pageFormat: 'nofm',
         orientation: 'portrait', hfFirst: false, pageSize: 'A4', margins: { t: 2.5, b: 2.5, l: 2.5, r: 2.5 }, columns: 1,
-        fileHandle: null, fileName: null, dirty: false
+        theme: 'modern', numbered: false, fileHandle: null, fileName: null, dirty: false
       });
+      applyTheme();
       applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
       setStatus('New document');
       placeCaret(editor.firstElementChild);
@@ -21984,8 +22150,11 @@ var __async = (__this, __arguments, generator) => {
     const ALIGN = { center: 'center', right: 'right', end: 'right', both: 'justify', distribute: 'justify' };
     const STYLE_MAP = [
       'u => u',
-      "p[style-name='Title'] => h1:fresh",
-      "p[style-name='Subtitle'] => h2:fresh",
+      "p[style-name='Title'] => p.title:fresh",
+      "p[style-name='Subtitle'] => p.subtitle:fresh",
+      "p[style-name='Caption'] => p.caption:fresh",
+      "p[style-name='Abstract'] => p.abstract:fresh",
+      "p[style-name='Code'] => pre:separator('\\n')",
       "p[style-name='Quote'] => blockquote > p:fresh",
       "p[style-name='Intense Quote'] => blockquote > p:fresh",
       "r[style-name='Strong'] => b",
@@ -22007,6 +22176,7 @@ var __async = (__this, __arguments, generator) => {
       const a = ALIGN[p.alignment];
       if (!a || p.numbering) return p;
       const name = p.styleName || '';
+      if (/^(title|subtitle|caption|abstract)$/i.test(name)) return p;
       const h = /^heading\s*(\d)/i.exec(name);
       const tag = h ? 'h' + Math.min(+h[1], 6) : /^title$/i.test(name) ? 'h1' : /^subtitle$/i.test(name) ? 'h2' : 'p';
       return Object.assign({}, p, { styleName: `FS-${tag}-${a}`, styleId: null });
@@ -22032,8 +22202,8 @@ var __async = (__this, __arguments, generator) => {
         tmp.innerHTML = result.value || '<p><br></p>';
         tmp.querySelectorAll('[class*="fs-a-"]').forEach(el => {
           const m = el.className.match(/fs-a-(\w+)/);
-          el.removeAttribute('class');
-          if (m) el.style.textAlign = m[1];
+          if (m) { el.classList.remove(m[0]); el.style.textAlign = m[1]; }
+          if (!el.className) el.removeAttribute('class');
         });
         // footnotes & endnotes: mammoth writes [n] links plus a list at the end
         const notes = {};
@@ -22092,12 +22262,15 @@ var __async = (__this, __arguments, generator) => {
           pageSize: fonts.pageSize || 'A4',
           margins: fonts.margins || { t: 2.5, b: 2.5, l: 2.5, r: 2.5 },
           columns: fonts.columns || 1,
+          theme: 'document',
+          numbered: false,
           hfFirst: !!fonts.hfFirst,
           fileHandle: handle || null,
           fileName: file.name,
           dirty: false
         });
         renumberFootnotes();
+        applyTheme();
         applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
         workspace.scrollTop = 0;
         setStatus(`Opened · ${state.font} ${state.sizePt} pt`);
@@ -22173,6 +22346,8 @@ var __async = (__this, __arguments, generator) => {
         if (fmt.underline) o.underline = { type: D.UnderlineType.SINGLE };
         if (fmt.strike) o.strike = true;
         if (fmt.sup) o.superScript = true;
+        if (fmt.smallCaps) o.smallCaps = true;
+        if (fmt.spacing) o.characterSpacing = fmt.spacing;
         if (fmt.sub) o.subScript = true;
         if (fmt.font) o.font = fmt.font;
         if (fmt.mono) o.font = 'Courier New';
@@ -22205,6 +22380,8 @@ var __async = (__this, __arguments, generator) => {
           if (fw === 'bold' || parseInt(fw, 10) >= 600) f.bold = true;
           if (fw === 'normal' || fw === '400') f.bold = false;
           if (st.fontStyle === 'italic') f.italics = true;
+          if ((st.fontVariant || '').includes('small-caps')) f.smallCaps = true;
+          if (st.letterSpacing && parseFloat(st.letterSpacing)) f.spacing = Math.round(parseFloat(st.letterSpacing) * state.sizePt * 20);
           const td = (st.textDecorationLine || st.textDecoration || '');
           if (td.includes('underline')) f.underline = true;
           if (td.includes('line-through')) f.strike = true;
@@ -22302,12 +22479,38 @@ var __async = (__this, __arguments, generator) => {
         flush();
       }
 
+      const T = theme();
       function block(el, out, ctx) {
         const tag = el.tagName;
         const align = alignOf(el);
         const props = Object.assign({}, ctx.props, align ? { alignment: align } : {});
+        if (tag === 'DIV' && el.classList.contains('toc')) {
+          const tTitle = el.querySelector('.toc-title');
+          out.push(new D.Paragraph({ style: 'FsTocTitle', children: [new D.TextRun(tTitle ? tTitle.textContent : 'Contents')] }));
+          el.querySelectorAll('.toc-row').forEach(row => {
+            const lvl = +(row.className.match(/l(\d)/) || [0, 1])[1];
+            out.push(new D.Paragraph({
+              style: 'FsToc', indent: { left: (lvl - 1) * 360 },
+              tabStops: [{ type: D.TabStopType.RIGHT, position: TEXT_WIDTH, leader: 'dot' }],
+              children: [new D.TextRun({ text: row._label || row.firstChild.textContent, bold: lvl === 1 })].concat(
+                row._page ? [new D.TextRun({ children: [new D.Tab(), row._page] })] : [])
+            }));
+          });
+          return;
+        }
+        if (tag === 'P' && el.classList.contains('title')) { out.push(paragraph(trimmed(el), Object.assign(props, { heading: D.HeadingLevel.TITLE }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('subtitle')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'Subtitle' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('abstract')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstract' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('caption')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'Caption' }), ctx.fmt)); return; }
+        if (tag === 'P' && T.indent && el.parentElement === editor && !el.className && el.previousElementSibling &&
+            el.previousElementSibling.tagName === 'P' && !el.previousElementSibling.className) {
+          props.indent = { firstLine: Math.round(state.sizePt * 1.5 * 20) };
+        }
         if (HEADINGS[tag]) {
-          out.push(paragraph(trimmed(el), Object.assign(props, { heading: HEADINGS[tag] }), ctx.fmt));
+          const lvl = +tag[1];
+          const hp = { heading: HEADINGS[tag] };
+          if (state.numbered && lvl <= 4) hp.numbering = { reference: 'fs-headings', level: lvl - 1 };
+          out.push(paragraph(trimmed(el), Object.assign(props, hp), ctx.fmt));
         } else if (tag === 'UL' || tag === 'OL') {
           list(el, out, 0, ctx);
         } else if (tag === 'TABLE') {
@@ -22331,13 +22534,13 @@ var __async = (__this, __arguments, generator) => {
             fmt: Object.assign({}, ctx.fmt, { italics: true })
           });
         } else if (tag === 'PRE') {
-          const lines = el.textContent.replace(/\n$/, '').split('\n');
+          const lines = el.innerText.replace(/\n$/, '').split('\n');
           const children = [];
           lines.forEach((line, i) => {
             if (i) children.push(new D.TextRun({ break: 1 }));
-            children.push(new D.TextRun({ text: line, font: 'Courier New' }));
+            children.push(new D.TextRun({ text: line }));
           });
-          out.push(new D.Paragraph(Object.assign({ children }, props)));
+          out.push(new D.Paragraph(Object.assign({ children, style: 'FsCode' }, props)));
         } else {
           const hasBlocks = Array.from(el.children).some(c => BLOCK.has(c.tagName));
           if (hasBlocks) blocks(el, out, { props, fmt: ctx.fmt });
@@ -22373,7 +22576,10 @@ var __async = (__this, __arguments, generator) => {
         const trs = Array.from(el.querySelectorAll('tr')).filter(tr => tr.closest('table') === el);
         if (!trs.length) return null;
         const cols = Math.max(...trs.map(tr => Array.from(tr.children).reduce((s, c) => s + (c.colSpan || 1), 0)));
-        const colWidth = Math.floor(TEXT_WIDTH / cols);
+        const pxToTw = px => Math.round(px * 20 / 1.53);
+        const styledW = el.style.width && /px$/.test(el.style.width) ? pxToTw(parseFloat(el.style.width)) : null;
+        const tableW = Math.min(TEXT_WIDTH, styledW || (el.classList.contains('box') ? Math.round(TEXT_WIDTH * 0.6) : TEXT_WIDTH));
+        const colWidth = Math.floor(tableW / cols);
         const line = { style: D.BorderStyle.SINGLE, size: 4, color: '808080' };
         const nil = { style: D.BorderStyle.NIL, size: 0, color: 'auto' };
         const mode = el.getAttribute('data-borders') || 'all';
@@ -22386,6 +22592,7 @@ var __async = (__this, __arguments, generator) => {
         };
         const rows = trs.map((tr, ri) => { let ci = 0; return new D.TableRow({
           tableHeader: tr.parentElement.tagName === 'THEAD',
+          height: tr.style.height && /px$/.test(tr.style.height) ? { value: pxToTw(parseFloat(tr.style.height)), rule: D.HeightRule.ATLEAST } : undefined,
           children: Array.from(tr.children).filter(c => /^T[DH]$/.test(c.tagName)).map(cell => {
             const startCol = ci; ci += cell.colSpan || 1;
             const fill = cssColorToHex(cell.style && cell.style.backgroundColor) || (cell.tagName === 'TH' ? 'F2F2F2' : null);
@@ -22416,8 +22623,9 @@ var __async = (__this, __arguments, generator) => {
       if (!children.length) children.push(new D.Paragraph({ children: [] }));
 
       const heading = (pt, extra) => ({
-        run: Object.assign({ font: headFont, size: pt * 2, bold: true, color: '000000' }, extra || {}),
-        paragraph: { spacing: { before: Math.round(pt * 12), after: 120 } }
+        run: Object.assign({ font: headFont, size: Math.round(pt * 2), bold: (T.weight || 700) >= 600, color: T.color,
+          smallCaps: !!T.smallCaps }, extra || {}),
+        paragraph: { spacing: { before: Math.round(pt * 18), after: Math.round(pt * 6) }, keepNext: true, alignment: D.AlignmentType.LEFT }
       });
       const LEVEL_FORMATS = [D.LevelFormat.DECIMAL, D.LevelFormat.LOWER_LETTER, D.LevelFormat.LOWER_ROMAN];
 
@@ -22465,25 +22673,59 @@ var __async = (__this, __arguments, generator) => {
           default: {
             document: {
               run: { font: bodyFont, size: halfPts, language: { value: state.lang } },
-              paragraph: { spacing: { after: 160, line: 276, lineRule: (D.LineRuleType && D.LineRuleType.AUTO) || 'auto' } }
+              paragraph: { spacing: { after: Math.round(T.after * 20), line: Math.round(T.line * 240), lineRule: (D.LineRuleType && D.LineRuleType.AUTO) || 'auto' },
+                alignment: T.justify ? D.AlignmentType.JUSTIFIED : undefined }
             },
-            title: heading(26),
-            heading1: heading(20),
-            heading2: heading(16),
-            heading3: heading(13),
-            heading4: heading(state.sizePt, { italics: true }),
-            heading5: heading(state.sizePt),
-            heading6: heading(state.sizePt),
+            title: { run: { font: headFont, size: Math.round(T.title * 2), bold: (T.weight || 700) >= 600, color: T.color, smallCaps: !!T.smallCaps },
+              paragraph: { spacing: { after: 80 }, alignment: T.centerTitle ? D.AlignmentType.CENTER : D.AlignmentType.LEFT } },
+            heading1: heading(T.h[0]),
+            heading2: heading(T.h[1]),
+            heading3: heading(T.h[2]),
+            heading4: heading(T.h[3], { italics: true }),
+            heading5: heading(T.h[3]),
+            heading6: heading(T.h[3]),
             hyperlink: { run: { color: '0563C1', underline: { type: D.UnderlineType.SINGLE } } }
           },
           paragraphStyles: [{
             id: 'FsHeaderFooter', name: 'Header and footer', basedOn: 'Normal', quickFormat: false,
             run: { size: 18, color: '595959' },
-            paragraph: { spacing: { after: 0, line: 240 } }
+            paragraph: { spacing: { after: 0, line: 240 }, alignment: D.AlignmentType.LEFT }
+          }, {
+            id: 'Subtitle', name: 'Subtitle', basedOn: 'Normal', next: 'Normal', quickFormat: true,
+            run: { font: headFont, size: Math.round((state.sizePt + 3) * 2), color: '595959' },
+            paragraph: { spacing: { after: 280 }, alignment: T.centerTitle ? D.AlignmentType.CENTER : D.AlignmentType.LEFT }
+          }, {
+            id: 'FsAbstract', name: 'Abstract', basedOn: 'Normal', next: 'Normal', quickFormat: true,
+            run: { size: Math.round((state.sizePt - 1) * 2) },
+            paragraph: { indent: { left: 850, right: 850 }, spacing: { before: 120, after: 240 }, alignment: D.AlignmentType.JUSTIFIED }
+          }, {
+            id: 'Caption', name: 'Caption', basedOn: 'Normal', next: 'Normal', quickFormat: true,
+            run: { size: Math.round((state.sizePt - 1.5) * 2), italics: true, color: '595959' },
+            paragraph: { spacing: { before: 60, after: 200 }, alignment: D.AlignmentType.CENTER }
+          }, {
+            id: 'FsCode', name: 'Code', basedOn: 'Normal', next: 'Normal', quickFormat: true,
+            run: { font: 'Courier New', size: Math.round((state.sizePt - 1) * 2) },
+            paragraph: { spacing: { after: 160, line: 240 }, alignment: D.AlignmentType.LEFT,
+              shading: { type: D.ShadingType.CLEAR, color: 'auto', fill: 'F5F3EE' } }
+          }, {
+            id: 'FsTocTitle', name: 'TOC Heading', basedOn: 'Normal', next: 'Normal',
+            run: { font: headFont, size: Math.round(T.h[1] * 2), bold: true, color: T.color },
+            paragraph: { spacing: { before: 120, after: 120 }, alignment: D.AlignmentType.LEFT }
+          }, {
+            id: 'FsToc', name: 'TOC entry', basedOn: 'Normal', next: 'Normal',
+            paragraph: { spacing: { after: 40 }, alignment: D.AlignmentType.LEFT }
           }]
         },
         numbering: {
           config: [{
+            reference: 'fs-headings',
+            levels: [0, 1, 2, 3].map(l => ({
+              level: l, format: D.LevelFormat.DECIMAL,
+              text: Array.from({ length: l + 1 }, (_, i) => `%${i + 1}`).join('.'),
+              alignment: D.AlignmentType.START, suffix: D.LevelSuffix ? D.LevelSuffix.TAB : undefined,
+              style: { paragraph: { indent: { left: 0, hanging: 0 } } }
+            }))
+          }, {
             reference: 'fs-numbers',
             levels: Array.from({ length: 9 }, (_, l) => ({
               level: l,
@@ -22530,9 +22772,11 @@ var __async = (__this, __arguments, generator) => {
           const bin = atob(src.split(',')[1]);
           const data = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
-          const shownW = img.getBoundingClientRect().width || probe.naturalWidth;
+          // on screen 1 pt = 1.53 px; Word measures pictures at 96 px per inch (1 pt = 1.333 px)
+          const toWord = px => Math.round(px * (96 / 72) / 1.53);
+          const shownW = img.offsetWidth || parseFloat(img.style.width) || 0;
           const maxPx = maxImgPx();
-          let width = Math.min(probe.naturalWidth, maxPx, Math.round(shownW) || maxPx);
+          let width = Math.min(maxPx, shownW ? toWord(shownW) : Math.min(probe.naturalWidth, maxPx));
           let height = Math.round(width * probe.naturalHeight / probe.naturalWidth);
           map.set(img, { data, width, height });
         } catch (e) {
@@ -22771,6 +23015,8 @@ var __async = (__this, __arguments, generator) => {
       const k = e.key.toLowerCase();
       if (k === 'z' && !e.shiftKey && structUndo && undoStructural()) { e.preventDefault(); }
       else if (e.altKey && (k === 'f' || e.code === 'KeyF')) { e.preventDefault(); openFootnote(null); }
+      else if (k === '.' && selectionInEditor()) { e.preventDefault(); exec('superscript'); }
+      else if (k === ',' && selectionInEditor()) { e.preventDefault(); exec('subscript'); }
       else if (k === '=' || k === '+' || e.code === 'NumpadAdd') { e.preventDefault(); zoomStep(1); }
       else if (k === '-' || e.code === 'NumpadSubtract') { e.preventDefault(); zoomStep(-1); }
       else if (k === '0') { e.preventDefault(); setZoom(isPageView() ? 'fit' : 1); }
@@ -22872,7 +23118,7 @@ var __async = (__this, __arguments, generator) => {
         grip.innerHTML = '<svg viewBox="0 0 12 12" fill="currentColor"><circle cx="4" cy="2.5" r="1.1"/><circle cx="8" cy="2.5" r="1.1"/><circle cx="4" cy="6" r="1.1"/><circle cx="8" cy="6" r="1.1"/><circle cx="4" cy="9.5" r="1.1"/><circle cx="8" cy="9.5" r="1.1"/></svg>';
         if (h.parentElement === editor) grip.addEventListener('pointerdown', e => startOutlineDrag(e, row));
         const b = document.createElement('button');
-        b.textContent = h.textContent.trim() || '(empty heading)';
+        b.textContent = headingText(h) || '(empty heading)';
         b.title = b.textContent;
         b._target = h;
         row.append(grip, b);
@@ -23102,6 +23348,7 @@ var __async = (__this, __arguments, generator) => {
         editor.style.minHeight = '';
         sheetsEl.innerHTML = ''; overlayEl.innerHTML = '';
         state.pageCount = 1; updateCounts();
+        renderToc(); positionFrame();
         return;
       }
       clearPushes();
@@ -23182,6 +23429,8 @@ var __async = (__this, __arguments, generator) => {
       editor.style.minHeight = (pages * step - GAP_PX) + 'px';
       renderSheets(pages, P, step, fns, pageFns);
       updateCounts();
+      renderToc();
+      positionFrame();
     }
     function renderSheets(pages, P, step, fns, pageFns) {
       sheetsEl.innerHTML = ''; overlayEl.innerHTML = '';
@@ -23337,7 +23586,8 @@ var __async = (__this, __arguments, generator) => {
       range.insertNode(after); range.insertNode(el);
       const r2 = document.createRange(); r2.setStartAfter(after); r2.collapse(true);
       sel.removeAllRanges(); sel.addRange(r2); saveSelection();
-      onEdit(); schedulePaginate();
+      onEdit(); paginate();
+      announceFootnote(el);
     });
     $('fnText').addEventListener('keydown', e => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); fnDialog.close('ok'); }
@@ -23877,8 +24127,102 @@ var __async = (__this, __arguments, generator) => {
       $('marksBtn').classList.toggle('active', on);
       saveUi();
     }
+    // ---- More text formats (LaTeX-style \textsc, \texttt, \textsuperscript …) ----
+    function markSelection(mark, fn) {
+      restoreSelection();
+      const sel = selectionInEditor();
+      if (!sel || sel.isCollapsed) { toast('Select some text first'); return; }
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      document.execCommand('fontName', false, mark);
+      try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+      editor.querySelectorAll(`[style*="${mark}"]`).forEach(el => { el.style.fontFamily = ''; fn(el); if (!el.getAttribute('style')) el.removeAttribute('style'); });
+      editor.querySelectorAll(`font[face="${mark}"]`).forEach(f => { f.removeAttribute('face'); fn(f); });
+      saveSelection(); onEdit();
+    }
+    function moreFormatDrop(btn) {
+      openDrop(btn, () => {
+        dmLabel('Text formats');
+        dmItem('Superscript  x²', () => exec('superscript'), { hint: 'Ctrl .' });
+        dmItem('Subscript  x₂', () => exec('subscript'), { hint: 'Ctrl ,' });
+        dmItem('Small caps', () => markSelection('fs-mark-sc', el => { el.style.fontVariant = el.style.fontVariant === 'small-caps' ? '' : 'small-caps'; }));
+        dmItem('Monospace', () => markSelection('fs-mark-tt', el => { el.style.fontFamily = "'Courier New', ui-monospace, monospace"; }));
+        dmItem('Letter-spaced', () => markSelection('fs-mark-ls', el => { el.style.letterSpacing = el.style.letterSpacing ? '' : '0.12em'; }));
+        dmRule();
+        dmItem('Remove these formats', () => markSelection('fs-mark-rm', el => { el.style.fontVariant = ''; el.style.letterSpacing = ''; }));
+      });
+    }
+    // heading text without footnote numbers
+    function headingText(h) {
+      if (!h.querySelector('sup.fn')) return (h.textContent || '').replace(/\u200b/g, '').trim();
+      const c = h.cloneNode(true); c.querySelectorAll('sup.fn').forEach(x => x.remove());
+      return (c.textContent || '').replace(/\u200b/g, '').trim();
+    }
+    // ---- Table of contents, kept up to date from the headings ----
+    function renderToc() {
+      const tocs = editor.querySelectorAll('.toc');
+      if (!tocs.length) return;
+      const heads = Array.from(editor.querySelectorAll('h1, h2, h3, h4')).filter(h => !h.closest('.toc'));
+      const pageOf = h => {
+        if (!isPageView()) return '';
+        const sheets = Array.from(sheetsEl.children);
+        const y = h.getBoundingClientRect().top;
+        let n = 1;
+        sheets.forEach((sh, i) => { if (sh.getBoundingClientRect().top <= y + 1) n = i + 1; });
+        return String(n);
+      };
+      const num = [0, 0, 0, 0];
+      const title = { de: 'Inhalt', fr: 'Table des matières', it: 'Indice', en: 'Contents' }[(state.lang || 'en').slice(0, 2)] || 'Contents';
+      tocs.forEach(toc => {
+        toc.innerHTML = '';
+        toc.setAttribute('contenteditable', 'false');
+        const t = document.createElement('div'); t.className = 'toc-title'; t.textContent = title; toc.appendChild(t);
+        if (!heads.length) { const e = document.createElement('div'); e.className = 'toc-empty'; e.textContent = 'Headings will be listed here.'; toc.appendChild(e); }
+        num.fill(0);
+        heads.forEach(h => {
+          const lvl = +h.tagName[1];
+          num[lvl - 1]++; for (let i = lvl; i < 4; i++) num[i] = 0;
+          const row = document.createElement('div'); row.className = 'toc-row l' + lvl;
+          const label = (state.numbered ? num.slice(0, lvl).join('.') + '  ' : '') + headingText(h);
+          const a = document.createElement('span'); a.textContent = label;
+          const dots = document.createElement('span'); dots.className = 'dots';
+          const pg = document.createElement('span'); pg.textContent = pageOf(h);
+          row.append(a, dots, pg);
+          row._h = h; row._label = label; row._page = pg.textContent;
+          row.addEventListener('click', () => {
+            const top = h.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop - 24;
+            workspace.scrollTo({ top, behavior: 'smooth' }); placeCaret(h);
+          });
+          toc.appendChild(row);
+        });
+      });
+    }
+    function insertToc() {
+      exec('insertHTML', '<div class="toc" contenteditable="false"></div><p><br></p>');
+      renderToc(); schedulePaginate();
+    }
+    // ---- Design drop-down ----
+    function designDrop(btn) {
+      openDrop(btn, () => {
+        dmLabel('Design · fonts, sizes and spacing that fit together');
+        Object.keys(THEMES).filter(k => k !== 'document' || state.theme === 'document').forEach(k => {
+          const t = THEMES[k];
+          const b = dmItem('', () => setTheme(k), { active: state.theme === k });
+          b.classList.add('dm-style');
+          const pv = document.createElement('span'); pv.className = 'pv'; pv.textContent = t.name;
+          if (t.font) pv.style.cssText = `font-family: ${fontStack(t.head)}; font-size: 16px; font-weight: ${t.weight || 700}; font-variant: ${t.smallCaps ? 'small-caps' : 'normal'}`;
+          const hint = document.createElement('small'); hint.style.display = 'block'; hint.textContent = t.hint || 'Fonts and spacing from the opened file';
+          if (t.font) hint.style.fontFamily = fontStack(t.font);
+          b.append(pv, hint);
+        });
+        dmRule();
+        const n = dmItem('Numbered headings', () => { state.numbered = !state.numbered; applyTheme(); renderToc(); markDirty(); });
+        n.classList.add('dm-check'); if (state.numbered) n.classList.add('on');
+      });
+    }
+
     const ACTIONS = {
       find: () => openFind(),
+      moreFormat: moreFormatDrop, toc: insertToc, design: designDrop,
       table: tableDrop, image: imageDrop, shape: shapeDrop, textbox: insertTextBox,
       link: () => insertLink(), footnote: () => openFootnote(null), comment: () => openComment(null),
       header: () => openHF('hfHeader'), footer: () => openHF('hfFooter'), pagenum: pageNumDrop,
@@ -23890,6 +24234,111 @@ var __async = (__this, __arguments, generator) => {
     document.querySelectorAll('[data-act]').forEach(b => {
       b.addEventListener('click', e => { e.stopPropagation(); ACTIONS[b.dataset.act](b); });
     });
+
+    // ======================================================================
+    // Resizing images, shapes and text boxes
+    // ======================================================================
+    const rframe = document.createElement('div');
+    rframe.className = 'rframe';
+    rframe.innerHTML = '<span class="rsize"></span><i class="rh se" data-dir="se"></i><i class="rh e" data-dir="e"></i><i class="rh s" data-dir="s"></i>';
+    paper.appendChild(rframe);
+    let rTarget = null, rDrag = null;
+    const isBox = el => el && el.tagName === 'TABLE';
+    function showFrame(el) {
+      rTarget = el;
+      rframe.querySelector('.rh.e').style.display = isBox(el) || el.tagName === 'IMG' ? '' : 'none';
+      rframe.querySelector('.rh.s').style.display = isBox(el) ? '' : 'none';
+      rframe.classList.add('on');
+      positionFrame();
+    }
+    function hideFrame() { rTarget = null; rframe.classList.remove('on'); }
+    function positionFrame() {
+      if (!rTarget) return;
+      if (!rTarget.isConnected || !editor.contains(rTarget)) return hideFrame();
+      const z = zoomFactor();
+      const pr = paper.getBoundingClientRect(), r = rTarget.getBoundingClientRect();
+      Object.assign(rframe.style, {
+        left: (r.left - pr.left) / z + 'px', top: (r.top - pr.top) / z + 'px',
+        width: r.width / z + 'px', height: r.height / z + 'px'
+      });
+    }
+    function sizeLabel(w, h) {
+      const cm = px => (px / PX_PER_CM).toFixed(1).replace('.', ',');
+      return `${cm(w)} × ${cm(h)} cm`;
+    }
+    rframe.addEventListener('pointerdown', e => {
+      const h = e.target.closest('.rh');
+      if (!h || !rTarget) return;
+      e.preventDefault(); e.stopPropagation();
+      h.setPointerCapture(e.pointerId);
+      const cell = isBox(rTarget) ? rTarget.querySelector('td,th') : null;
+      rDrag = { dir: h.dataset.dir, x: e.clientX, y: e.clientY, w: rTarget.offsetWidth, h: rTarget.offsetHeight,
+        ratio: rTarget.offsetHeight / Math.max(1, rTarget.offsetWidth), cell, ch: cell ? cell.offsetHeight : 0, id: e.pointerId };
+      rframe.classList.add('dragging');
+    });
+    rframe.addEventListener('pointermove', e => {
+      if (!rDrag || e.pointerId !== rDrag.id) return;
+      const z = zoomFactor();
+      const dx = (e.clientX - rDrag.x) / z, dy = (e.clientY - rDrag.y) / z;
+      const maxW = isPageView() ? pageTextW() : editor.clientWidth - 40;
+      let w = rDrag.w;
+      if (rDrag.dir !== 's') w = Math.round(Math.max(24, Math.min(maxW, rDrag.w + dx)));
+      if (rTarget.tagName === 'IMG') {
+        rTarget.style.width = w + 'px'; rTarget.style.height = 'auto';
+      } else if (isBox(rTarget)) {
+        rTarget.style.width = w + 'px';
+        if (rDrag.dir !== 'e' && rDrag.cell) {
+          const hgt = Math.round(Math.max(24, rDrag.ch + dy));
+          Array.from(rTarget.rows).forEach(tr => { tr.style.height = Math.round(hgt * (tr.offsetHeight / Math.max(1, rDrag.h)) || hgt) + 'px'; });
+          if (rTarget.rows.length === 1) rTarget.rows[0].style.height = hgt + 'px';
+        }
+      }
+      rframe.querySelector('.rsize').textContent = sizeLabel(rTarget.offsetWidth, rTarget.offsetHeight);
+      positionFrame();
+    });
+    const endResize = e => {
+      if (!rDrag || e.pointerId !== rDrag.id) return;
+      rDrag = null; rframe.classList.remove('dragging');
+      onEdit(); positionFrame();
+    };
+    rframe.addEventListener('pointerup', endResize);
+    rframe.addEventListener('pointercancel', endResize);
+    editor.addEventListener('click', e => {
+      const img = e.target.closest && e.target.closest('img');
+      const box = e.target.closest && e.target.closest('table.box');
+      if (img && editor.contains(img)) {
+        showFrame(img);
+        const r = document.createRange(); r.selectNode(img);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); saveSelection();
+      } else if (box) showFrame(box);
+      else hideFrame();
+    });
+    editor.addEventListener('input', () => { if (rTarget) requestAnimationFrame(positionFrame); });
+    document.addEventListener('pointerdown', e => {
+      if (rTarget && !editor.contains(e.target) && !rframe.contains(e.target) && !e.target.closest('.tablebar')) hideFrame();
+    });
+
+    // ---- Footnotes: show where a new footnote went ----
+    function announceFootnote(sup) {
+      setTimeout(() => {
+        const n = sup.textContent;
+        const item = Array.from(document.querySelectorAll(isPageView() ? '.fn-item' : '.fn-end-item'))
+          .find(el => el.querySelector('b') && el.querySelector('b').textContent === n);
+        if (!item) return;
+        let where = 'at the end of the document';
+        if (isPageView()) {
+          const sheets = Array.from(sheetsEl.children), y = item.getBoundingClientRect().top;
+          let pg = 1; sheets.forEach((sh, i) => { if (sh.getBoundingClientRect().top <= y) pg = i + 1; });
+          where = `at the bottom of page ${pg}`;
+        }
+        item.classList.remove('flash'); void item.offsetWidth; item.classList.add('flash');
+        const wr = workspace.getBoundingClientRect(), ir = item.getBoundingClientRect();
+        if (ir.bottom > wr.bottom || ir.top < wr.top) {
+          const go = document.createElement('button');
+          toast(`Footnote ${n} added ${where}`, 3200);
+        } else toast(`Footnote ${n} added ${where}`, 2600);
+      }, 350);
+    }
 
     // ---------- UI preferences (view state, not part of the document) ----------
     function saveUi() {
@@ -23917,6 +24366,7 @@ var __async = (__this, __arguments, generator) => {
     }
     applyFonts();
     applyLang();
+    applyTheme();
     applyOrientation();
     renderFileName();
     updateCounts();
