@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Feder">
@@ -39,7 +39,7 @@
   --h1: 20; --h2: 16; --h3: 13; --h4: 11; --title-size: 28;
   --h-color: #1f3864; --h-variant: normal; --h-weight: 700; --title-align: left;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #1c1915;
     --chrome: #26221d;
@@ -161,6 +161,7 @@ button, select, input { font: inherit; color: inherit; }
 .dm-style { display: block !important; }
 .dm-style .pv { display: block; line-height: 1.2; color: var(--ink); }
 .dm-style.active .pv { color: var(--accent); }
+.dropmenu .dm-item.dm-check { justify-content: flex-start; gap: 0.3rem; }
 .dropmenu .dm-check::before { content: ''; display: inline-block; width: 1.1em; }
 .dropmenu .dm-check.on::before { content: '✓'; }
 
@@ -291,8 +292,8 @@ body.marks .editor h4::after, body.marks .editor li::after {
 
 /* ---------- Workspace & page ---------- */
 .workspace {
-  flex: 1; overflow-y: auto; overflow-x: hidden;
-  padding: 2rem 1rem 5rem; -webkit-overflow-scrolling: touch;
+  flex: 1; overflow: auto;
+  padding: 2rem 1rem 5rem; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
 }
 .document {
   max-width: 800px; margin: 0 auto;
@@ -666,6 +667,54 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
 @media (pointer: coarse) {
   .tool { min-width: 44px; height: 44px; }
   .tool-select { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+}
+
+/* ---------- Touch: comfortable targets ---------- */
+@media (max-width: 700px), (pointer: coarse) {
+  .tabs { padding: 0; gap: 0; }
+  .tab { flex: 1 1 0; min-height: 48px; padding: 0 0.5rem; font-size: 0.98rem; border-radius: 0; border-bottom: 3px solid transparent; touch-action: manipulation; }
+  .tab.active { box-shadow: none; border-bottom-color: var(--accent); }
+  .btn { min-height: 44px; min-width: 44px; justify-content: center; }
+  .header { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+  .zoom button { min-width: 44px; height: 44px; }
+  .footer { padding-top: 0.1rem; padding-bottom: calc(0.1rem + env(safe-area-inset-bottom)); gap: 0.5rem; }
+  #wordCount { white-space: nowrap; }
+  .doc-title { font-size: 16px; min-height: 44px; margin-bottom: 0.1rem; }
+  .rbtn { min-width: 62px; height: 58px; touch-action: manipulation; }
+  .tool { touch-action: manipulation; }
+  .split .tool.split-arrow { min-width: 36px; }
+  .dropmenu .dm-item, .menu button { min-height: 46px; }
+  .outline button { min-height: 44px; }
+  .ol-item .grip { width: 40px; }
+  .swatches { grid-template-columns: repeat(4, 44px); }
+  .swatch { width: 44px; height: 44px; }
+  .sym-grid { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); width: min(20.5rem, 88vw); }
+  .sym-grid button { height: 42px; }
+  .findbar input[type=text], .field input, .field select, .field textarea { font-size: 16px !important; }
+}
+@media (max-width: 700px) {
+  .zoom-label { min-width: 2.4rem; }
+  .footer-status { flex: 1 1 0; }
+  .workspace { padding: 0.25rem 0.4rem 4rem; }
+}
+@media (hover: none) {
+  .tool:hover:not(.active), .rbtn:hover:not(.active), .split:hover { background: transparent; }
+  .tool:active, .rbtn:active { background: var(--accent-soft) !important; }
+}
+/* on-screen keyboard open on a small screen: give the room to the text */
+body.kb-open .header, body.kb-open .footer { display: none; }
+
+/* ---------- Dark web view and menus: keep document colours readable ---------- */
+@media screen and (prefers-color-scheme: dark) {
+  .dropmenu { --h-color: var(--h-color-dark); }
+  body:not(.page-view) .editor { --h-color: var(--h-color-dark); }
+  body:not(.page-view) .editor a { color: #8ab4f0; }
+  body:not(.page-view) .editor p.subtitle, body:not(.page-view) .editor p.caption { color: var(--muted); }
+  body:not(.page-view) .editor th, body:not(.page-view) .editor pre,
+  body:not(.page-view) .editor [style*="background-color"] { color: #1a1612; }
+  body:not(.page-view) .editor span[style^="color: rgb(0, 0, 0)"], body:not(.page-view) .editor span[style^="color: rgb(89, 89, 89)"] { color: inherit !important; }
+  body:not(.page-view) .editor span[style^="color: rgb(31, 56, 100)"] { color: #9db7e8 !important; }
+  body:not(.page-view) .editor hr.page-break::after, body:not(.page-view) .editor hr.col-break::after { background: var(--chrome); }
 }
 
 /* ---------- Print / PDF ---------- */
@@ -21267,8 +21316,8 @@ var __async = (__this, __arguments, generator) => {
       const text = editor.innerText || '';
       const words = (text.match(/\S+/g) || []).length;
       const chars = text.replace(/\n/g, '').length;
-      $('wordCount').textContent =
-        `${words.toLocaleString()} ${words === 1 ? 'word' : 'words'} · ${chars.toLocaleString()} characters` +
+      $('wordCount').innerHTML =
+        `${words.toLocaleString()} ${words === 1 ? 'word' : 'words'}<span class="chars"> · ${chars.toLocaleString()} characters</span>` +
         (document.body.classList.contains('page-view') ? ` · ${state.pageCount} ${state.pageCount === 1 ? 'page' : 'pages'}` : '');
     }
     function markDirty() {
@@ -21303,6 +21352,7 @@ var __async = (__this, __arguments, generator) => {
       ['h1', 'h2', 'h3', 'h4'].forEach((h, i) => root.setProperty('--' + h, String(t.h[i])));
       root.setProperty('--title-size', String(t.title));
       root.setProperty('--h-color', '#' + t.color);
+      root.setProperty('--h-color-dark', t.color === '000000' ? '#ede6d8' : '#9db7e8');
       root.setProperty('--h-variant', t.smallCaps ? 'small-caps' : 'normal');
       root.setProperty('--h-weight', String(t.weight || 700));
       root.setProperty('--title-align', t.centerTitle ? 'center' : 'left');
@@ -21650,6 +21700,7 @@ var __async = (__this, __arguments, generator) => {
       return null;
     }
     document.addEventListener('selectionchange', () => {
+      if (document.querySelector('dialog[open]')) return;     // keep the remembered selection while a dialog is open
       if (selectionInEditor()) { saveSelection(); updateToolStates(); }
     });
 
@@ -21692,7 +21743,7 @@ var __async = (__this, __arguments, generator) => {
       btn.addEventListener('click', () => {
         const cmd = btn.dataset.cmd;
         if (cmd === 'link') return insertLink();
-        if (cmd === 'undo' && undoStructural()) return;
+        if (cmd === 'undo' || cmd === 'redo') return travel(cmd === 'undo' ? -1 : 1);
         if (cmd === 'clear') {
           exec('removeFormat');
           exec('unlink');
@@ -21981,6 +22032,11 @@ var __async = (__this, __arguments, generator) => {
     let tocTimer;
     function onEdit() {
       renumberFootnotes();
+      queueSnapshot();
+      afterChange();
+    }
+    function afterChange() {
+      renumberFootnotes();
       clearTimeout(tocTimer); tocTimer = setTimeout(() => renderToc(), 400);
       updateCounts();
       markDirty();
@@ -21988,7 +22044,16 @@ var __async = (__this, __arguments, generator) => {
       schedulePaginate();
       if (state.dirty) setStatus('Edited · draft kept on this device');
     }
-    editor.addEventListener('input', onEdit);
+    function swissifyCaret() {
+      if (state.lang !== 'de-CH') return;
+      const sel = selectionInEditor(), n = sel && sel.anchorNode;
+      if (!n || n.nodeType !== 3 || !n.data.includes('ß')) return;
+      const o = sel.anchorOffset, before = n.data.slice(0, o).replace(/ß/g, 'ss');
+      n.data = before + n.data.slice(o).replace(/ß/g, 'ss');
+      sel.collapse(n, before.length);
+    }
+    editor.addEventListener('compositionend', () => setTimeout(() => { swissifyCaret(); onEdit(); }, 0));
+    editor.addEventListener('input', e => { if (!e.isComposing) swissifyCaret(); onEdit(); });
 
     const ALLOWED = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP',
       'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY',
@@ -22118,6 +22183,7 @@ var __async = (__this, __arguments, generator) => {
       });
       applyTheme();
       applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
+      state.savedRange = null; resetHistory();
       setStatus('New document');
       placeCaret(editor.firstElementChild);
       editor.focus();
@@ -22182,6 +22248,125 @@ var __async = (__this, __arguments, generator) => {
       return Object.assign({}, p, { styleName: `FS-${tag}-${a}`, styleId: null });
     }
 
+    // mammoth ignores run colours, fonts, small caps, comments, table shading, picture sizes and blank lines.
+    // Read them from the file first: runs are tagged with a temporary style, the rest is matched by order.
+    async function readExtras(buffer) {
+      const x = { buffer, runs: [], tables: [], images: [], theme: null, numbered: false, styleMap: [] };
+      try {
+        const zip = await JSZip.loadAsync(buffer);
+        const parse = async name => { const f = zip.file(name); return f ? new DOMParser().parseFromString(await f.async('text'), 'application/xml') : null; };
+        const doc = await parse('word/document.xml');
+        if (!doc) return x;
+        const at = (el, n) => el ? (el.getAttributeNS(W_NS, n) || el.getAttribute('w:' + n)) : null;
+        const kid = (el, n) => el ? Array.from(el.children).find(c => c.localName === n) || null : null;
+        const mk = (n, attrs) => { const e = doc.createElementNS(W_NS, 'w:' + n); Object.keys(attrs || {}).forEach(a => e.setAttributeNS(W_NS, 'w:' + a, attrs[a])); return e; };
+        const props = await parse('docProps/custom.xml');
+        if (props) Array.from(props.getElementsByTagName('*')).filter(e => e.localName === 'property').forEach(e => {
+          if (e.getAttribute('name') === 'FederDesign' && THEMES[e.textContent.trim()]) x.theme = e.textContent.trim();
+          if (e.getAttribute('name') === 'FederNumbered') x.numbered = e.textContent.trim() === '1';
+        });
+        const comments = {}, cdoc = await parse('word/comments.xml');
+        if (cdoc) Array.from(cdoc.getElementsByTagNameNS(W_NS, 'comment')).forEach(c => {
+          comments[at(c, 'id')] = { author: at(c, 'author') || '', text: Array.from(c.getElementsByTagNameNS(W_NS, 'p')).map(q => Array.from(q.getElementsByTagNameNS(W_NS, 't')).map(t => t.textContent).join('')).join(' ').trim() };
+        });
+        // <w:tblHeader w:val="false"> means "not a header", mammoth only looks at its presence
+        Array.from(doc.getElementsByTagNameNS(W_NS, 'tblHeader')).forEach(h => { if (/^(0|false|off)$/.test(at(h, 'val') || '')) h.remove(); });
+        const keys = {}, open = [];
+        Array.from(doc.getElementsByTagNameNS(W_NS, '*')).forEach(el => {
+          if (el.localName === 'commentRangeStart') { if (comments[at(el, 'id')]) open.push(at(el, 'id')); return; }
+          if (el.localName === 'commentRangeEnd') { const k = open.indexOf(at(el, 'id')); if (k >= 0) open.splice(k, 1); return; }
+          if (el.localName !== 'r' || !kid(el, 't')) return;
+          const rPr = kid(el, 'rPr'), inLink = el.parentNode.localName === 'hyperlink', o = {};
+          if (rPr && !inLink) {
+            const col = at(kid(rPr, 'color'), 'val'), font = at(kid(rPr, 'rFonts'), 'ascii');
+            if (/^[0-9a-f]{6}$/i.test(col || '') && col !== '000000') o.color = col.toUpperCase();
+            if (font) o.font = font;
+            const sc = kid(rPr, 'smallCaps'); if (sc && !/^(0|false)$/.test(at(sc, 'val') || '')) o.caps = 1;
+            const sp = parseInt(at(kid(rPr, 'spacing'), 'val'), 10); if (sp > 5) o.space = sp;
+            const fill = at(kid(rPr, 'shd'), 'fill'); if (/^[0-9a-f]{6}$/i.test(fill || '') && fill.toUpperCase() !== 'FFFFFF') o.fill = fill.toUpperCase();
+          }
+          if (open.length) o.cmt = open[open.length - 1];
+          if (!Object.keys(o).length) return;
+          const key = JSON.stringify(o);
+          if (keys[key] === undefined) { keys[key] = x.runs.length; x.runs.push(o); x.styleMap.push(`r.FEDR${keys[key]} => span.fedr-${keys[key]}`); }
+          const pr = rPr || el.insertBefore(mk('rPr'), el.firstChild);
+          const old = kid(pr, 'rStyle');
+          if (old) {
+            if (/^(strong|fett)$/i.test(at(old, 'val')) && !kid(pr, 'b')) pr.appendChild(mk('b'));
+            if (/^(emphasis|hervorhebung)$/i.test(at(old, 'val')) && !kid(pr, 'i')) pr.appendChild(mk('i'));
+            old.remove();
+          }
+          pr.insertBefore(mk('rStyle', { val: 'FEDR' + keys[key] }), pr.firstChild);
+        });
+        x.comments = comments;
+        Array.from(doc.getElementsByTagNameNS(W_NS, 'tbl')).forEach(tbl => {
+          const cells = [], rows = Array.from(tbl.children).filter(c => c.localName === 'tr');
+          rows.forEach(tr => Array.from(tr.children).filter(c => c.localName === 'tc').forEach(tc => {
+            const pr = kid(tc, 'tcPr'), vm = kid(pr, 'vMerge');
+            if (vm && at(vm, 'val') !== 'restart') return;
+            const b = kid(pr, 'tcBorders'), side = n => { const v = at(kid(b, n), 'val'); return v ? (/^(nil|none)$/.test(v) ? 0 : 1) : null; };
+            const fill = at(kid(pr, 'shd'), 'fill');
+            cells.push({ fill: /^[0-9a-f]{6}$/i.test(fill || '') && fill.toUpperCase() !== 'FFFFFF' ? fill.toUpperCase() : null, b: [side('top'), side('bottom'), side('left'), side('right')] });
+          }));
+          const w = kid(kid(tbl, 'tblPr'), 'tblW');
+          x.tables.push({ cells, rows: rows.map(tr => parseInt(at(kid(kid(tr, 'trPr'), 'trHeight'), 'val'), 10) || 0), w: at(w, 'type') === 'dxa' ? parseInt(at(w, 'w'), 10) : 0 });
+        });
+        Array.from(doc.getElementsByTagNameNS('*', 'blip')).forEach(bl => {
+          let q = bl; while (q && q.localName !== 'inline' && q.localName !== 'anchor') q = q.parentNode;
+          const ext = q && Array.from(q.children).find(c => c.localName === 'extent');
+          x.images.push(ext ? parseInt(ext.getAttribute('cx'), 10) / 12700 : 0);      // pt
+        });
+        zip.file('word/document.xml', new XMLSerializer().serializeToString(doc));
+        x.buffer = await zip.generateAsync({ type: 'arraybuffer' });
+      } catch (err) {
+        console.warn('Extended formatting could not be read', err);
+        return { buffer, runs: [], tables: [], images: [], theme: null, numbered: false, styleMap: [] };
+      }
+      return x;
+    }
+    function applyExtras(root, x, fonts) {
+      const px = pt => Math.round(pt * 1.53);
+      const base = [fonts.font, fonts.headingFont].filter(Boolean);
+      x.runs.forEach((o, i) => root.querySelectorAll('span.fedr-' + i).forEach(sp => {
+        sp.removeAttribute('class');
+        const mono = sp.closest('pre');
+        if (o.color) sp.style.color = '#' + o.color;
+        if (o.font && !base.includes(o.font) && !mono) sp.style.fontFamily = fontStack(o.font);
+        if (o.caps) sp.style.fontVariant = 'small-caps';
+        if (o.space) sp.style.letterSpacing = (o.space / 20 / (fonts.sizePt || DEFAULT_SIZE)).toFixed(2) + 'em';
+        if (o.fill) sp.style.backgroundColor = '#' + o.fill;
+        const c = o.cmt !== undefined && x.comments[o.cmt];
+        if (c) {
+          sp.className = 'cmt'; sp.setAttribute('data-cmt-id', 'w' + o.cmt); sp.setAttribute('data-cmt', c.text);
+          sp.setAttribute('data-author', c.author); sp.title = `${c.author || 'Comment'}: ${c.text}`;
+        }
+        if (!sp.attributes.length) sp.replaceWith(...sp.childNodes);
+      }));
+      const tables = Array.from(root.querySelectorAll('table'));
+      if (tables.length === x.tables.length) tables.forEach((t, i) => {
+        const d = x.tables[i], cells = Array.from(t.querySelectorAll('td,th')).filter(c => c.closest('table') === t);
+        if (cells.length !== d.cells.length) return;
+        cells.forEach((c, k) => { const f = d.cells[k].fill; if (f && !(c.tagName === 'TH' && f === 'F2F2F2')) c.style.backgroundColor = '#' + f; });
+        const all = n => d.cells.every(c => c.b[n] === 0), some = n => d.cells.some(c => c.b[n] === 0);
+        if ([0, 1, 2, 3].every(all)) t.dataset.borders = 'none';
+        else if (all(2) && all(3)) t.dataset.borders = 'horizontal';
+        else if (cells.length > 1 && [0, 1, 2, 3].some(some)) t.dataset.borders = 'outer';
+        if (cells.length === 1 && d.w) { t.className = 'box'; t.style.width = px(d.w / 20) + 'px'; }
+        Array.from(t.rows).forEach((r, k) => { if (d.rows[k] > 100) r.style.height = px(d.rows[k] / 20) + 'px'; });
+      });
+      const imgs = Array.from(root.querySelectorAll('img'));
+      if (imgs.length === x.images.length) imgs.forEach((im, i) => { if (x.images[i]) im.style.width = px(x.images[i]) + 'px'; });
+      const toc = root.querySelectorAll('p.fed-toc');
+      toc.forEach((q, i) => { if (i) return q.remove(); const d = document.createElement('div'); d.className = 'toc'; d.setAttribute('contenteditable', 'false'); q.replaceWith(d); });
+      root.querySelectorAll('a[href]').forEach(a => { if (/^\s*(javascript|data|vbscript):/i.test(a.getAttribute('href'))) a.removeAttribute('href'); });
+      // blank lines need a <br> to be visible. The one Feder writes after each table is not the person's
+      root.querySelectorAll('p, h1, h2, h3, h4, td, th').forEach(q => {
+        if (q.textContent || q.querySelector('img, br, hr, table, p')) return;
+        if (q.tagName === 'P' && x.theme && q.previousElementSibling && q.previousElementSibling.tagName === 'TABLE' && q.nextElementSibling) return q.remove();
+        q.innerHTML = '<br>';
+      });
+    }
+
     async function openFile(file, handle) {
       if (!/\.docx$/i.test(file.name)) {
         toast('Feder opens .docx files. Older .doc files need converting first.', 3600);
@@ -22191,10 +22376,12 @@ var __async = (__this, __arguments, generator) => {
       editor.classList.add('loading');
       try {
         const buffer = await file.arrayBuffer();
+        const extras = await readExtras(buffer.slice(0));
         const [fonts, result] = await Promise.all([
           readDocFonts(buffer.slice(0)),
-          mammoth.convertToHtml({ arrayBuffer: buffer.slice(0) }, {
-            styleMap: STYLE_MAP,
+          mammoth.convertToHtml({ arrayBuffer: extras.buffer }, {
+            styleMap: extras.styleMap.concat(extras.theme ? ["p[style-name='TOC Heading'] => p.fed-toc:fresh", "p[style-name='TOC entry'] => p.fed-toc:fresh"] : [], STYLE_MAP),
+            ignoreEmptyParagraphs: false,
             transformDocument: mammoth.transforms.paragraph(alignParagraph)
           })
         ]);
@@ -22244,6 +22431,8 @@ var __async = (__this, __arguments, generator) => {
           while (isEmptyP(hr.previousElementSibling)) hr.previousElementSibling.remove();
           while (isEmptyP(hr.nextElementSibling) && hr.nextElementSibling.nextElementSibling) hr.nextElementSibling.remove();
         });
+        applyExtras(tmp, extras, fonts);
+        state.savedRange = null; hideFrame();
         editor.innerHTML = tmp.innerHTML || '<p><br></p>';
         docTitle.value = file.name.replace(/\.docx$/i, '');
         Object.assign(state, {
@@ -22262,8 +22451,8 @@ var __async = (__this, __arguments, generator) => {
           pageSize: fonts.pageSize || 'A4',
           margins: fonts.margins || { t: 2.5, b: 2.5, l: 2.5, r: 2.5 },
           columns: fonts.columns || 1,
-          theme: 'document',
-          numbered: false,
+          theme: extras.theme || 'document',
+          numbered: extras.numbered,
           hfFirst: !!fonts.hfFirst,
           fileHandle: handle || null,
           fileName: file.name,
@@ -22272,9 +22461,10 @@ var __async = (__this, __arguments, generator) => {
         renumberFootnotes();
         applyTheme();
         applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
+        resetHistory();
         workspace.scrollTop = 0;
         setStatus(`Opened · ${state.font} ${state.sizePt} pt`);
-        const skipped = (result.messages || []).filter(m => m.type === 'warning').length;
+        const skipped = (result.messages || []).filter(m => m.type === 'warning' && !/FEDR|style with ID|Unrecognised (paragraph|run|table) style/i.test(m.message)).length;
         toast(`Opened “${docTitle.value}”` + (skipped ? ` · ${skipped} unsupported element${skipped > 1 ? 's' : ''} simplified` : ''));
       } catch (err) {
         console.error(err);
@@ -22528,10 +22718,10 @@ var __async = (__this, __arguments, generator) => {
         } else if (tag === 'BLOCKQUOTE') {
           blocks(el, out, {
             props: Object.assign({}, props, {
-              indent: { left: 567 },
+              style: 'Quote',
               border: { left: { style: D.BorderStyle.SINGLE, size: 12, color: 'B8552F', space: 10 } }
             }),
-            fmt: Object.assign({}, ctx.fmt, { italics: true })
+            fmt: ctx.fmt
           });
         } else if (tag === 'PRE') {
           const lines = el.innerText.replace(/\n$/, '').split('\n');
@@ -22666,6 +22856,7 @@ var __async = (__this, __arguments, generator) => {
 
       return new D.Document({
         creator: 'Feder',
+        customProperties: [{ name: 'FederDesign', value: state.theme }, { name: 'FederNumbered', value: state.numbered ? '1' : '0' }],
         footnotes,
         comments: { children: commentList },
         title,
@@ -22694,6 +22885,9 @@ var __async = (__this, __arguments, generator) => {
             id: 'Subtitle', name: 'Subtitle', basedOn: 'Normal', next: 'Normal', quickFormat: true,
             run: { font: headFont, size: Math.round((state.sizePt + 3) * 2), color: '595959' },
             paragraph: { spacing: { after: 280 }, alignment: T.centerTitle ? D.AlignmentType.CENTER : D.AlignmentType.LEFT }
+          }, {
+            id: 'Quote', name: 'Quote', basedOn: 'Normal', next: 'Normal', quickFormat: true,
+            run: { italics: true, color: '5C5448' }, paragraph: { indent: { left: 567 } }
           }, {
             id: 'FsAbstract', name: 'Abstract', basedOn: 'Normal', next: 'Normal', quickFormat: true,
             run: { size: Math.round((state.sizePt - 1) * 2) },
@@ -23013,7 +23207,10 @@ var __async = (__this, __arguments, generator) => {
       if (e.key === 'Escape') { menu.classList.remove('open'); closePopover(); if (findbar.classList.contains('open')) closeFind(); }
       if (!mod) return;
       const k = e.key.toLowerCase();
-      if (k === 'z' && !e.shiftKey && structUndo && undoStructural()) { e.preventDefault(); }
+      const inField = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || document.querySelector('dialog[open]');
+      if (inField && /^[zy.,]$/.test(k)) return;
+      if (k === 'z') { e.preventDefault(); travel(e.shiftKey ? 1 : -1); }
+      else if (k === 'y') { e.preventDefault(); travel(1); }
       else if (e.altKey && (k === 'f' || e.code === 'KeyF')) { e.preventDefault(); openFootnote(null); }
       else if (k === '.' && selectionInEditor()) { e.preventDefault(); exec('superscript'); }
       else if (k === ',' && selectionInEditor()) { e.preventDefault(); exec('subscript'); }
@@ -23125,7 +23322,7 @@ var __async = (__this, __arguments, generator) => {
         b.addEventListener('click', () => {
           const top = h.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop - 24;
           workspace.scrollTo({ top, behavior: 'smooth' });
-          placeCaret(h);
+          if (!isTouch) placeCaret(h);
           if (narrow()) toggleOutline(false);
         });
         outlineList.appendChild(row);
@@ -23144,7 +23341,7 @@ var __async = (__this, __arguments, generator) => {
       }
       return nodes;
     }
-    let drag = null, structUndo = null;
+    let drag = null;
     function startOutlineDrag(e, row) {
       if (e.button > 0) return;
       e.preventDefault();
@@ -23208,24 +23405,14 @@ var __async = (__this, __arguments, generator) => {
       }
       const lastNode = nodes[nodes.length - 1];
       if (!targetHead && !lastNode.nextSibling) return;          // already at the end
-      const before = cleanHTML();
       const frag = document.createDocumentFragment();
       nodes.forEach(n => frag.appendChild(n));
       if (targetHead) editor.insertBefore(frag, targetHead); else editor.appendChild(frag);
-      structUndo = { before, after: cleanHTML() };
       onEdit(); buildOutline();
       placeCaret(h);
       const top = h.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop - 24;
       workspace.scrollTo({ top, behavior: 'smooth' });
       setStatus(`Moved “${(h.textContent || '').trim().slice(0, 40)}” · Undo puts it back`);
-    }
-    function undoStructural() {
-      if (!structUndo || cleanHTML() !== structUndo.after) { structUndo = null; return false; }
-      editor.innerHTML = structUndo.before;
-      structUndo = null;
-      onEdit(); buildOutline();
-      setStatus('Move undone');
-      return true;
     }
     let headingFrame;
     function markCurrentHeading() {
@@ -23304,11 +23491,78 @@ var __async = (__this, __arguments, generator) => {
     }
     // Editor HTML without layout-only spacing (used for drafts and undo snapshots)
     function cleanHTML() {
-      if (!editor.querySelector('[data-pg]')) return editor.innerHTML;
       const c = editor.cloneNode(true);
       clearPushes(c);
+      c.querySelectorAll('.toc').forEach(t => { t.innerHTML = ''; });      // rebuilt from the headings
+      c.querySelectorAll('.cell-sel').forEach(x => { x.classList.remove('cell-sel'); if (!x.className) x.removeAttribute('class'); });
       return c.innerHTML;
     }
+
+    // ---------- Undo / redo: snapshots, so tables, footnotes, styles and replacements are covered too ----------
+    const hist = { list: [], i: -1, timer: 0, since: 0 };
+    function nodePath(node, off) {
+      const path = [off];
+      while (node && node !== editor) { const par = node.parentNode; if (!par) return null; path.unshift(Array.prototype.indexOf.call(par.childNodes, node)); node = par; }
+      return node ? path : null;
+    }
+    function caretPaths() {
+      const r = state.savedRange;
+      if (!r || !editor.contains(r.startContainer)) return null;
+      return [nodePath(r.startContainer, r.startOffset), nodePath(r.endContainer, r.endOffset)];
+    }
+    function snapshot() {
+      clearTimeout(hist.timer); hist.timer = 0; hist.since = 0;
+      const html = cleanHTML(), top = hist.list[hist.i];
+      if (top && top.html === html) { top.caret = caretPaths() || top.caret; return; }
+      hist.list.length = hist.i + 1;
+      hist.list.push({ html, caret: caretPaths() });
+      let size = hist.list.reduce((n, h) => n + h.html.length, 0);
+      while (hist.list.length > 2 && (hist.list.length > 200 || size > 4e7)) size -= hist.list.shift().html.length;
+      hist.i = hist.list.length - 1;
+      updateHistoryButtons();
+    }
+    function queueSnapshot() {
+      const now = Date.now();
+      if (!hist.since) hist.since = now;
+      clearTimeout(hist.timer);
+      hist.timer = setTimeout(snapshot, now - hist.since > 2500 ? 0 : 500);
+      updateHistoryButtons();
+    }
+    function flushHistory() { if (hist.timer) snapshot(); }
+    function resetHistory() { clearTimeout(hist.timer); hist.timer = 0; hist.since = 0; hist.list = []; hist.i = -1; snapshot(); }
+    function updateHistoryButtons() {
+      document.querySelector('[data-cmd="undo"]').style.opacity = hist.i > 0 || hist.timer ? '' : '0.35';
+      document.querySelector('[data-cmd="redo"]').style.opacity = hist.i < hist.list.length - 1 && !hist.timer ? '' : '0.35';
+    }
+    function travel(dir) {
+      flushHistory();
+      const h = hist.list[hist.i + dir];
+      if (!h) return;
+      hist.i += dir;
+      hideFrame();
+      editor.innerHTML = h.html;
+      const at = path => {
+        let n = editor;
+        for (let k = 0; k < path.length - 1; k++) { if (!n.childNodes[path[k]]) return null; n = n.childNodes[path[k]]; }
+        const max = n.nodeType === 3 ? n.data.length : n.childNodes.length;
+        return [n, Math.min(path[path.length - 1], max)];
+      };
+      const a = h.caret && h.caret[0] && at(h.caret[0]), b = h.caret && h.caret[1] && at(h.caret[1]);
+      state.savedRange = null;
+      if (a && b) {
+        const r = document.createRange(); r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        state.savedRange = r.cloneRange();
+      }
+      applyTheme(); afterChange(); updateToolStates();
+      h.html = cleanHTML();
+      updateHistoryButtons();
+    }
+    document.addEventListener('pointerdown', flushHistory, true);
+    editor.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Tab' || e.ctrlKey || e.metaKey) flushHistory(); });
+    editor.addEventListener('beforeinput', e => {
+      if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); travel(e.inputType === 'historyUndo' ? -1 : 1); }
+    });
     let paginateTimer;
     function schedulePaginate() { clearTimeout(paginateTimer); paginateTimer = setTimeout(paginate, 200); }
     function zoomFactor() {
@@ -23503,8 +23757,8 @@ var __async = (__this, __arguments, generator) => {
       saveUi();
       paginate();
     }
-    $('pageViewBtn').addEventListener('click', () => { if (!isPageView()) setPageView(true); });
-    $('webViewBtn').addEventListener('click', () => { if (isPageView()) setPageView(false); });
+    $('pageViewBtn').addEventListener('click', () => { state.viewSet = true; if (!isPageView()) setPageView(true); else saveUi(); });
+    $('webViewBtn').addEventListener('click', () => { state.viewSet = true; if (isPageView()) setPageView(false); else saveUi(); });
     if (window.ResizeObserver) {
       new ResizeObserver(() => schedulePaginate()).observe(editor);
       new ResizeObserver(() => schedulePaginate()).observe(workspace);
@@ -23541,6 +23795,40 @@ var __async = (__this, __arguments, generator) => {
       const y = e.clientY - workspace.getBoundingClientRect().top;
       setZoom(zoomFactor() * Math.exp(-e.deltaY * 0.01), y);
     }, { passive: false });
+    // two-finger zoom on Android (Safari uses the gesture events below)
+    let touchPinch = null;
+    const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    if (!('ongesturestart' in window)) {
+      workspace.addEventListener('touchstart', e => { touchPinch = e.touches.length === 2 ? { d: spread(e.touches), z: zoomFactor() } : null; }, { passive: true });
+      workspace.addEventListener('touchmove', e => {
+        if (!touchPinch || e.touches.length !== 2) return;
+        if (e.cancelable) e.preventDefault();
+        setZoom(touchPinch.z * spread(e.touches) / touchPinch.d);
+      }, { passive: false });
+      workspace.addEventListener('touchend', () => { touchPinch = null; });
+    }
+    if (window.visualViewport && isTouch) {
+      let tallest = window.visualViewport.height, lastW = window.innerWidth;
+      window.visualViewport.addEventListener('resize', () => {
+        const vv = window.visualViewport;
+        if (Math.abs(vv.scale - 1) > 0.05) return;
+        if (window.innerWidth !== lastW) { lastW = window.innerWidth; tallest = 0; }
+        tallest = Math.max(tallest, vv.height);
+        const open = tallest - vv.height > 120;
+        document.body.style.height = open ? vv.height + 'px' : '';
+        document.body.classList.toggle('kb-open', open && vv.height < 560 && document.activeElement === editor);
+        if (open) { window.scrollTo(0, 0); requestAnimationFrame(revealCaret); }
+      });
+    }
+    function revealCaret() {
+      const sel = selectionInEditor();
+      if (!sel) return;
+      let r = sel.getRangeAt(0).getBoundingClientRect();
+      if (!r.height && sel.anchorNode.nodeType === 1) r = (sel.anchorNode.childNodes[sel.anchorOffset] || sel.anchorNode).getBoundingClientRect ? sel.anchorNode.getBoundingClientRect() : r;
+      const w = workspace.getBoundingClientRect();
+      if (r.bottom > w.bottom - 24) workspace.scrollTop += r.bottom - w.bottom + 60;
+      else if (r.top < w.top + 8) workspace.scrollTop -= w.top - r.top + 40;
+    }
     let pinchStart = null;
     workspace.addEventListener('gesturestart', e => { e.preventDefault(); pinchStart = zoomFactor(); });
     workspace.addEventListener('gesturechange', e => { e.preventDefault(); if (pinchStart) setZoom(pinchStart * e.scale); });
@@ -23807,7 +24095,7 @@ var __async = (__this, __arguments, generator) => {
       state.tab = name;
       saveUi();
     }
-    tabs.forEach(t => t.addEventListener('click', () => { showTab(t.dataset.tab); restoreSelection(); }));
+    tabs.forEach(t => t.addEventListener('click', () => { closeDrop(); closePopover(); showTab(t.dataset.tab); $('toolbar').scrollLeft = 0; }));
 
     const dm = $('dropmenu');
     let dmAnchor = null;
@@ -23823,6 +24111,7 @@ var __async = (__this, __arguments, generator) => {
       const w = dm.offsetWidth;
       dm.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
       dm.style.top = (r.bottom + 4) + 'px';
+      dm.style.maxHeight = Math.max(160, window.innerHeight - r.bottom - 14) + 'px';
     }
     function dmLabel(text) { const d = document.createElement('div'); d.className = 'dm-label'; d.textContent = text; dm.appendChild(d); }
     function dmItem(label, action, opts) {
@@ -24007,6 +24296,7 @@ var __async = (__this, __arguments, generator) => {
           apply(sp);
         }
       });
+      if (!commentSpans(newId).length) { toast('The comment could not be attached. Select the text and try again.'); return; }
       onEdit(); setStatus('Comment added');
     });
     editor.addEventListener('click', e => {
@@ -24190,7 +24480,7 @@ var __async = (__this, __arguments, generator) => {
           row._h = h; row._label = label; row._page = pg.textContent;
           row.addEventListener('click', () => {
             const top = h.getBoundingClientRect().top - workspace.getBoundingClientRect().top + workspace.scrollTop - 24;
-            workspace.scrollTo({ top, behavior: 'smooth' }); placeCaret(h);
+            workspace.scrollTo({ top, behavior: 'smooth' }); if (!isTouch) placeCaret(h);
           });
           toc.appendChild(row);
         });
@@ -24345,6 +24635,7 @@ var __async = (__this, __arguments, generator) => {
       try {
         localStorage.setItem(UI_KEY, JSON.stringify({
           pageView: document.body.classList.contains('page-view'),
+          viewSet: !!state.viewSet,
           zoom: state.zoom,
           tab: state.tab || 'text',
           marks: document.body.classList.contains('marks'),
@@ -24376,8 +24667,12 @@ var __async = (__this, __arguments, generator) => {
     renumberFootnotes();
     showTab(ui.tab || 'text');
     if (ui.marks) toggleMarks();
-    setPageView(ui.pageView !== false);   // A4 page view unless switched off
+    // A4 page view by default. On phones a page would be unreadably small, so they start in web view
+    state.viewSet = !!ui.viewSet;
+    const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
+    setPageView(phone && !state.viewSet ? false : ui.pageView !== false);
 
+    resetHistory();
     // Offline support when served as a PWA (no effect when opened as a plain file)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
