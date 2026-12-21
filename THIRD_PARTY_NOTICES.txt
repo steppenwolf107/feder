@@ -1,5 +1,5 @@
-Third-party software notices for Foolscap
-Foolscap bundles the following open-source libraries (and their dependencies) inside index.html.
+Third-party software notices for Feder
+Feder bundles the following open-source libraries (and their dependencies) inside index.html.
 Each is used under the license reproduced below. JSZip is used under its MIT option.
 
 ========================================================================

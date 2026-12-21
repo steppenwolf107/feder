@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Foolscap">
+<meta name="apple-mobile-web-app-title" content="Feder">
 <meta name="theme-color" content="#f3ede1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1915" media="(prefers-color-scheme: dark)">
-<title>Foolscap</title>
+<title>Feder</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -419,7 +419,7 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
 <body>
   <header class="header">
     <div class="brand">
-      <span class="brand-mark">Foolscap</span>
+      <span class="brand-mark">Feder</span>
       <span class="file-name" id="fileName"></span>
     </div>
     <div class="file-actions">
@@ -581,7 +581,7 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
   <input type="file" id="imageInput" class="hidden" accept="image/*">
 
   <template id="welcome">
-    <h1>Welcome to Foolscap</h1>
+    <h1>Welcome to Feder</h1>
     <p>A small editor for <b>Word documents</b> that runs entirely in your browser, on iPad, Android or desktop. It works offline too, nothing is uploaded anywhere.</p>
     <h2>What it can do</h2>
     <ul>
@@ -21553,7 +21553,7 @@ var __async = (__this, __arguments, generator) => {
 
     async function openFile(file, handle) {
       if (!/\.docx$/i.test(file.name)) {
-        toast('Foolscap opens .docx files. Older .doc files need converting first.', 3600);
+        toast('Feder opens .docx files. Older .doc files need converting first.', 3600);
         return;
       }
       setStatus('Opening…', 'busy');
@@ -21914,7 +21914,7 @@ var __async = (__this, __arguments, generator) => {
       if (footerParas.length) sectionExtras.footers = { default: new D.Footer({ children: footerParas }) };
 
       return new D.Document({
-        creator: 'Foolscap',
+        creator: 'Feder',
         title,
         styles: {
           default: {
