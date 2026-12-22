@@ -366,6 +366,8 @@ body.marks .editor h4::after, body.marks .editor li::after {
 .editor p.bibitem::before { content: attr(data-label); position: absolute; left: 0; top: 0; }
 .editor span.xref { cursor: pointer; border-radius: 2px; }
 .editor span.math { white-space: pre-wrap; }
+@media screen { ::highlight(find) { background-color: #ffe58f; color: #1a1611; } }
+@media screen { ::highlight(find-now) { background-color: #f59a4a; color: #1a1611; } }
 @media screen {
   .editor span.xref { background: rgba(120, 110, 95, 0.13); }
   .editor span.xref:hover, .editor span.math:hover, .editor p.equation:hover { background: rgba(184, 85, 47, 0.1); }
@@ -22653,11 +22655,48 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       onEdit(); leftEquation(); updateAC();
     });
 
+    // Word puts lists on the clipboard as plain paragraphs with a bullet typed in front
+    function wordLists(root) {
+      let stack = [], last = null;
+      Array.from(root.querySelectorAll('p,h1,h2,h3,h4,h5,h6')).forEach(q => {
+        const m = (q.getAttribute('style') || '').match(/mso-list:\s*l\d+\s+level(\d)/i);
+        if (!m || q.tagName !== 'P') { stack = []; return; }
+        if (last && last.nextElementSibling !== q && !(stack[0] && stack[0].nextElementSibling === q)) stack = [];
+        const mark = Array.from(q.querySelectorAll('span')).find(x => /mso-list:\s*Ignore/i.test(x.getAttribute('style') || ''));
+        const text = mark ? mark.textContent.trim() : '', tag = /^\(?[0-9a-z]{1,4}[.)]/i.test(text) ? 'ol' : 'ul';
+        if (mark) mark.remove();
+        const level = Math.min(+m[1], stack.length + 1), li = document.createElement('li');
+        stack.length = Math.min(stack.length, level);
+        if (stack.length < level) {
+          const list = document.createElement(tag), up = stack[stack.length - 1];
+          if (up) (up.lastElementChild || up).appendChild(list); else q.before(list);
+          stack.push(list);
+        } else if (level === 1 && stack[0].tagName.toLowerCase() !== tag) { stack = [document.createElement(tag)]; q.before(stack[0]); }
+        li.append(...q.childNodes); stack[level - 1].appendChild(li); last = stack[0]; q.remove();
+      });
+    }
+    const BLOCKISH = 'p,h1,h2,h3,h4,h5,h6,ul,ol,table,blockquote,pre,hr,div,section,article';
+    function tidyPaste(root) {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), texts = [];
+      while (w.nextNode()) texts.push(w.currentNode);
+      texts.forEach(t => {
+        if (t.parentNode.closest && t.parentNode.closest('pre')) return;
+        t.data = t.data.replace(/[ \t\r\n]+/g, ' ');
+        const kid = Array.from(t.parentNode.children || []).some(c => c.matches(BLOCKISH + ',li,tr,td,th,thead,tbody,tfoot'));
+        if (t.data === ' ' && (kid || /^(UL|OL|TABLE|THEAD|TBODY|TFOOT|TR)$/.test(t.parentNode.nodeName))) t.remove();
+      });
+      root.querySelectorAll('li').forEach(li => {                     // <li><p>text</p></li>
+        Array.from(li.children).filter(c => c.tagName === 'P').forEach(c => { if (c.previousSibling && !/^(UL|OL)$/.test(c.previousSibling.nodeName)) c.before(document.createElement('br')); c.replaceWith(...c.childNodes); });
+      });
+      root.querySelectorAll('b,strong,i,em,u,s,sub,sup,a').forEach(x => { if (!x.textContent && !x.querySelector('img,br')) x.remove(); });
+    }
     const ALLOWED = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP',
       'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY',
       'TFOOT', 'TR', 'TD', 'TH', 'IMG', 'HR', 'PRE', 'CODE', 'MARK']);
     const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'], HR: ['class', 'data-label'], SUP: ['class', 'data-fn', 'contenteditable'], TABLE: ['data-borders', 'class'], P: ['class'], BLOCKQUOTE: ['class'] };
     function sanitize(root) {
+      root.querySelectorAll('img').forEach(i => { if (!/^(data:image|https?:|blob:)/i.test(i.getAttribute('src') || '')) i.remove(); });   // files on the other program's disk
+      wordLists(root);
       root.querySelectorAll('script,style,meta,link,title,xml,head').forEach(n => n.remove());
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
       const comments = [];
@@ -22668,24 +22707,34 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           if (n.nodeType !== 1) return;
           clean(n);
           const tag = n.tagName.toUpperCase();
-          if (tag === 'DIV') {
-            const p = document.createElement('p');
-            while (n.firstChild) p.appendChild(n.firstChild);
-            n.replaceWith(p);
+          const st = n.style || {}, kids = Array.from(n.children);
+          if (tag === 'DIV' || (!ALLOWED.has(tag) && kids.some(c => c.matches(BLOCKISH)))) {
+            if (kids.some(c => c.matches(BLOCKISH))) {                                     // only a wrapper: its text gets paragraphs, nothing else
+              let para = null;
+              Array.from(n.childNodes).forEach(c => {
+                if (c.nodeType === 1 && c.matches(BLOCKISH)) { para = null; return; }
+                if (!para) { if (!c.textContent.trim() && c.nodeName !== 'IMG') { c.remove(); return; } para = document.createElement('p'); c.before(para); }
+                para.appendChild(c);
+              });
+              n.replaceWith(...n.childNodes);
+            } else { const q = document.createElement('p'); q.append(...n.childNodes); n.replaceWith(q); }
             return;
           }
-          if (!ALLOWED.has(tag)) {
-            const span = n;
-            // keep bold/italic expressed as inline styles (Google Docs, Word)
-            const st = span.style || {};
-            let wrapper = null;
-            if (st.fontWeight === 'bold' || parseInt(st.fontWeight, 10) >= 600) wrapper = 'b';
-            const frag = document.createDocumentFragment();
-            while (span.firstChild) frag.appendChild(span.firstChild);
-            if (wrapper) { const w = document.createElement(wrapper); w.appendChild(frag); span.replaceWith(w); }
-            else span.replaceWith(frag);
-            return;
+          // formatting given as styles (Google Docs, Word, web pages)
+          const fmt = [], weight = st.fontWeight, plain = weight && (weight === 'normal' || parseInt(weight, 10) < 600);
+          if (!/^(B|STRONG|H\d|TH)$/.test(tag) && (weight === 'bold' || parseInt(weight, 10) >= 600)) fmt.push('b');
+          if (!/^(I|EM)$/.test(tag) && /italic|oblique/.test(st.fontStyle || '')) fmt.push('i');
+          const deco = (st.textDecorationLine || '') + ' ' + (st.textDecoration || '');
+          if (tag !== 'U' && tag !== 'A' && /underline/.test(deco) && !n.closest('a')) fmt.push('u');
+          if (/line-through/.test(deco)) fmt.push('s');
+          if (/^(super|sub)$/.test(st.verticalAlign || '')) fmt.push(st.verticalAlign === 'sub' ? 'sub' : 'sup');
+          const rows = /^(TABLE|THEAD|TBODY|TFOOT|TR|UL|OL|BLOCKQUOTE|HR|IMG|BR)$/.test(tag);
+          if (fmt.length && !rows && n.textContent.trim() && !kids.some(c => c.matches(BLOCKISH))) {
+            let inner = null, outer = null;
+            fmt.forEach(f => { const w = document.createElement(f); if (inner) inner.appendChild(w); else outer = w; inner = w; });
+            inner.append(...n.childNodes); n.appendChild(outer);
           }
+          if (!ALLOWED.has(tag) || (/^(B|STRONG)$/.test(tag) && (plain || n.querySelector('p,h1,h2,h3,h4,ul,ol,table')))) { n.replaceWith(...n.childNodes); return; }
           const keep = KEEP_ATTR[tag] || [];
           Array.from(n.attributes).forEach(a => { if (!keep.includes(a.name)) n.removeAttribute(a.name); });
           if (tag === 'A' && /^\s*(javascript|data|vbscript):/i.test(n.getAttribute('href') || '')) n.removeAttribute('href');
@@ -22695,8 +22744,34 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           }
         });
       })(root);
+      tidyPaste(root);
       return root;
     }
+    const CTRL = /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g;             // not allowed in Word files, one of them makes the whole file unreadable
+    function allSelected() {
+      const sel = selectionInEditor();
+      if (!sel || sel.isCollapsed || editor.children.length < 2) return false;
+      const r = sel.getRangeAt(0), a = editor.firstElementChild, z = editor.lastElementChild;
+      if (!(r.startContainer === editor || a.contains(r.startContainer)) || !(r.endContainer === editor || z.contains(r.endContainer))) return false;
+      const x = document.createRange(), y = document.createRange();
+      x.selectNodeContents(editor); x.setEnd(r.startContainer, r.startOffset); y.selectNodeContents(editor); y.setStart(r.endContainer, r.endOffset);
+      return ![x, y].some(q => { const f = q.cloneContents(); return f.textContent.replace(/\u200b/g, '').trim() || f.querySelector('img,table,hr'); });
+    }
+    function clearAll() { editor.innerHTML = '<p><br></p>'; placeCaret(editor.firstElementChild); }
+    editor.addEventListener('beforeinput', e => {
+      if (e.isComposing || !e.cancelable) return;
+      const del = /^delete/.test(e.inputType);
+      if ((del || e.inputType === 'insertText') && allSelected()) {          // everything goes: start again with one plain paragraph
+        snapshot(); clearAll();
+        if (del) { e.preventDefault(); onEdit(); updateToolStates(); }
+        return;
+      }
+      if (e.inputType === 'deleteContentBackward') {                         // at the start of a bullet: the bullet goes first
+        const sel = selectionInEditor(), li = sel && sel.isCollapsed && closestInEditor(sel.anchorNode, 'li');
+        if (!li || closestInEditor(sel.anchorNode, 'td,th') && !closestInEditor(sel.anchorNode, 'td,th').contains(li) || caretSplit(li)[0]) return;
+        e.preventDefault(); snapshot(); exec('outdent'); ensureBlocks(); updateToolStates();
+      }
+    });
     const copyOut = e => {
       const sel = selectionInEditor();
       if (!sel || sel.isCollapsed || !e.clipboardData) return;
@@ -22706,17 +22781,29 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       e.clipboardData.setData('text/html', '<html><head><meta name="feder" content="1"></head><body>' + d.innerHTML + '</body></html>');
       e.clipboardData.setData('text/plain', sel.toString().replace(/\u200b/g, ''));
       e.preventDefault();
-      if (e.type === 'cut') { exec('delete'); ensureBlocks(); }
+      if (e.type === 'cut') { if (allSelected()) { snapshot(); clearAll(); onEdit(); } else exec('delete'); ensureBlocks(); }
     };
     editor.addEventListener('copy', copyOut);
     editor.addEventListener('cut', copyOut);
-    editor.addEventListener('paste', e => {
-      const cd = e.clipboardData;
-      if (!cd) return;
+    editor.addEventListener('paste', e => { if (e.clipboardData) takeIn(e.clipboardData, e); });
+    // Text dragged in from another program is cleaned like a paste
+    let dragOwn = false;
+    editor.addEventListener('dragstart', () => { dragOwn = true; });
+    document.addEventListener('dragend', () => { dragOwn = false; });
+    editor.addEventListener('drop', e => {
+      if (dragOwn || !e.dataTransfer || hasFiles(e)) { dragOwn = false; return; }
+      let r = null;
+      if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(e.clientX, e.clientY); if (c) { r = document.createRange(); r.setStart(c.offsetNode, c.offset); } }
+      else if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(e.clientX, e.clientY);
+      if (r && editor.contains(r.startContainer)) { editor.focus({ preventScroll: true }); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+      takeIn(e.dataTransfer, e);
+    });
+    function takeIn(cd, e) {
+      const noCtl = t => t.replace(CTRL, ' ');
+      const html = noCtl(cd.getData('text/html')), text = noCtl(cd.getData('text/plain'));
       const img = Array.from(cd.files || []).find(f => /^image\//.test(f.type));
-      if (img) { e.preventDefault(); insertImageFile(img); return; }
-      const html = cd.getData('text/html');
-      const text = cd.getData('text/plain');
+      // Excel and Word add a picture of the copied text: the text itself is what is wanted
+      if (img && !new DOMParser().parseFromString(html.replace(/<style[^]*?<\/style>/gi, ''), 'text/html').body.textContent.trim()) { e.preventDefault(); insertImageFile(img); return; }
       if (!html && !text) return;
       e.preventDefault();
       if (html) {
@@ -22729,13 +22816,14 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           tmp.querySelectorAll('*').forEach(x => Array.from(x.attributes).forEach(a => {
             if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*(javascript|vbscript):/i.test(a.value))) x.removeAttribute(a.name);
           }));
+          tmp.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));   // set again afterwards, the browser splits paragraphs at them
         } else sanitize(tmp);
         exec('insertHTML', tmp.innerHTML);
         ensureBlocks();
       } else {
         exec('insertText', text);
       }
-    });
+    }
 
     let draftTimer, draftWarned = false;
     function scheduleDraftSave() {
@@ -22914,13 +23002,64 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
 
     // mammoth ignores run colours, fonts, small caps, comments, table shading, picture sizes and blank lines.
     // Read them from the file first: runs are tagged with a temporary style, the rest is matched by order.
+    // Equations made in Word: write them out as text with raised and lowered parts, otherwise they would be missing
+    function wordMath(doc, mk) {
+      const part = (el, n) => Array.from(el.children).filter(c => c.localName === n);
+      const attr = (el, pr, n, or) => { const q = part(el, pr)[0], v = q && part(q, n)[0]; if (!v) return or; const a = Array.from(v.attributes).find(x => x.localName === 'val'); return a ? a.value : ''; };
+      const all = els => [].concat(...els.map(read)), of = (el, n) => all(part(el, n));
+      const move = (list, v) => list.map(x => ({ t: x.t, v: x.v || v }));
+      const txt = t => t ? [{ t }] : [];
+      const box = list => { const t = list.map(x => x.t).join(''); return t.length < 2 || /^([\d.,]+|[A-Za-z]+)$/.test(t) ? list : [].concat(txt('('), list, txt(')')); };
+      const up = l => move(l, 'superscript'), down = l => move(l, 'subscript');
+      function read(el) {
+        switch (el.localName) {
+          case 'r': return txt(part(el, 't').map(t => t.textContent).join(''));
+          case 'sSup': return of(el, 'e').concat(up(of(el, 'sup')));
+          case 'sSub': return of(el, 'e').concat(down(of(el, 'sub')));
+          case 'sSubSup': return of(el, 'e').concat(down(of(el, 'sub')), up(of(el, 'sup')));
+          case 'sPre': return down(of(el, 'sub')).concat(up(of(el, 'sup')), of(el, 'e'));
+          case 'nary': return txt(attr(el, 'naryPr', 'chr', '∫')).concat(down(of(el, 'sub')), up(of(el, 'sup')), txt(' '), of(el, 'e'));
+          case 'f': return box(of(el, 'num')).concat(txt('/'), box(of(el, 'den')));
+          case 'rad': { const b = box(of(el, 'e')); return up(of(el, 'deg')).concat(txt('√'), b); }
+          case 'd': { const sep = attr(el, 'dPr', 'sepChr', '|'); return txt(attr(el, 'dPr', 'begChr', '(')).concat(...part(el, 'e').map((e, i) => (i ? txt(sep) : []).concat(read(e))), txt(attr(el, 'dPr', 'endChr', ')'))); }
+          case 'func': return of(el, 'fName').concat(txt(' '), of(el, 'e'));
+          case 'acc': return of(el, 'e').concat(txt(attr(el, 'accPr', 'chr', '\u0302')));
+          case 'bar': return of(el, 'e').concat(txt('\u0305'));
+          case 'limLow': return of(el, 'e').concat(down(of(el, 'lim')));
+          case 'limUpp': return of(el, 'e').concat(up(of(el, 'lim')));
+          case 'm': return txt('[').concat(...part(el, 'mr').map((r, i) => (i ? txt('; ') : []).concat(...part(r, 'e').map((e, k) => (k ? txt(', ') : []).concat(read(e))))), txt(']'));
+          case 'eqArr': return [].concat(...part(el, 'e').map((e, i) => (i ? txt('; ') : []).concat(read(e))));
+          default: return /Pr$/.test(el.localName) ? [] : all(Array.from(el.children));
+        }
+      }
+      const outer = Array.from(doc.getElementsByTagNameNS('*', 'oMathPara')).concat(Array.from(doc.getElementsByTagNameNS('*', 'oMath')).filter(e => e.parentNode.localName !== 'oMathPara'));
+      outer.forEach(el => {
+        const p = el.parentNode;
+        if (el.localName === 'oMathPara' && p.localName === 'p' && !p.getElementsByTagNameNS(W_NS, 't').length) {      // on a line of its own
+          let pr = Array.from(p.children).find(c => c.localName === 'pPr');
+          if (!pr) pr = p.insertBefore(mk('pPr'), p.firstChild);
+          if (!part(pr, 'jc').length) pr.appendChild(mk('jc', { val: 'center' }));
+        }
+        read(el).forEach(({ t, v }) => (v ? [t] : t.split(/([A-Za-z]+)/).reduce((a, w) => { const one = /^[A-Za-z]$/.test(w); if (one || !a.length || a.length % 2 === 0) { if (one && a.length % 2 === 0) a.push(''); a.push(w); } else a[a.length - 1] += w; return a; }, [])).forEach((bit, i) => {
+          if (!bit) return;
+          const r = mk('r'), pr = mk('rPr'), w = mk('t');
+          pr.appendChild(mk('rFonts', { ascii: 'Cambria Math', hAnsi: 'Cambria Math' }));
+          if (v ? /^[A-Za-z]$/.test(bit) : i % 2) pr.appendChild(mk('i'));
+          if (v) pr.appendChild(mk('vertAlign', { val: v }));
+          w.setAttribute('xml:space', 'preserve'); w.textContent = bit;
+          r.append(pr, w); p.insertBefore(r, el);
+        }));
+        el.remove();
+      });
+    }
     async function readExtras(buffer) {
       const x = { buffer, runs: [], tables: [], images: [], theme: null, numbered: false, styleMap: [] };
       try {
         const zip = await JSZip.loadAsync(buffer);
-        const parse = async name => { const f = zip.file(name); return f ? new DOMParser().parseFromString(await f.async('text'), 'application/xml') : null; };
+        const parse = async name => { const f = zip.file(name); return f ? new DOMParser().parseFromString((await f.async('text')).replace(CTRL, ' '), 'application/xml') : null; };
         const doc = await parse('word/document.xml');
         if (!doc) return x;
+        if (doc.getElementsByTagName('parsererror').length) { x.broken = true; return x; }
         const at = (el, n) => el ? (el.getAttributeNS(W_NS, n) || el.getAttribute('w:' + n)) : null;
         const kid = (el, n) => el ? Array.from(el.children).find(c => c.localName === n) || null : null;
         const mk = (n, attrs) => { const e = doc.createElementNS(W_NS, 'w:' + n); Object.keys(attrs || {}).forEach(a => e.setAttributeNS(W_NS, 'w:' + a, attrs[a])); return e; };
@@ -22942,6 +23081,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         });
         // <w:tblHeader w:val="false"> means "not a header", mammoth only looks at its presence
         Array.from(doc.getElementsByTagNameNS(W_NS, 'tblHeader')).forEach(h => { if (/^(0|false|off)$/.test(at(h, 'val') || '')) h.remove(); });
+        wordMath(doc, mk);
         const keys = {}, open = [];
         Array.from(doc.getElementsByTagNameNS(W_NS, '*')).forEach(el => {
           if (el.localName === 'commentRangeStart') { if (comments[at(el, 'id')]) open.push(at(el, 'id')); return; }
@@ -23093,6 +23233,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       try {
         const buffer = await file.arrayBuffer();
         const extras = await readExtras(buffer.slice(0));
+        if (extras.broken) throw new Error('damaged document');
         const [fonts, result] = await Promise.all([
           readDocFonts(buffer.slice(0)),
           mammoth.convertToHtml({ arrayBuffer: extras.buffer }, {
@@ -23339,8 +23480,9 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         out = out || [];
         nodes.forEach(n => {
           if (n.nodeType === 3) {
-            const text = n.textContent.replace(/[\r\n\t]+/g, ' ').replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
-            if (text) out.push(new D.TextRun(Object.assign({ text }, runOptions(fmt))));
+            const text = n.textContent.replace(/[\r\n]+[ \t]*/g, ' ').replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
+            if (text.includes('\t')) out.push(new D.TextRun(Object.assign({ children: [].concat(...text.split('\t').map((t, i) => (i ? [new D.Tab()] : []).concat(t ? [t] : []))) }, runOptions(fmt))));
+            else if (text) out.push(new D.TextRun(Object.assign({ text }, runOptions(fmt))));
             return;
           }
           if (n.nodeType !== 1) return;
@@ -23364,8 +23506,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           }
           if (tag === 'SPAN' && n.classList.contains('xref')) {
             const kid = new D.TextRun(Object.assign({ text: n.textContent }, runOptions(fmt)));
-            const before = n.previousSibling && n.previousSibling.nodeType === 3 && !n.previousSibling.data.replace(/\u200b/g, '') ? n.previousSibling.previousSibling : n.previousSibling;
-            if (isCls(before, 'xref')) out.push(new D.TextRun('\u200b'));                // two in a row would be read back as one
+            if (out[out.length - 1] instanceof D.InternalHyperlink) out.push(new D.TextRun('\u200b'));   // two in a row would be read back as one
             out.push(n.classList.contains('broken') ? kid : new D.InternalHyperlink({ anchor: '_Fed' + n.getAttribute('data-ref'), children: [kid] }));
             return;
           }
@@ -23774,6 +23915,11 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     function initialsOf(name) { return String(name).split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'F'; }
     async function buildBlob(title) {
       if (!window.docx) throw new Error('Word export library is missing');
+      const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) if (w.currentNode.data.search(CTRL) >= 0) w.currentNode.data = w.currentNode.data.replace(CTRL, ' ');
+      editor.querySelectorAll('sup.fn, span.cmt').forEach(x => Array.from(x.attributes).forEach(a => { if (a.value.search(CTRL) >= 0) a.value = a.value.replace(CTRL, ' '); }));
+      [state.header, state.footer].forEach(h => { if (h && h.text) h.text = h.text.replace(CTRL, ' '); });
+      title = String(title || '').replace(CTRL, ' ');
       const { map, skipped } = await prepareImages();
       const doc = buildDocument(title, map);
       const blob = await docx.Packer.toBlob(doc);
@@ -23890,63 +24036,87 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       findInput.focus(); findInput.select();
       countMatches();
     }
-    function closeFind() { findbar.classList.remove('open'); restoreSelection(); }
+    function closeFind() { findbar.classList.remove('open'); showMatches([]); restoreSelection(); }
     function textNodes() {
       const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, {
-        acceptNode: n => n.parentElement && n.parentElement.closest('sup.fn') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+        acceptNode: n => n.parentElement && n.parentElement.closest('sup.fn, span.xref, .toc, .pg-gap') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
       });
       const list = [];
       while (w.nextNode()) list.push(w.currentNode);
       return list;
     }
-    function norm(s) { return matchCase.checked ? s : s.toLocaleLowerCase(); }
-    function countMatches() {
-      const q = findInput.value;
-      if (!q) { $('findCount').textContent = ''; return 0; }
-      const nq = norm(q);
-      let n = 0;
-      textNodes().forEach(t => { let i = 0; const s = norm(t.data); while ((i = s.indexOf(nq, i)) !== -1) { n++; i += nq.length; } });
-      $('findCount').textContent = n ? `${n} found` : 'No matches';
-      return n;
+    function norm(s) { s = s.replace(/[\u00a0\u202f]/g, ' '); if (matchCase.checked) return s; const l = s.toLocaleLowerCase(); return l.length === s.length ? l : s; }
+    // Works on whole paragraphs, so that a word is found even if part of it is bold or coloured
+    function matches() {
+      const q = norm(findInput.value), found = [];
+      if (!q) return found;
+      let str = '', at = [], host = null, prev = null;
+      const flush = () => {
+        const t = norm(str); let i = 0;
+        while ((i = t.indexOf(q, i)) !== -1) { found.push(at.slice(i, i + q.length)); i += q.length; }
+        str = ''; at = [];
+      };
+      textNodes().forEach(n => {
+        const b = n.parentElement.closest(BLOCK_SEL) || editor;
+        let cut = b !== host;
+        if (!cut && prev) { const r = document.createRange(); r.setStartAfter(prev); r.setEndBefore(n); if (r.cloneContents().querySelector('br,img,ul,ol,.xref')) cut = true; }
+        if (cut) flush();
+        host = b; prev = n;
+        for (let i = 0; i < n.data.length; i++) if (n.data[i] !== '\u200b') { str += n.data[i]; at.push([n, i]); }
+      });
+      flush();
+      return found;
     }
-    function findNext() {
-      const q = findInput.value;
-      if (!q) return false;
-      const nq = norm(q);
-      const nodes = textNodes();
-      const r = state.savedRange;
-      let startNode = r ? r.endContainer : null, startOff = r ? r.endOffset : 0;
-      let started = !startNode || startNode.nodeType !== 3 || !nodes.includes(startNode);
-      const ordered = started ? nodes : nodes.slice(nodes.indexOf(startNode)).concat(nodes.slice(0, nodes.indexOf(startNode) + 1));
-      for (let k = 0; k < ordered.length; k++) {
-        const t = ordered[k];
-        const from = (!started && k === 0) ? startOff : 0;
-        const limit = (!started && k === ordered.length - 1) ? startOff : Infinity;
-        const i = norm(t.data).indexOf(nq, from);
-        if (i !== -1 && i < limit) {
-          const range = document.createRange();
-          range.setStart(t, i); range.setEnd(t, i + q.length);
-          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-          state.savedRange = range.cloneRange();
-          const rect = range.getBoundingClientRect();
-          const wr = workspace.getBoundingClientRect();
-          if (rect.top < wr.top + 40 || rect.bottom > wr.bottom - 40) workspace.scrollTop += rect.top - wr.top - wr.height / 3;
-          findInput.focus({ preventScroll: true });
-          return true;
-        }
-      }
-      toast('No matches');
-      return false;
+    const matchRange = m => { const r = document.createRange(), z = m[m.length - 1]; r.setStart(m[0][0], m[0][1]); r.setEnd(z[0], z[1] + 1); return r; };
+    let findNow = null;
+    function showMatches(list, now) {
+      findNow = now || null;
+      if (!window.Highlight || !CSS.highlights) return;
+      if (list.length) CSS.highlights.set('find', new Highlight(...list.slice(0, 2000).map(matchRange))); else CSS.highlights.delete('find');
+      if (now) { const h = new Highlight(now); h.priority = 1; CSS.highlights.set('find-now', h); } else CSS.highlights.delete('find-now');
+    }
+    function countMatches() {
+      const list = matches();
+      showMatches(list);
+      $('findCount').textContent = !findInput.value ? '' : list.length ? `${list.length} found` : 'No matches';
+      return list.length;
+    }
+    function findNext(back) {
+      const list = matches();
+      if (!list.length) { showMatches([]); if (findInput.value) toast('No matches'); return false; }
+      const ranges = list.map(matchRange), r = state.savedRange && editor.contains(state.savedRange.startContainer) ? state.savedRange : null;
+      let k = !r ? 0 : back === true ? ranges.length - 1 - ranges.slice().reverse().findIndex(x => x.compareBoundaryPoints(Range.END_TO_END, r) < 0 && x.compareBoundaryPoints(Range.START_TO_START, r) < 0)
+        : ranges.findIndex(x => x.compareBoundaryPoints(Range.END_TO_START, r) >= 0);
+      if (k < 0) k = 0;
+      if (k >= ranges.length) k = ranges.length - 1;
+      const range = ranges[k];
+      state.savedRange = range.cloneRange();
+      showMatches(list, range);
+      $('findCount').textContent = `${k + 1} of ${list.length}`;
+      const rect = range.getBoundingClientRect(), wr = workspace.getBoundingClientRect();
+      if (rect.top < wr.top + 60 || rect.bottom > wr.bottom - 40) workspace.scrollTop += rect.top - wr.top - wr.height / 3;
+      return true;
+    }
+    // The new text takes over the look of the first letter it replaces
+    function putMatch(m, text) {
+      const nodes = Array.from(new Set(m.map(x => x[0]))), [a, i] = m[0], [z, j] = m[m.length - 1];
+      if (a === z) { a.data = a.data.slice(0, i) + text + a.data.slice(j + 1); return; }
+      z.data = z.data.slice(j + 1);
+      nodes.slice(1, -1).forEach(n => { n.data = ''; });
+      a.data = a.data.slice(0, i) + text;
+      nodes.slice(1).forEach(n => { let e = n.parentElement; if (!n.data) n.remove(); while (e && e !== editor && !e.childNodes.length && !e.matches(BLOCK_SEL)) { const u = e.parentElement; e.remove(); e = u; } });
     }
     function replaceOne() {
-      const r = state.savedRange;
-      if (r && norm(r.toString()) === norm(findInput.value) && findInput.value) {
-        restoreSelection();
-        document.execCommand('insertText', false, replaceInput.value);
-        saveSelection(); onEdit();
+      const now = findNow && matches().find(m => { const r = matchRange(m); return !r.compareBoundaryPoints(Range.START_TO_START, findNow) && !r.compareBoundaryPoints(Range.END_TO_END, findNow); });
+      if (now) {
+        snapshot();
+        const [n, i] = now[0];
+        putMatch(now, replaceInput.value);
+        const r = document.createRange(); r.setStart(n, i + replaceInput.value.length); state.savedRange = r;
+        onEdit();
       }
+      if (!matches().length) { countMatches(); return; }
       findNext();
-      countMatches();
     }
     function replaceInText(re, replacement) {
       let n = 0;
@@ -23960,17 +24130,16 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     function replaceAll() {
       const q = findInput.value;
       if (!q) return;
-      const flags = matchCase.checked ? 'g' : 'gi';
-      const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
-      const n = replaceInText(re, replaceInput.value);
+      const list = matches(), n = list.length;
+      if (n) { snapshot(); list.reverse().forEach(m => putMatch(m, replaceInput.value)); editor.querySelectorAll(TEXT_BLOCKS + ',li,td,th').forEach(fillEmpty); state.savedRange = null; onEdit(); }
       countMatches();
       toast(n ? `Replaced ${n} occurrence${n > 1 ? 's' : ''}` : 'No matches');
     }
     findInput.addEventListener('input', countMatches);
     matchCase.addEventListener('change', countMatches);
-    findInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findNext(); } if (e.key === 'Escape') closeFind(); });
+    findInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findNext(e.shiftKey); } if (e.key === 'Escape') closeFind(); });
     replaceInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } if (e.key === 'Escape') closeFind(); });
-    $('findNext').addEventListener('click', findNext);
+    $('findNext').addEventListener('click', () => findNext());
     $('replaceOne').addEventListener('click', replaceOne);
     $('replaceAll').addEventListener('click', replaceAll);
     $('findClose').addEventListener('click', closeFind);
