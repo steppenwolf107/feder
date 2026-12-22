@@ -186,7 +186,7 @@ button, select, input { font: inherit; color: inherit; }
 @media (pointer: coarse) { .rframe .rh { width: 22px; height: 22px; } .rframe .rh.se { right: -13px; bottom: -13px; } .rframe .rh.e { right: -13px; } .rframe .rh.s { bottom: -13px; } }
 .fn-item.flash, .fn-end-item.flash { animation: fnflash 1.6s ease-out; }
 @keyframes fnflash { 0%, 30% { background: rgba(184, 85, 47, 0.28); } 100% { background: transparent; } }
-#fontSelect { max-width: 10rem; }
+#fontSelect { max-width: 8.6rem; }
 #sizeSelect { min-width: 4.2rem; }
 
 /* ---------- Tabs & ribbon panels ---------- */
@@ -204,6 +204,14 @@ button, select, input { font: inherit; color: inherit; }
 .toolbar { min-height: 64px; }
 .panel { display: none; align-items: center; gap: 0.125rem; }
 .panel.active { display: flex; }
+/* more tools beyond the edge: fade them out, so that it shows */
+.toolbar.more-r { -webkit-mask-image: linear-gradient(to left, transparent, #000 34px); mask-image: linear-gradient(to left, transparent, #000 34px); }
+.toolbar.more-l { -webkit-mask-image: linear-gradient(to right, transparent, #000 34px); mask-image: linear-gradient(to right, transparent, #000 34px); }
+.toolbar.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
+.tool:focus-visible, .rbtn:focus-visible, .tab:focus-visible, .btn:focus-visible, .dm-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (pointer: fine) and (min-width: 701px) { .panel[data-panel="text"] .tool:not(.split-arrow) { min-width: 33px; padding: 0 0.3rem; } .toolbar .tool-group { padding: 0 0.2rem; } .toolbar { padding-left: 0.75rem; padding-right: 0.5rem; } #styleBtn { min-width: 7.6rem; } }
+/* narrow screens: bold, italic and colours come before font and size */
+@media (max-width: 900px) { .panel[data-panel="text"] .tool-group { order: 3; } .panel[data-panel="text"] .tool-group:nth-child(-n+2) { order: 0; } .panel[data-panel="text"] .tool-group:nth-child(4) { order: 1; } .panel[data-panel="text"] .tool-group.fonts { order: 2; } }
 .rbtn {
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   min-width: 58px; height: 54px; padding: 4px 6px; background: none; border: none; border-radius: 7px; cursor: pointer;
@@ -353,6 +361,27 @@ body.marks .editor h4::after, body.marks .editor li::after {
 .editor p.proof::after { content: ' ∎'; }
 .editor p.equation { position: relative; text-align: center; margin: calc(8 * var(--pt)) 0; padding: 0 3em; text-indent: 0; font-family: 'Cambria Math', Cambria, Caladea, Georgia, serif; }
 .editor p.equation::after { content: attr(data-num); position: absolute; right: 0; top: 0; font-family: var(--doc-font); }
+.editor p.bibhead { font-family: var(--doc-heading-font); font-size: calc(var(--h2) * var(--pt)); font-weight: var(--h-weight); font-variant: var(--h-variant); color: var(--h-color); line-height: 1.2; margin: calc(18 * var(--pt)) 0 calc(6 * var(--pt)); text-indent: 0; text-align: left; }
+.editor p.bibitem { position: relative; padding-left: 2.6em; margin: 0 0 calc(4 * var(--pt)); text-indent: 0; text-align: left; }
+.editor p.bibitem::before { content: attr(data-label); position: absolute; left: 0; top: 0; }
+.editor span.xref { cursor: pointer; border-radius: 2px; }
+.editor span.math { white-space: pre-wrap; }
+@media screen {
+  .editor span.xref { background: rgba(120, 110, 95, 0.13); }
+  .editor span.xref:hover, .editor span.math:hover, .editor p.equation:hover { background: rgba(184, 85, 47, 0.1); }
+  .editor span.xref.broken { color: #c00000; background: rgba(192, 0, 0, 0.12); }
+  .editor span.math, .editor p.equation { cursor: pointer; }
+}
+.acbox { z-index: 75; min-width: 15rem; padding: 0.25rem; }
+.acbox .dm-item { padding: 0.4rem 0.6rem; gap: 0.8rem; }
+.acbox .dm-item.active { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.acbox .lab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acbox .side { flex: none; display: flex; align-items: center; gap: 0.5rem; }
+.acbox .side code { font: 0.74rem ui-monospace, 'Courier New', monospace; color: var(--muted); }
+.acbox kbd { font: 600 0.66rem/1 var(--sans); color: var(--accent); border: 1px solid currentColor; border-radius: 4px; padding: 2px 4px; display: none; }
+.acbox .dm-item.active kbd { display: inline-block; }
+@media (pointer: coarse) and (max-width: 700px) { .acbox .dm-item.active kbd { display: none; } }
+.split.pen { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .editor p.title {
   font-family: var(--doc-heading-font); font-size: calc(var(--title-size) * var(--pt)); font-weight: var(--h-weight);
   color: var(--h-color); font-variant: var(--h-variant); line-height: 1.15; text-align: var(--title-align);
@@ -404,7 +433,7 @@ body.h-num .editor h4::before { content: counter(h1) '.' counter(h2) '.' counter
   font-style: italic; color: #5c5448;
 }
 .editor blockquote p:last-child { margin-bottom: 0; }
-.editor a { color: #0563c1; text-decoration: underline; }
+.editor a { color: #0563c1; text-decoration: underline; cursor: pointer; }
 .editor img { max-width: 100%; height: auto; }
 .editor hr { border: none; border-top: 1px solid #cfc6b5; margin: 1.2em 0; }
 .editor table { border-collapse: collapse; width: 100%; margin: 0.4em 0 0.9em; table-layout: fixed; }
@@ -539,7 +568,7 @@ body.dragging-outline, body.dragging-outline * { cursor: grabbing !important; us
 }
 .swatch:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
 .swatch.none { background: linear-gradient(135deg, #fff 44%, #c4413a 44%, #c4413a 56%, #fff 56%); }
-#langSelect { min-width: 7.8rem; }
+#langSelect { min-width: 7rem; }
 
 /* ---------- Title field above the page ---------- */
 .doc-title {
@@ -836,10 +865,9 @@ body.kb-open .header, body.kb-open .footer { display: none; }
     <div class="tool-group">
       <button class="tool-select" id="styleBtn" title="Paragraph style">Body</button>
     </div>
-    <div class="tool-group">
+    <div class="tool-group fonts">
       <select class="tool-select" id="fontSelect" title="Document font"></select>
       <select class="tool-select" id="sizeSelect" title="Document font size (pt)"></select>
-      <select class="tool-select" id="langSelect" title="Document language (spelling)"></select>
     </div>
     <div class="tool-group">
       <button class="tool" data-cmd="bold" title="Bold (Ctrl+B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8a4 4 0 0 1 0 8H6z"/><path d="M6 12h9a4 4 0 0 1 0 8H6z"/></svg></button>
@@ -847,8 +875,8 @@ body.kb-open .header, body.kb-open .footer { display: none; }
       <button class="tool" data-cmd="underline" title="Underline (Ctrl+U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
       <button class="tool" data-cmd="strikeThrough" title="Strikethrough"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
       <button class="tool" data-act="moreFormat" title="More text formats: superscript, subscript, small caps, monospace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><text x="9" y="19" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">x</text><text x="19" y="10" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">2</text></svg></button>
-      <span class="split"><button class="tool split-main" id="colorBtn" title="Apply text colour"><span class="color-glyph">A<span class="color-bar" id="colorBar" style="background:#C00000"></span></span></button><button class="tool split-arrow" id="colorMore" title="Choose text colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
-      <span class="split"><button class="tool split-main" id="highlightBtn" title="Apply highlight"><span class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="color-bar" id="highlightBar" style="background:#FFFF00"></span></span></button><button class="tool split-arrow" id="highlightMore" title="Choose highlight colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
+      <span class="split"><button class="tool split-main" id="colorBtn" title="Text colour. Without a selection it stays on for what you type or select next" aria-pressed="false"><span class="color-glyph">A<span class="color-bar" id="colorBar" style="background:#C00000"></span></span></button><button class="tool split-arrow" id="colorMore" title="Choose text colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
+      <span class="split"><button class="tool split-main" id="highlightBtn" title="Highlight. Without a selection it stays on for what you type or select next" aria-pressed="false"><span class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="color-bar" id="highlightBar" style="background:#FFFF00"></span></span></button><button class="tool split-arrow" id="highlightMore" title="Choose highlight colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
     </div>
     <div class="tool-group">
       <button class="tool" data-cmd="insertUnorderedList" title="Bullet list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="0.6"/><circle cx="3.5" cy="12" r="0.6"/><circle cx="3.5" cy="18" r="0.6"/></svg></button>
@@ -866,6 +894,9 @@ body.kb-open .header, body.kb-open .footer { display: none; }
       <button class="tool" data-cmd="clear" title="Clear formatting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M5 20h6"/><path d="M13 4 8 20"/><path d="m15 15 5 5"/><path d="m20 15-5 5"/></svg></button>
       <button class="tool" data-act="find" title="Find and replace (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button>
     </div>
+    <div class="tool-group">
+      <select class="tool-select" id="langSelect" title="Document language (spelling, names of numbered elements)"></select>
+    </div>
   </div>
   <div class="panel" data-panel="insert">
     <div class="tool-group">
@@ -878,6 +909,7 @@ body.kb-open .header, body.kb-open .footer { display: none; }
       <button class="rbtn" data-act="toc" title="Table of contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h12M7 15h9M7 20h7"/><path d="M19 5h1M19 10h1M19 15h1M19 20h1" stroke-width="2.4"/></svg><span>Contents</span></button>
       <button class="rbtn" data-act="link" title="Link (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Link</span></button>
       <button class="rbtn" data-act="footnote" title="Footnote (Ctrl+Alt+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 11.5h16M4 16h16M4 20h7"/><text x="19" y="9" font-size="9" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">1</text></svg><span>Footnote</span></button>
+      <button class="rbtn" data-act="reference" title="Reference: to a heading, statement, equation, figure or source"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v16h4M16 4h4v16h-4"/><text x="12" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">1</text></svg><span>Reference<i class="rcaret"></i></span></button>
       <button class="rbtn" data-act="comment" title="Comment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Comment</span></button>
     </div>
     <div class="tool-group">
@@ -1050,7 +1082,7 @@ body.kb-open .header, body.kb-open .footer { display: none; }
 
   <dialog class="sheet" id="mathDialog">
     <form method="dialog">
-      <h2>Formula</h2>
+      <h2 id="mathTitle">Formula</h2>
       <div class="field">
         <label for="mathInput">Type the formula</label>
         <input type="text" id="mathInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Q = v * A, x^2 + y_1, sqrt(a), alpha, <=">
@@ -1059,10 +1091,44 @@ body.kb-open .header, body.kb-open .footer { display: none; }
         <label>Preview</label>
         <div class="math-preview" id="mathPreview"></div>
       </div>
-      <p class="hint">^ raises, _ lowers (use braces for more: x^{n+1}). Words like alpha, beta, pi, sum, sqrt, inf and signs like &lt;=, &gt;=, !=, +-, -&gt; become symbols.</p>
+      <p class="hint">^ raises, _ lowers (use braces for more: x^{n+1}). Words like alpha, beta, pi, sum, sqrt, inf and signs like &lt;=, &gt;=, !=, +-, -&gt; become symbols. LaTeX commands such as \alpha, \leq or \frac{a}{b} work too.</p>
+      <div class="sheet-actions">
+        <button class="btn btn-danger" value="delete" id="mathDelete">Delete</button>
+        <span class="spacer"></span>
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn btn-primary" value="ok" id="mathOk">Insert</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="linkDialog">
+    <form method="dialog">
+      <h2 id="linkTitle">Link</h2>
+      <div class="field"><label for="linkUrl">Address</label><input type="text" id="linkUrl" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="e.g. www.be.ch or name@example.ch"></div>
+      <div class="field" id="linkTextField"><label for="linkText">Text shown</label><input type="text" id="linkText" autocomplete="off"></div>
+      <div class="sheet-actions">
+        <button class="btn btn-danger" value="delete" id="linkRemove">Remove link</button>
+        <span class="spacer"></span>
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn btn-primary" value="ok">Apply</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="srcDialog">
+    <form method="dialog">
+      <h2>New source</h2>
+      <div class="field"><label for="srcAuthor">Author or organisation</label><input type="text" id="srcAuthor" autocomplete="off" placeholder="e.g. Muster, A."></div>
+      <div class="field"><label for="srcTitle">Title</label><input type="text" id="srcTitle" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field"><label for="srcYear">Year</label><input type="text" id="srcYear" autocomplete="off" inputmode="numeric"></div>
+        <div class="field"><label for="srcIn">Publisher or journal</label><input type="text" id="srcIn" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="srcUrl">Link</label><input type="text" id="srcUrl" autocomplete="off" autocapitalize="off" inputmode="url"></div>
+      <p class="hint">The source is added to the list at the end of the document, where you can edit it like any other text.</p>
       <div class="sheet-actions">
         <button class="btn" value="cancel">Cancel</button>
-        <button class="btn btn-primary" value="ok">Insert</button>
+        <button class="btn btn-primary" value="ok">Add</button>
       </div>
     </form>
   </dialog>
@@ -1102,6 +1168,7 @@ body.kb-open .header, body.kb-open .footer { display: none; }
   <input type="file" id="imageInput" class="hidden" accept="image/*">
   <input type="file" id="cameraInput" class="hidden" accept="image/*" capture="environment">
   <div class="dropmenu" id="dropmenu" role="menu"></div>
+  <div class="dropmenu acbox" id="acbox" role="listbox" aria-label="Suggestions"></div>
 
   <template id="welcome">
     <h1>Welcome to Feder</h1>
@@ -1115,6 +1182,7 @@ body.kb-open .header, body.kb-open .footer { display: none; }
       <li>Page view with real A4 pages (portrait or landscape) and a calm web view for writing</li>
       <li>Text colour and highlighting, footnotes, headers, footers and page numbers</li>
       <li>Tables with header rows, shading and border styles</li>
+      <li>LaTeX commands: type \ to see suggestions, Tab or a tap takes the marked one</li>
       <li>An outline of all headings, find and replace, print or save as PDF</li>
     </ul>
     <p>The document font is read from the file and written back when you save. You can change it in the toolbar.</p>
@@ -21408,7 +21476,9 @@ var __async = (__this, __arguments, generator) => {
       theorem: { de: 'Satz', fr: 'Théorème', it: 'Teorema', en: 'Theorem' }, lemma: { de: 'Lemma', fr: 'Lemme', it: 'Lemma', en: 'Lemma' },
       definition: { de: 'Definition', fr: 'Définition', it: 'Definizione', en: 'Definition' }, example: { de: 'Beispiel', fr: 'Exemple', it: 'Esempio', en: 'Example' },
       remark: { de: 'Bemerkung', fr: 'Remarque', it: 'Osservazione', en: 'Remark' }, proof: { de: 'Beweis', fr: 'Démonstration', it: 'Dimostrazione', en: 'Proof' },
-      abstract: { de: 'Zusammenfassung', fr: 'Résumé', it: 'Riassunto', en: 'Abstract' }
+      abstract: { de: 'Zusammenfassung', fr: 'Résumé', it: 'Riassunto', en: 'Abstract' },
+      equation: { de: 'Gleichung', fr: 'Équation', it: 'Equazione', en: 'Equation' }, section: { de: 'Abschnitt', fr: 'Section', it: 'Sezione', en: 'Section' },
+      bibliography: { de: 'Literatur', fr: 'Références', it: 'Bibliografia', en: 'References' }
     };
     const word = k => { const l = (state.lang || 'en').slice(0, 2); return ENV_WORDS[k][l] || ENV_WORDS[k].en; };
     const ENVS = ['theorem', 'lemma', 'definition', 'example', 'remark', 'proof'];
@@ -21422,17 +21492,19 @@ var __async = (__this, __arguments, generator) => {
     function refreshLabels() {
       const n = {};
       const put = (el, a, v) => { if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
-      editor.querySelectorAll('p.abstract, p.env, p.equation').forEach(el => {
+      editor.querySelectorAll('p.abstract, p.env, p.equation, p.bibitem').forEach(el => {
         if (el.classList.contains('abstract')) {                       // older drafts: the title was generated, make it real text
           if (el.hasAttribute('data-label')) { el.removeAttribute('data-label'); addAbstractTitle(el); }
           return;
         }
         if (el.classList.contains('equation')) { n.eq = (n.eq || 0) + 1; return put(el, 'data-num', `(${n.eq})`); }
+        if (el.classList.contains('bibitem')) { n.bib = (n.bib || 0) + 1; return put(el, 'data-label', `[${n.bib}]`); }
         const k = ENVS.find(x => el.classList.contains(x));
         if (!k) return;
         n[k] = (n[k] || 0) + 1;
         put(el, 'data-label', k === 'proof' ? word(k) + '.' : `${word(k)} ${n[k]}.`);
       });
+      refreshRefs();
     }
     function setTheme(id) {
       const t = THEMES[id];
@@ -21472,13 +21544,15 @@ var __async = (__this, __arguments, generator) => {
       langSelect.value = state.lang;
       editor.lang = state.lang;
       editor.querySelectorAll('p.abshead').forEach(h => { if (absWords().includes(h.textContent.trim()) && h.textContent.trim() !== word('abstract')) h.textContent = word('abstract'); });
-      refreshLabels();
+      const heads = Object.values(ENV_WORDS.bibliography);
+      editor.querySelectorAll('p.bibhead').forEach(h => { if (heads.includes(h.textContent.trim()) && h.textContent.trim() !== word('bibliography')) h.textContent = word('bibliography'); });
+      refreshLabels(); updateToolStates();
       const label = BREAK_LABEL[state.lang.slice(0, 2)] || BREAK_LABEL.en;
       editor.querySelectorAll('hr.page-break').forEach(hr => hr.setAttribute('data-label', label));
     }
     langSelect.addEventListener('change', () => {
       state.lang = langSelect.value;
-      applyLang(); renderHeaderFooter(); markDirty(); schedulePaginate();
+      applyLang(); renderToc(); renderHeaderFooter(); markDirty(); schedulePaginate();
       restoreSelection();
     });
     // Swiss German has no ß: type it and get "ss"
@@ -21776,7 +21850,7 @@ var __async = (__this, __arguments, generator) => {
     }
     document.addEventListener('selectionchange', () => {
       if (document.querySelector('dialog[open]')) return;     // keep the remembered selection while a dialog is open
-      if (selectionInEditor()) { saveSelection(); updateToolStates(); }
+      if (selectionInEditor()) { saveSelection(); updateToolStates(); leftEquation(); penSelection(); if (acOpen()) updateAC(); }
     });
 
     // ======================================================================
@@ -21845,11 +21919,14 @@ var __async = (__this, __arguments, generator) => {
       VERSE: ['Verse', 'blockquote', 'verse', '\\verse'], EPIGRAPH: ['Epigraph', 'blockquote', 'epigraph', '\\epigraph'], SOURCE: ['Quote source', 'p', 'source', '\\source'],
       THEOREM: ['Theorem', 'p', 'env theorem', '\\theorem'], LEMMA: ['Lemma', 'p', 'env lemma', '\\lemma'], DEFINITION: ['Definition', 'p', 'env definition', '\\definition'],
       EXAMPLE: ['Example', 'p', 'env example', '\\example'], REMARK: ['Remark', 'p', 'env remark', '\\remark'], PROOF: ['Proof', 'p', 'env proof', '\\proof'],
-      EQUATION: ['Equation', 'p', 'equation', '\\equation'], CAPTION: ['Caption', 'p', 'caption', '\\caption'], PRE: ['Code', 'pre', '', '\\verbatim']
+      EQUATION: ['Equation', 'p', 'equation', '\\equation'], CAPTION: ['Caption', 'p', 'caption', '\\caption'], PRE: ['Code', 'pre', '', '\\verbatim'],
+      BIBHEAD: ['Sources title', 'p', 'bibhead', '\\bibliography'], BIBITEM: ['Source', 'p', 'bibitem', '\\bibitem']
     };
+    // statements carry the name they get in the document, so it follows the document language
+    const styleName = key => ENVS.includes(key.toLowerCase()) || key === 'EQUATION' ? word(key.toLowerCase()) : STYLES[key][0];
     const STYLE_GROUPS = [['Text', ['P', 'H1', 'H2', 'H3', 'H4']], ['Title page', ['TITLE', 'SUBTITLE', 'AUTHOR', 'DATE', 'ABSTRACT', 'ABSHEAD']],
       ['Quotes', ['BLOCKQUOTE', 'QUOTATION', 'VERSE', 'EPIGRAPH', 'SOURCE']],
-      ['Numbered statements', ['THEOREM', 'LEMMA', 'DEFINITION', 'EXAMPLE', 'REMARK', 'PROOF']], ['Other', ['EQUATION', 'CAPTION', 'PRE']]];
+      ['Numbered statements', ['THEOREM', 'LEMMA', 'DEFINITION', 'EXAMPLE', 'REMARK', 'PROOF']], ['Other', ['EQUATION', 'CAPTION', 'PRE', 'BIBHEAD', 'BIBITEM']]];
     const P_CLASS_SET = new Set(Object.values(STYLES).filter(x => x[1] === 'p').flatMap(x => x[2].split(' ')).filter(Boolean));
     const Q_CLASS_SET = new Set(['quotation', 'verse', 'epigraph']);
     const BLOCK_SEL = 'p,h1,h2,h3,h4,h5,h6,pre,li,td,th,div,blockquote,ul,ol,table';
@@ -21882,9 +21959,11 @@ var __async = (__this, __arguments, generator) => {
       const junk = Array.from(editor.querySelectorAll('span[style],font[style],b[style],i[style],u[style],s[style],strike[style],sub[style],sup[style],a[style]'))
         .filter(x => /px$/.test(x.style.fontSize) || (x.style.backgroundColor === 'transparent' && !x.parentElement.closest('[style*="background"]')));
       const odd = Array.from(editor.querySelectorAll('ul,ol,blockquote,table,li')).filter(x =>
-        x.tagName === 'LI' ? !/^(UL|OL)$/.test(x.parentNode.tagName) || !x.childNodes.length
+        x.tagName === 'LI' ? !/^(UL|OL)$/.test(x.parentNode.tagName) || (!x.firstElementChild && !x.textContent)
           : x.tagName === 'TABLE' ? !x.rows.length : !x.children.length && !x.textContent.trim() || (x.tagName === 'BLOCKQUOTE' && x.parentNode.tagName === 'BLOCKQUOTE'));
-      if (!junk.length && !odd.length && !nested()) return;
+      // text or paragraphs directly in a list, outside of its items
+      const stray = Array.from(editor.querySelectorAll('ul,ol')).filter(l => Array.from(l.childNodes).some(n => n.nodeType === 3 ? n.data.replace(/\u200b/g, '').trim() : n.nodeType === 1 && !/^(LI|UL|OL)$/.test(n.tagName)));
+      if (!junk.length && !odd.length && !stray.length && !nested()) return;
       keepCaret(swap => {
         const css = getComputedStyle(document.documentElement);
         const plain = ['--h-color', '--h-color-dark', '--ink', '--paper-ink'].map(v => cssColorToHex(css.getPropertyValue(v))).concat('5C5448', '595959');
@@ -21905,6 +21984,17 @@ var __async = (__this, __arguments, generator) => {
           splitOut(inner, root);
           [inner.previousElementSibling, inner.nextElementSibling].forEach(n => { if (n && n.matches(TEXT_BLOCKS)) fillEmpty(n); });
         }
+        stray.forEach(l => {
+          const lift = []; let li = null;
+          Array.from(l.childNodes).forEach(n => {
+            if (n.nodeType === 1 && /^(LI|UL|OL)$/.test(n.tagName)) { li = null; return; }
+            if (!isInline(n)) { li = null; lift.push(n); return; }
+            if (n.nodeType === 3 && !n.data.trim() && !li) return;
+            if (!li) { li = document.createElement('li'); n.before(li); }
+            li.appendChild(n);
+          });
+          lift.forEach(n => splitOut(n, outermost(l, 'ul,ol') ? outermost(n, 'ul,ol').parentNode : l.parentNode));
+        });
         odd.forEach(x => {
           if (!x.isConnected) return;
           if (x.tagName === 'LI') { if (!/^(UL|OL)$/.test(x.parentNode.tagName)) swap.set(x, rename(x, 'p')); else x.innerHTML = '<br>'; }
@@ -21941,6 +22031,7 @@ var __async = (__this, __arguments, generator) => {
       if (el.tagName.toLowerCase() === tag) return el;
       const n = document.createElement(tag);
       if (el.style && el.style.textAlign) n.style.textAlign = el.style.textAlign;
+      ['data-rid', 'data-key'].forEach(a => { if (el.hasAttribute(a)) n.setAttribute(a, el.getAttribute(a)); });
       while (el.firstChild) n.appendChild(el.firstChild);
       el.replaceWith(n);
       return n;
@@ -22098,6 +22189,11 @@ var __async = (__this, __arguments, generator) => {
         if (!isCls(q, 'abstract')) { q = newBody('after', leaf); q.className = 'abstract'; }
         return afterEnter(q);
       }
+      if (!after && (isCls(leaf, 'bibhead') || isCls(leaf, 'bibitem'))) {   // sources follow one another, an empty one ends the list
+        const nx = leaf.nextElementSibling;
+        if (isCls(leaf, 'bibhead') && isCls(nx, 'bibitem')) return afterEnter(nx);
+        const q = newBody('after', leaf); q.className = 'bibitem'; return afterEnter(q);
+      }
       if (!after) return afterEnter(newBody('after', host));
       if (/^H\d$/.test(leaf.tagName)) return false;                       // in the middle: two headings
       const r = sel.getRangeAt(0); r.setEndAfter(leaf.lastChild);          // in the middle: the rest becomes body text
@@ -22127,7 +22223,7 @@ var __async = (__this, __arguments, generator) => {
     function smartTyping(ch) {
       if (state.smart === false || !/^["'.\-]$/.test(ch)) return;
       const t = typedAt();
-      if (!t || t.n.data[t.o - 1] !== ch) return;
+      if (!t || closestInEditor(t.n, MATH_SEL) || t.n.data[t.o - 1] !== ch) return;
       const b = closestInEditor(t.n, 'p,h1,h2,h3,h4,h5,h6,li,td,th') || editor;
       const text = caretSplit(b)[0].slice(0, -1), prev = text.slice(-1), Q = quoteSet();
       const opens = !prev || /[\s\u00a0([{«‹„‚“‘–—\/]/.test(prev);
@@ -22162,16 +22258,21 @@ var __async = (__this, __arguments, generator) => {
       const m = before.slice(0, before.length - suffix.length).match(/^\\(?:begin\{(\w+)\}?|(\w+)(?:\{([^{}]*)\}?)?)$/);
       if (!m) return false;
       const name = m[1] || m[2], arg = m[3];
-      const acts = { newpage: insertPageBreak, pagebreak: insertPageBreak, tableofcontents: insertToc, item: () => exec('insertUnorderedList'), itemize: () => exec('insertUnorderedList'), enumerate: () => exec('insertOrderedList'), hrule: ACTIONS.hline };
-      const own = n => Object.prototype.hasOwnProperty.call(n, name);
-      if (!own(COMMANDS) && !own(acts)) return false;
+      if (!has(COMMANDS, name) && !has(BLOCK_ACTS, name)) return false;
       if (suffix === '}' && arg === undefined && !m[1]) return false;
+      doCommand(b, name, arg);
+      return true;
+    }
+    const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const BLOCK_ACTS = { newpage: () => insertPageBreak(), pagebreak: () => insertPageBreak(), tableofcontents: () => insertToc(), item: () => exec('insertUnorderedList'), itemize: () => exec('insertUnorderedList'), enumerate: () => exec('insertOrderedList'), hrule: () => ACTIONS.hline() };
+    function doCommand(b, name, arg) {
+      const sel = window.getSelection();
       snapshot();
       b.textContent = arg || ''; fillEmpty(b);
       const r = document.createRange(); r.selectNodeContents(b); r.collapse(!arg);
       sel.removeAllRanges(); sel.addRange(r); saveSelection();
-      if (own(acts)) acts[name](); else applyParaStyle(COMMANDS[name]);
-      return true;
+      if (has(BLOCK_ACTS, name)) BLOCK_ACTS[name](); else applyParaStyle(COMMANDS[name]);
+      if (name === 'equation') setStatus('Type the formula, e.g. x^2 or \\alpha. Enter finishes it, a click opens it again');
     }
     // \textbf{…}, \enquote{…}, \footnote{…} inside a sentence
     function runInline() {
@@ -22182,6 +22283,18 @@ var __async = (__this, __arguments, generator) => {
       if (!m) return;
       const [all, name, arg] = m;
       let el = null;
+      if (name === 'label') {
+        const b = closestInEditor(t.n, 'p,h1,h2,h3,h4');
+        if (!b) return;
+        replaceTyped(t, all.length, ''); b.setAttribute('data-key', arg.trim()); fillEmpty(b);
+        if (!b.textContent) placeCaret(b);
+        return toast(`Label “${arg.trim()}” set. Use it with \\ref{${arg.trim()}}`);
+      }
+      if (has(REF_CMDS, name)) {
+        const target = findTarget(arg, REF_CMDS[name] === 'cite');
+        if (!target) return toast(`Nothing to refer to is called “${arg}”`);
+        replaceTyped(t, all.length, ''); return insertRef(target, REF_CMDS[name]);
+      }
       if (name === 'enquote') { const Q = quoteSet(); return replaceTyped(t, all.length, Q[0] + arg + Q[1]); }
       if (name === 'footnote') { el = document.createElement('sup'); el.className = 'fn'; el.setAttribute('contenteditable', 'false'); el.setAttribute('data-fn', arg); el.textContent = '0'; }
       else if (Object.prototype.hasOwnProperty.call(INLINE, name)) {
@@ -22238,6 +22351,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       DEFINITION: () => `font: 700 13px/1.2 var(--doc-font)`, EXAMPLE: () => `font: 700 13px/1.2 var(--doc-font)`,
       REMARK: () => `font: 700 13px/1.2 var(--doc-font)`, PROOF: () => `font: italic 13px/1.2 var(--doc-font)`,
       EQUATION: () => `font: 13px/1.2 'Cambria Math', Cambria, Caladea, Georgia, serif; text-align: center`,
+      BIBHEAD: () => `font: var(--h-weight) 14px/1.2 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
+      BIBITEM: () => `font: 13px/1.2 var(--doc-font)`,
       ABSTRACT: () => `font: 12.5px/1.2 var(--doc-font); padding: 0 12px`,
       CAPTION: () => `font: italic 12px/1.2 var(--doc-font); color: #7a7062`,
       PRE: () => `font: 12.5px/1.2 'Courier New', monospace; background: #f5f3ee; padding: 2px 6px; border-radius: 3px`
@@ -22254,7 +22369,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           keys.forEach(key => {
             const b = dmItem('', () => applyParaStyle(key), { active: key === current });
             b.classList.add('dm-style');
-            const pv = document.createElement('span'); pv.className = 'pv'; pv.textContent = STYLES[key][0];
+            const pv = document.createElement('span'); pv.className = 'pv'; pv.textContent = styleName(key);
             pv.setAttribute('style', STYLE_PREVIEW[key]());
             b.appendChild(pv);
             if (STYLES[key][3]) { const c = document.createElement('span'); c.className = 'cmd'; c.textContent = STYLES[key][3]; b.appendChild(c); }
@@ -22286,37 +22401,74 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       const linkBtn = document.querySelector('[data-act="link"]');
       if (linkBtn) linkBtn.classList.toggle('active', !!(sel && closestInEditor(sel.anchorNode, 'a')));
       const key = currentStyleKey();
-      styleBtn.textContent = STYLES[key][0];
+      styleBtn.textContent = styleName(key);
     }
 
     // ---------- Links ----------
-    function insertLink() {
-      restoreSelection();
+    const linkDialog = $('linkDialog');
+    let linkEditing = null;
+    const cleanUrl = u => { u = u.trim(); return !u || /^(https?:|mailto:|tel:)/i.test(u) ? u : /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(u) ? '' : (/^[^\s\/@]+@[^\s\/@]+$/.test(u) ? 'mailto:' : 'https://') + u.replace(/^\/+/, ''); };
+    function insertLink(a) {
+      if (!a) {
+        restoreSelection();
+        const sel = selectionInEditor();
+        a = sel && closestInEditor(sel.anchorNode, 'a');
+      }
+      saveSelection();
+      linkEditing = a || null;
+      const r = state.savedRange, picked = a ? a.textContent : r && !r.collapsed ? r.toString() : '';
+      $('linkTitle').textContent = a ? 'Edit link' : 'Link';
+      $('linkUrl').value = a ? a.getAttribute('href') || '' : /^(https?:\/\/|www\.)\S+$/i.test(picked.trim()) ? picked.trim() : '';
+      $('linkText').value = picked.replace(/\u200b/g, '').replace(/\s+/g, ' ');
+      $('linkTextField').style.display = !a && r && !r.collapsed ? 'none' : '';
+      $('linkRemove').style.display = a ? '' : 'none';
+      linkDialog.returnValue = '';
+      linkDialog.showModal();
+      setTimeout(() => $('linkUrl').focus(), 30);
+    }
+    linkDialog.addEventListener('close', () => {
+      const v = linkDialog.returnValue, a = linkEditing, url = cleanUrl($('linkUrl').value), text = $('linkText').value.trim(); linkEditing = null;
+      if (a && a.isConnected && (v === 'delete' || (v === 'ok' && !$('linkUrl').value.trim()))) return unlink(a);
+      if (v !== 'ok') { restoreSelection(); return; }
+      if (!url) { toast('That is not a web, mail or phone address'); restoreSelection(); return; }
+      if (a && a.isConnected) {
+        snapshot(); a.setAttribute('href', url);
+        if (text && text !== a.textContent.replace(/\u200b/g, '').replace(/\s+/g, ' ').trim()) a.textContent = text;
+        caretAfter(a); onEdit(); return;
+      }
+      selectSaved();
       const sel = selectionInEditor();
-      const existing = sel && closestInEditor(sel.anchorNode, 'a');
-      let url = prompt(existing ? 'Edit link (leave empty to remove)' : 'Link address', existing ? existing.getAttribute('href') : 'https://');
-      if (url === null) return;
-      url = url.trim();
-      restoreSelection();
-      if (existing) {
-        const r = document.createRange(); r.selectNodeContents(existing);
-        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-        if (!url || url === 'https://') { exec('unlink'); return; }
-      }
-      if (!url || url === 'https://') return;
-      if (!/^(https?:|mailto:|tel:|#)/i.test(url)) url = (url.includes('@') ? 'mailto:' : 'https://') + url;
-      const s = window.getSelection();
-      if (!existing && s.isCollapsed) {
-        const a = document.createElement('a');
-        a.href = url; a.textContent = url.replace(/^mailto:/, '');
-        exec('insertHTML', a.outerHTML + '&nbsp;');
-      } else {
-        exec('createLink', url);
-      }
+      if (sel && !sel.isCollapsed) { exec('createLink', url); return; }
+      const n = document.createElement('a'); n.href = url; n.textContent = text || url.replace(/^(mailto:|tel:)/, '');
+      insertAtom(n);
+    });
+    function unlink(a) {
+      snapshot();
+      keepCaret(() => a.replaceWith(...a.childNodes));
+      onEdit(); setStatus('Link removed, the text stays');
+    }
+    function openLink(a) {
+      const url = a.getAttribute('href') || '';
+      if (/^(https?:|mailto:|tel:)/i.test(url)) window.open(url, '_blank', 'noopener'); else toast('This link has no web address');
+    }
+    function linkMenu(a) {
+      openDrop(a, () => {
+        const url = a.getAttribute('href') || '';
+        dmLabel(cut(url, 48));
+        dmItem('Open link', () => openLink(a), { hint: isTouch ? '' : /Mac/.test(navigator.platform) ? '⌘ click' : 'Ctrl click' });
+        dmItem('Edit link…', () => insertLink(a), { hint: isTouch ? '' : 'Ctrl K' });
+        if (navigator.clipboard) dmItem('Copy address', () => navigator.clipboard.writeText(url).then(() => toast('Address copied'), () => toast('The address could not be copied')));
+        dmRule();
+        dmItem('Remove link, keep text', () => unlink(a));
+        dmItem('Delete link and text', () => { snapshot(); caretAfter(a); const b = closestInEditor(a, TEXT_BLOCKS); a.remove(); if (b) fillEmpty(b); saveSelection(); onEdit(); });
+      });
     }
     editor.addEventListener('click', e => {
       const a = e.target.closest && e.target.closest('a');
-      if (a && (e.metaKey || e.ctrlKey)) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); }
+      if (!a || !editor.contains(a) || e.target.closest('sup.fn, span.xref')) return;
+      e.preventDefault();
+      if (e.metaKey || e.ctrlKey) return openLink(a);
+      if (window.getSelection().isCollapsed) linkMenu(a);
     });
 
     // ---------- Images ----------
@@ -22447,7 +22599,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         saveAs: () => save(true),
         print: () => { preparePrint(); window.print(); },
         find: openFind,
-        link: insertLink,
+        link: () => insertLink(),
         image: () => imageInput.click(),
         table: insertTable,
         hr: () => exec('insertHTML', '<hr><p><br></p>'),
@@ -22492,13 +22644,13 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       n.data = before + n.data.slice(o).replace(/ß/g, 'ss');
       sel.collapse(n, before.length);
     }
-    editor.addEventListener('compositionend', e => setTimeout(() => { composing = false; swissifyCaret(); ensureBlocks(); typed(e.data); onEdit(); }, 0));
+    editor.addEventListener('compositionend', e => setTimeout(() => { composing = false; swissifyCaret(); ensureBlocks(); penWrap(e.data); typed(e.data); onEdit(); updateAC(); }, 0));
     editor.addEventListener('input', e => {
       if (!e.isComposing) {
         swissifyCaret();
-        if (e.inputType === 'insertText') typed(e.data);
+        if (e.inputType === 'insertText') { penWrap(e.data); typed(e.data); }
       }
-      onEdit();
+      onEdit(); leftEquation(); updateAC();
     });
 
     const ALLOWED = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP',
@@ -22731,6 +22883,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       "p[style-name='Date'] => p.docdate:fresh",
       "p[style-name='Equation'] => p.equation:fresh",
       "p[style-name='Abstract Heading'] => p.abshead:fresh",
+      "p[style-name='Reference Heading'] => p.bibhead:fresh",
+      "p[style-name='Reference Item'] => p.bibitem:fresh",
       ...['Theorem', 'Lemma', 'Definition', 'Example', 'Remark', 'Proof'].map(n => `p[style-name='${n}'] => p.env.${n.toLowerCase()}:fresh`),
       "p[style-name='Intense Quote'] => blockquote > p:fresh",
       "r[style-name='Strong'] => b",
@@ -22752,7 +22906,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       const a = ALIGN[p.alignment];
       if (!a || p.numbering) return p;
       const name = p.styleName || '';
-      if (/^(title|subtitle|caption|abstract|abstract heading|quote|intense quote|quotation|verse|epigraph|quote source|author|date|equation|code|theorem|lemma|definition|example|remark|proof)$/i.test(name)) return p;
+      if (/^(title|subtitle|caption|abstract|abstract heading|quote|intense quote|quotation|verse|epigraph|quote source|author|date|equation|reference heading|reference item|code|theorem|lemma|definition|example|remark|proof)$/i.test(name)) return p;
       const h = /^heading\s*(\d)/i.exec(name);
       const tag = h ? 'h' + Math.min(+h[1], 6) : /^title$/i.test(name) ? 'h1' : /^subtitle$/i.test(name) ? 'h2' : 'p';
       return Object.assign({}, p, { styleName: `FS-${tag}-${a}`, styleId: null });
@@ -22876,6 +23030,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         q.querySelectorAll('strong,em,b,i,span').forEach(e => { if (!e.textContent && !e.children.length) e.remove(); });
       };
       root.querySelectorAll('p.env').forEach(q => { trimText(q, new RegExp(`^\\s*(${words})(\\s+\\d+)?\\.\\s*`), false); if (q.classList.contains('proof')) trimText(q, /\s*∎\s*$/, true); });
+      root.querySelectorAll('p.bibitem').forEach(q => trimText(q, /^\s*\[\d+\]\s*/, false));
       root.querySelectorAll('p.source').forEach(q => trimText(q, /^\s*—\s*/, false));
       root.querySelectorAll('p.equation').forEach(q => { trimText(q, /\s*\(\d+\)\s*$/, true); trimText(q, /^\s+/, false); });
       const tables = Array.from(root.querySelectorAll('table'));
@@ -22903,6 +23058,31 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       });
     }
 
+    // Word stores a formula as many small pieces: put them together again, so that it opens as one
+    function joinMath(root) {
+      const isMath = n => {
+        if (n.nodeType !== 1 || !n.textContent.trim() || n.matches(BLOCK_SEL + ',sup.fn,.xref')) return false;
+        const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) {
+          let e = w.currentNode.parentElement, ok = false;
+          for (; e && e !== n.parentElement; e = e.parentElement) if (firstFamily(e.style.fontFamily) === 'Cambria Math') { ok = true; break; }
+          if (!ok) return false;
+        }
+        return true;
+      };
+      const plain = el => el.querySelectorAll('span[style*="Cambria Math"]').forEach(x => { x.style.fontFamily = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); if (!x.attributes.length) x.replaceWith(...x.childNodes); });
+      root.querySelectorAll('p,h1,h2,h3,h4,h5,h6,li,td,th').forEach(b => {
+        if (b.classList.contains('equation')) return plain(b);
+        let box = null;
+        Array.from(b.childNodes).forEach(n => {
+          if (!isMath(n)) { box = null; return; }
+          if (!box) { box = document.createElement('span'); n.before(box); }
+          box.appendChild(n);
+          if (!box.className) box.className = 'math';
+        });
+        b.querySelectorAll(':scope > span.math').forEach(x => { plain(x); x.style.fontFamily = "'Cambria Math', Cambria, Georgia, serif"; });
+      });
+    }
     async function openFile(file, handle) {
       if (!/\.docx$/i.test(file.name)) {
         toast('Feder opens .docx files. Older .doc files need converting first.', 3600);
@@ -22948,6 +23128,14 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           host.replaceWith(sup);
         });
         // other internal back-links: plain text is enough here
+        tmp.querySelectorAll('a[id^="_Fed"]').forEach(a => { const b = a.closest('p,h1,h2,h3,h4,h5,h6'); if (b) b.setAttribute('data-rid', a.id.slice(4)); });
+        tmp.querySelectorAll('a[href^="#_Fed"]').forEach(a => {
+          const x = document.createElement('span'); x.className = 'xref'; x.setAttribute('contenteditable', 'false'); x.setAttribute('data-ref', a.getAttribute('href').slice(5));
+          if (/^\(?[\d.]+\)?$/.test(a.textContent)) x.setAttribute('data-kind', 'num');
+          const to = tmp.querySelector(`[data-rid="${CSS.escape(x.getAttribute('data-ref'))}"]`);
+          if (!to || !to.matches('h1,h2,h3,h4,p.env,p.equation,p.caption,p.bibitem')) return a.replaceWith(...a.childNodes);   // target gone: keep the words
+          x.textContent = a.textContent; a.replaceWith(x);
+        });
         tmp.querySelectorAll('a[href^="#"]').forEach(a => a.replaceWith(...a.childNodes));
         tmp.querySelectorAll('a[id]:empty').forEach(a => a.remove());
         tmp.querySelectorAll('mark').forEach(m => {
@@ -22968,6 +23156,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           while (isEmptyP(hr.nextElementSibling) && hr.nextElementSibling.nextElementSibling) hr.nextElementSibling.remove();
         });
         applyExtras(tmp, extras, fonts);
+        joinMath(tmp);
+        tmp.querySelectorAll('a u').forEach(u => u.replaceWith(...u.childNodes));    // links are underlined anyway
         state.savedRange = null; hideFrame();
         editor.innerHTML = tmp.innerHTML || '<p><br></p>';
         docTitle.value = file.name.replace(/\.docx$/i, '');
@@ -23039,6 +23229,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       if (!b) return size;
       if (/^H\d$/.test(b.tagName)) return T.h[Math.min(4, +b.tagName[1]) - 1];
       if (b.classList.contains('title')) return T.title;
+      if (isCls(el.closest('p'), 'bibhead')) return T.h[1];
       const off = { subtitle: 3, author: 1, abstract: -1, abshead: -1, caption: -1.5, source: -1, epigraph: -1 };
       const k = Object.keys(off).find(c => b.classList.contains(c));
       return size + (b.tagName === 'PRE' ? -1 : k ? off[k] : 0);
@@ -23171,6 +23362,13 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             out.push(new D.FootnoteReferenceRun(id));
             return;
           }
+          if (tag === 'SPAN' && n.classList.contains('xref')) {
+            const kid = new D.TextRun(Object.assign({ text: n.textContent }, runOptions(fmt)));
+            const before = n.previousSibling && n.previousSibling.nodeType === 3 && !n.previousSibling.data.replace(/\u200b/g, '') ? n.previousSibling.previousSibling : n.previousSibling;
+            if (isCls(before, 'xref')) out.push(new D.TextRun('\u200b'));                // two in a row would be read back as one
+            out.push(n.classList.contains('broken') ? kid : new D.InternalHyperlink({ anchor: '_Fed' + n.getAttribute('data-ref'), children: [kid] }));
+            return;
+          }
           if (tag === 'IMG') {
             const img = images.get(n);
             if (img) out.push(new D.ImageRun({ data: img.data, transformation: { width: img.width, height: img.height } }));
@@ -23198,9 +23396,12 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         return nodes;
       }
 
+      // what references point to gets a bookmark
+      const marked = (el, kids) => el && el.getAttribute && el.getAttribute('data-rid') ? [new D.Bookmark({ id: '_Fed' + el.getAttribute('data-rid'), children: [] })].concat(kids) : kids;
       function paragraph(nodes, props, fmt) {
         curPt = nodes.length && nodes[0].parentNode ? blockPt(nodes[0].parentNode, theme(), state.sizePt) : state.sizePt;
-        return new D.Paragraph(Object.assign({ children: runs(nodes, fmt || {}) }, props));
+        const host = nodes.length && nodes[0].parentNode;
+        return new D.Paragraph(Object.assign({ children: marked(host, runs(nodes, fmt || {})) }, props));
       }
 
       // Convert the children of a container (editor, cell, quote) into block-level docx elements
@@ -23251,13 +23452,18 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           const k = ENVS.find(x => el.classList.contains(x)) || 'remark', proof = k === 'proof';
           const kids = [new D.TextRun({ text: (el.getAttribute('data-label') || word(k) + '.') + ' ', bold: !proof, italics: proof })].concat(runs(trimmed(el), {}));
           if (proof) kids.push(new D.TextRun(' ∎'));
-          out.push(new D.Paragraph(Object.assign(props, { style: 'Fs' + k[0].toUpperCase() + k.slice(1), children: kids }))); return;
+          out.push(new D.Paragraph(Object.assign(props, { style: 'Fs' + k[0].toUpperCase() + k.slice(1), children: marked(el, kids) }))); return;
         }
         if (tag === 'P' && el.classList.contains('equation')) {
           out.push(new D.Paragraph(Object.assign(props, {
             style: 'FsEquation', tabStops: [{ type: D.TabStopType.CENTER, position: Math.round(TEXT_WIDTH / 2) }, { type: D.TabStopType.RIGHT, position: TEXT_WIDTH }],
-            children: [new D.TextRun({ children: [new D.Tab()] })].concat(runs(trimmed(el), {}), [new D.TextRun({ children: [new D.Tab(), el.getAttribute('data-num') || ''], font: bodyFont })])
+            children: marked(el, [new D.TextRun({ children: [new D.Tab()] })]).concat(runs(trimmed(el), {}), [new D.TextRun({ children: [new D.Tab(), el.getAttribute('data-num') || ''], font: bodyFont })])
           }))); return;
+        }
+        if (tag === 'P' && el.classList.contains('bibhead')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsBibHead' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('bibitem')) {
+          curPt = state.sizePt;
+          out.push(new D.Paragraph(Object.assign(props, { style: 'FsBibItem', children: marked(el, [new D.TextRun({ children: [el.getAttribute('data-label') || '', new D.Tab()] })]).concat(runs(trimmed(el), {})) }))); return;
         }
         if (tag === 'P' && el.classList.contains('abshead')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstractHead' }), ctx.fmt)); return; }
         if (tag === 'P' && el.classList.contains('abstract')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstract' }), ctx.fmt)); return; }
@@ -23470,6 +23676,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             ['FsDefinition', 'Definition', {}, { spacing: { before: 160, after: 160 } }], ['FsExample', 'Example', {}, { spacing: { before: 160, after: 160 } }],
             ['FsRemark', 'Remark', {}, { spacing: { before: 160, after: 160 } }], ['FsProof', 'Proof', {}, { spacing: { before: 160, after: 160 } }],
             ['FsEquation', 'Equation', { font: 'Cambria Math' }, { spacing: { before: 160, after: 160 }, alignment: 'left' }],
+            ['FsBibHead', 'Reference Heading', { font: headFont, size: Math.round(T.h[1] * 2), bold: (T.weight || 700) >= 600, color: T.color, smallCaps: !!T.smallCaps }, { spacing: { before: 360, after: 120 }, alignment: 'left', keepNext: true }, 'FsBibItem'],
+            ['FsBibItem', 'Reference Item', {}, { indent: { left: 567, hanging: 567 }, spacing: { after: 80 }, alignment: 'left' }, 'FsBibItem'],
             ['FsAbstractHead', 'Abstract Heading', { bold: true, smallCaps: true, size: Math.round((state.sizePt - 1) * 2) }, { spacing: { before: 120, after: 60 }, alignment: 'center', keepNext: true }]
           ].map(([id, name, run, para, next]) => ({ id, name, basedOn: 'Normal', next: next || 'Normal', quickFormat: true, run, paragraph: para })), {
             id: 'FsAbstract', name: 'Abstract', basedOn: 'Normal', next: 'Normal', quickFormat: true,
@@ -23787,7 +23995,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
 
     document.addEventListener('keydown', e => {
       const mod = e.ctrlKey || e.metaKey;
-      if (e.key === 'Escape') { menu.classList.remove('open'); closePopover(); if (findbar.classList.contains('open')) closeFind(); }
+      if (e.key === 'Escape') { menu.classList.remove('open'); closePopover(); penOff('text'); penOff('highlight'); if (findbar.classList.contains('open')) closeFind(); }
       if (!mod) return;
       const k = e.key.toLowerCase();
       const inField = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || document.querySelector('dialog[open]');
@@ -23851,20 +24059,94 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         restoreSelection(); onEdit();
         return;
       }
-      restoreSelection();
-      const sel = selectionInEditor();
-      if (!sel || sel.isCollapsed) { toast('Select some text first'); return; }
-      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
-      document.execCommand(mode === 'text' ? 'foreColor' : 'hiliteColor', false, hex ? '#' + hex : 'transparent');
-      try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
       if (hex) {
         if (mode === 'text') state.textColor = hex; else state.highlightColor = hex;
         $(mode === 'text' ? 'colorBar' : 'highlightBar').style.background = '#' + hex;
       }
+      if (state.savedRange) restoreSelection();
+      const sel = selectionInEditor();
+      if (pens[mode]) pens[mode] = { hex };
+      if (!sel || sel.isCollapsed) { closePopover(); return penOn(mode, hex); }
+      paint(mode, hex);
       saveSelection(); onEdit();
     }
-    $('colorBtn').addEventListener('click', e => { e.stopPropagation(); applyColor('text', state.textColor); });
-    $('highlightBtn').addEventListener('click', e => { e.stopPropagation(); applyColor('highlight', state.highlightColor); });
+    function paint(mode, hex) {
+      try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+      document.execCommand(mode === 'text' ? 'foreColor' : 'hiliteColor', false, hex ? '#' + hex : 'transparent');
+      try { document.execCommand('styleWithCSS', false, false); } catch (e) {}
+    }
+    // ---------- Pens: a colour that stays switched on for whatever is typed or selected next ----------
+    const pens = { text: null, highlight: null };
+    const penBtn = mode => $(mode === 'text' ? 'colorBtn' : 'highlightBtn');
+    function showPen(mode) {
+      const on = !!pens[mode], b = penBtn(mode);
+      b.parentElement.classList.toggle('pen', on); b.setAttribute('aria-pressed', on);
+      const hex = on ? pens[mode].hex : mode === 'text' ? state.textColor : state.highlightColor;
+      $(mode === 'text' ? 'colorBar' : 'highlightBar').style.background = hex ? '#' + hex : 'transparent';
+    }
+    function penOn(mode, hex) {
+      const was = !!pens[mode];
+      pens[mode] = { hex }; showPen(mode);
+      if (!was) toast(!hex ? 'Eraser on: select text to remove its highlight. Tap the pen again to stop.'
+        : `${mode === 'text' ? 'Text colour' : 'Highlighter'} on: type, or select text. Tap it again to stop.`, 3200);
+    }
+    function penOff(mode) {
+      if (!pens[mode]) return;
+      pens[mode] = null; showPen(mode);
+      // step out of the coloured text, so that writing goes on normally
+      const sel = selectionInEditor(), prop = mode === 'text' ? 'color' : 'backgroundColor';
+      if (!sel || !sel.isCollapsed) return;
+      let out = null;
+      for (let n = sel.anchorNode; n && n !== editor && !(n.nodeType === 1 && n.matches(BLOCK_SEL)); n = n.parentNode) if (n.nodeType === 1 && n.style[prop]) out = n;
+      if (!out) return;
+      const r = document.createRange(); r.selectNodeContents(out); r.setStart(sel.anchorNode, sel.anchorOffset);
+      if (plainText(r.cloneContents())) return;
+      const z = document.createTextNode('\u200b'); out.after(z); sel.collapse(z, 1); saveSelection();
+    }
+    function penWrap(data) {
+      if (!data || !(pens.text || pens.highlight)) return;
+      const t = typedAt(), flat = x => x.replace(/\u00a0/g, ' ');
+      if (!t || flat(t.n.data.slice(Math.max(0, t.o - data.length), t.o)) !== flat(data)) return;
+      const now = prop => { for (let n = t.n.parentElement; n && n !== editor && !n.matches(BLOCK_SEL); n = n.parentElement) if (n.style[prop]) return cssColorToHex(n.style[prop]); return null; };
+      const sp = document.createElement('span');
+      if (pens.text && (now('color') || '000000') !== pens.text.hex) sp.style.color = '#' + pens.text.hex;
+      if (pens.highlight && now('backgroundColor') !== pens.highlight.hex) sp.style.backgroundColor = pens.highlight.hex ? '#' + pens.highlight.hex : 'transparent';
+      if (!sp.getAttribute('style')) return;
+      t.n.splitText(t.o);
+      const mine = t.n.splitText(t.o - data.length), rest = mine.nextSibling;
+      mine.before(sp); sp.appendChild(mine);
+      if (!t.n.data) t.n.remove();
+      if (rest && rest.nodeType === 3 && !rest.data) rest.remove();
+      t.sel.collapse(mine, mine.data.length); saveSelection();
+    }
+    let penFrom = null, penTimer = 0, penLast = '';
+    function penApply() {
+      const sel = selectionInEditor();
+      if (!sel || sel.isCollapsed || !(pens.text || pens.highlight)) return;
+      snapshot();
+      ['text', 'highlight'].forEach(m => { if (pens[m]) paint(m, pens[m].hex); });
+      penLast = sel.toString();
+      if (penFrom !== 'touch') { sel.collapseToEnd(); ['text', 'highlight'].forEach(m => { const keep = pens[m]; if (keep) { penOff(m); pens[m] = keep; showPen(m); } }); }
+      saveSelection(); onEdit();
+    }
+    // With a finger the selection grows by its handles: colour it once it has come to rest
+    function penSelection() {
+      clearTimeout(penTimer);
+      const sel = window.getSelection();
+      if (sel.isCollapsed) { penLast = ''; return; }
+      if ((pens.text || pens.highlight) && penFrom === 'touch' && sel.toString() !== penLast) penTimer = setTimeout(penApply, 700);
+    }
+    let penDown = false;
+    editor.addEventListener('pointerdown', e => { penDown = true; penFrom = e.pointerType === 'touch' ? 'touch' : 'mouse'; });
+    document.addEventListener('pointerup', () => { if (penDown && penFrom === 'mouse') setTimeout(penApply, 0); penDown = false; });
+    editor.addEventListener('keyup', e => { if (e.key === 'Shift') { penFrom = 'keys'; penApply(); } });
+    const penClick = mode => e => {
+      e.stopPropagation(); closePopover();
+      if (pens[mode]) return penOff(mode);
+      applyColor(mode, mode === 'text' ? state.textColor : state.highlightColor);
+    };
+    $('colorBtn').addEventListener('click', penClick('text'));
+    $('highlightBtn').addEventListener('click', penClick('highlight'));
     $('colorMore').addEventListener('click', e => { e.stopPropagation(); openPopover($('colorMore'), 'text'); });
     $('highlightMore').addEventListener('click', e => { e.stopPropagation(); openPopover($('highlightMore'), 'highlight'); });
     document.addEventListener('click', e => { if (!popover.contains(e.target)) closePopover(); });
@@ -24799,10 +25081,20 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       tabs.forEach(t => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
       document.querySelectorAll('.panel').forEach(pn => pn.classList.toggle('active', pn.dataset.panel === name));
       state.tab = name;
+      toolbarEdges();
       saveUi();
     }
     tabs.forEach(t => t.addEventListener('click', () => { closeDrop(); closePopover(); showTab(t.dataset.tab); $('toolbar').scrollLeft = 0; }));
 
+    const toolbar = $('toolbar');
+    function toolbarEdges() {
+      const more = toolbar.scrollWidth - toolbar.clientWidth;
+      toolbar.classList.toggle('more-l', toolbar.scrollLeft > 4); toolbar.classList.toggle('more-r', more - toolbar.scrollLeft > 4);
+    }
+    toolbar.addEventListener('scroll', () => { toolbarEdges(); closeDrop(); closePopover(); }, { passive: true });
+    toolbar.addEventListener('wheel', e => { if (!e.ctrlKey && !e.deltaX && toolbar.scrollWidth > toolbar.clientWidth) { toolbar.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    window.addEventListener('resize', toolbarEdges);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(toolbarEdges);
     const dm = $('dropmenu');
     let dmAnchor = null;
     function closeDrop() { dm.classList.remove('open'); dmAnchor = null; }
@@ -24929,35 +25221,372 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       rho: 'ρ', sigma: 'σ', Sigma: 'Σ', tau: 'τ', phi: 'φ', omega: 'ω', Omega: 'Ω', sum: '∑', prod: '∏', int: '∫', inf: '∞', infinity: '∞',
       sqrt: '√', partial: '∂', nabla: '∇', degree: '°', approx: '≈', times: '×', cdot: '·', in: '∈' };
     const MATH_SIGNS = [['<=', '≤'], ['>=', '≥'], ['!=', '≠'], ['+-', '±'], ['->', '→'], ['<-', '←'], ['=>', '⇒'], ['~=', '≈'], ['*', '·']];
-    function mathToHtml(src) {
-      const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      let t = src;
+    // these need their backslash, because many are also ordinary words
+    const TEX_WORDS = { eta: 'η', zeta: 'ζ', iota: 'ι', kappa: 'κ', nu: 'ν', xi: 'ξ', chi: 'χ', psi: 'ψ', varphi: 'φ', varepsilon: 'ε', Gamma: 'Γ', Theta: 'Θ', Lambda: 'Λ', Pi: 'Π', Phi: 'Φ', Psi: 'Ψ', Xi: 'Ξ',
+      leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', pm: '±', infty: '∞', div: '÷', in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪', cap: '∩', emptyset: '∅', forall: '∀', exists: '∃',
+      to: '→', rightarrow: '→', leftarrow: '←', leftrightarrow: '↔', Rightarrow: '⇒', Leftrightarrow: '⇔', sim: '∼', equiv: '≡', propto: '∝', ll: '≪', gg: '≫', ldots: '…', dots: '…', cdots: '⋯', oint: '∮', quad: '\u2003', qquad: '\u2003\u2003', circ: '∘', perp: '⊥', angle: '∠' };
+    delete MATH_WORDS.in;
+    const mathSymbol = (w, tex) => (has(MATH_WORDS, w) && MATH_WORDS[w]) || (tex && has(TEX_WORDS, w) && TEX_WORDS[w]) || '';
+    const MATH_SEL = 'span.math, span[style*="Cambria Math"], p.equation';
+    const escText = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // tex: only commands with a backslash become symbols (for formulas typed straight into the page)
+    function mathToHtml(src, tex) {
+      let t = src.replace(/\u200b/g, '').replace(/\u00a0/g, ' ').replace(/\\(left|right|displaystyle|limits)(?![A-Za-z])/g, '').replace(/\\[,;:!]/g, ' ');
       MATH_SIGNS.forEach(([a, b]) => { t = t.split(a).join(b); });
-      t = t.replace(/\b([A-Za-z]+)\b/g, w => MATH_WORDS[w] || w);
+      const parse = str => {
+        let i = 0, out = '';
+        const group = () => {
+          while (str[i] === ' ') i++;
+          if (str[i] === '{') {
+            let d = 1, j = i + 1;
+            while (j < str.length && d) { if (str[j] === '{') d++; if (str[j] === '}') d--; j++; }
+            const g = str.slice(i + 1, d ? j : j - 1); i = j; return g;
+          }
+          const m = str.slice(i).match(/^(\\[A-Za-z]+|-?[0-9.]+|[^])/); if (!m) return '';
+          i += m[0].length; return m[0];
+        };
+        const paren = g => /^(\\?[A-Za-zα-ωΑ-Ω]+|[0-9.]+|[^])?$/.test(g.trim()) ? parse(g.trim()) : '(' + parse(g) + ')';
+        while (i < str.length) {
+          const ch = str[i];
+          let m;
+          if ((ch === '^' || ch === '_') && i + 1 < str.length) { i++; const g = group(), k = ch === '^' ? 'sup' : 'sub'; out += `<${k}>${parse(g)}</${k}>`; }
+          else if (ch === '\\' && (m = str.slice(i).match(/^\\([A-Za-z]+)/))) {
+            i += m[0].length;
+            const w = m[1];
+            if (/^[dt]?frac$/.test(w)) { const a = group(), b = group(); out += paren(a) + '/' + paren(b); }
+            else if (w === 'sqrt' && /^\s*\{/.test(str.slice(i))) out += '√' + paren(group());
+            else if (/^(text|mathrm|mathbf|operatorname)$/.test(w)) out += escText(group());
+            else { out += mathSymbol(w, true) || escText(w); if (mathSymbol(w, true) && str[i] === ' ' && /[A-Za-z0-9]/.test(str[i + 1] || '')) i++; }
+          }
+          else if ((m = str.slice(i).match(/^[A-Za-z]+/))) { i += m[0].length; out += (!tex && mathSymbol(m[0])) || (m[0].length === 1 ? `<i>${m[0]}</i>` : m[0]); }
+          else { out += escText(ch); i++; }
+        }
+        return out;
+      };
+      return parse(t);
+    }
+    // the other way round, so that every formula can be opened again
+    function mathSource(el) {
       let out = '';
-      for (let i = 0; i < t.length; i++) {
-        const ch = t[i];
-        if ((ch === '^' || ch === '_') && i + 1 < t.length) {
-          let arg;
-          if (t[i + 1] === '{') { const j = t.indexOf('}', i + 2); arg = t.slice(i + 2, j < 0 ? t.length : j); i = j < 0 ? t.length : j; }
-          else { const m = t.slice(i + 1).match(/^(-?[0-9.]+|.)/); arg = m[0]; i += arg.length; }
-          out += ch === '^' ? `<sup>${esc(arg)}</sup>` : `<sub>${esc(arg)}</sub>`;
-        } else out += esc(ch);
+      const kids = Array.from(el.childNodes);
+      kids.forEach((n, k) => {
+        if (n.nodeType === 3) { out += n.data.replace(/\u200b/g, '').replace(/\u00a0/g, ' '); return; }
+        if (n.nodeType !== 1 || n.nodeName === 'BR') return;
+        const inner = mathSource(n);
+        if (!/^SU[BP]$/.test(n.nodeName)) { out += inner; return; }
+        const next = kids[k + 1] ? kids[k + 1].textContent : '';
+        out += (n.nodeName === 'SUP' ? '^' : '_') + (inner.length === 1 && !(/[0-9]/.test(inner) && /^[0-9.]/.test(next)) ? inner : `{${inner}}`);
+      });
+      return out;
+    }
+    // A formula typed straight into the page is set once the cursor leaves it
+    let lastEq = null;
+    function leftEquation() {
+      if (composing) return;
+      const sel = selectionInEditor(), now = sel && closestInEditor(sel.anchorNode, 'p.equation'), eq = lastEq;
+      lastEq = now;
+      if (!eq || eq === now || !eq.isConnected) return;
+      let box = eq;                                                          // all of it in one colour: keep that
+      while (box.childNodes.length === 1 && box.firstChild.nodeName === 'SPAN' && !box.firstChild.className) box = box.firstChild;
+      if (box.querySelector('img,sup.fn,span,b,strong,u,s,strike,font,a')) return;
+      const src = mathSource(box).trim(), html = mathToHtml(src, true);
+      if (!src || html === box.innerHTML) return;
+      box.innerHTML = html; onEdit();
+    }
+    function caretAfter(el) {
+      const sel = window.getSelection(), r = document.createRange();
+      if (el.tagName === 'P') r.selectNodeContents(el);
+      else {
+        while (el.nextSibling && el.nextSibling.nodeType === 3 && !el.nextSibling.data) el.nextSibling.remove();
+        if (!el.nextSibling || el.nextSibling.nodeType !== 3) el.after(document.createTextNode('\u200b'));
+        r.setStart(el.nextSibling, el.nextSibling.data[0] === '\u200b' ? 1 : 0);
       }
-      return out.replace(/(^|[^a-zA-Z&<\/])([a-zA-Z])(?=[^a-zA-Z;]|$)/g, '$1<i>$2</i>');
+      r.collapse(el.tagName !== 'P');
+      editor.focus({ preventScroll: true }); sel.removeAllRanges(); sel.addRange(r); saveSelection();
+    }
+    // Puts something that is edited as a whole (reference, formula) at the cursor
+    function insertAtom(el) {
+      const sel = window.getSelection();
+      if (!sel.rangeCount || !editor.contains(sel.anchorNode)) { toast('Place the cursor in the text first'); return false; }
+      const r = sel.getRangeAt(0); r.deleteContents();
+      const after = document.createTextNode('\u200b');
+      r.insertNode(after); r.insertNode(el);
+      const b = closestInEditor(el, TEXT_BLOCKS + ',li,td,th');
+      if (b && b.lastChild.nodeName === 'BR' && b.lastChild.previousSibling) b.lastChild.remove();
+      caretAfter(el);
+      onEdit();
+      return true;
     }
     const mathDialog = $('mathDialog');
+    let mathEditing = null;
     $('mathInput').addEventListener('input', () => { $('mathPreview').innerHTML = mathToHtml($('mathInput').value); });
     mathDialog.addEventListener('close', () => {
-      if (mathDialog.returnValue !== 'ok' || !$('mathInput').value.trim()) { restoreSelection(); return; }
+      const v = mathDialog.returnValue, src = $('mathInput').value.trim(), el = mathEditing; mathEditing = null;
+      if (el && el.isConnected && (v === 'delete' || (v === 'ok' && !src))) {
+        snapshot();
+        if (el.tagName === 'P') { const q = newBody('after', el); el.remove(); placeCaret(q); } else { caretAfter(el); el.remove(); }
+        saveSelection(); onEdit(); return;
+      }
+      if (v !== 'ok' || !src) { restoreSelection(); return; }
+      if (el && el.isConnected) { snapshot(); el.innerHTML = mathToHtml(src); if (el.tagName === 'SPAN') el.classList.add('math'); caretAfter(el); onEdit(); return; }
       selectSaved();
-      exec('insertHTML', `<span style="font-family: 'Cambria Math', Cambria, Georgia, serif">${mathToHtml($('mathInput').value)}</span>&#8203;`);
+      const sp = document.createElement('span'); sp.className = 'math'; sp.style.fontFamily = "'Cambria Math', Cambria, Georgia, serif"; sp.innerHTML = mathToHtml(src);
+      insertAtom(sp);
     });
-    function openFormula() {
+    function openFormula(el) {
       saveSelection();
-      $('mathInput').value = ''; $('mathPreview').innerHTML = '';
+      if (!el || el.nodeName === 'BUTTON') el = state.savedRange && state.savedRange.startContainer.isConnected ? closestInEditor(state.savedRange.startContainer, MATH_SEL) : null;
+      mathEditing = el || null;
+      const src = el ? mathSource(el).trim() : '';
+      $('mathTitle').textContent = src ? 'Edit formula' : 'Formula';
+      $('mathOk').textContent = src ? 'Apply' : 'Insert';
+      $('mathDelete').style.display = src ? '' : 'none';
+      $('mathInput').value = src; $('mathPreview').innerHTML = mathToHtml(src);
+      mathDialog.returnValue = '';
       mathDialog.showModal();
+      setTimeout(() => $('mathInput').focus(), 30);
     }
+    editor.addEventListener('click', e => {
+      const el = e.target.closest && e.target.closest(MATH_SEL);
+      if (!el || !editor.contains(el) || e.target.closest('sup.fn, span.cmt, span.xref, a') || !window.getSelection().isCollapsed || !mathSource(el).trim()) return;
+      openFormula(el);
+    });
+    // Enter in a one-line field confirms the dialog (the browser would press its first button instead)
+    document.querySelectorAll('dialog.sheet input').forEach(i => i.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing && !/checkbox|radio/.test(i.type)) { e.preventDefault(); i.closest('dialog').close('ok'); }
+    }));
+
+    // ======================================================================
+    // References to headings, statements, equations, figures and sources
+    // ======================================================================
+    const REF_CMDS = { ref: 'num', autoref: 'full', eqref: 'num', cite: 'cite' };
+    const cut = (t, n) => { t = t.replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
+    function refTargets() {
+      const num = [0, 0, 0, 0], list = [];
+      editor.querySelectorAll('h1,h2,h3,h4,p.env,p.equation,p.caption,p.bibitem').forEach(el => {
+        const text = headingText(el), c = el.classList, add = (group, full, short, t) => list.push({ el, group, full, short, text: cut(t === undefined ? text : t, 60) });
+        if (/^H/.test(el.tagName)) {
+          const l = +el.tagName[1]; num[l - 1]++; for (let i = l; i < 4; i++) num[i] = 0;
+          const n = num.slice(0, l).join('.');
+          if (text) add('Headings', state.numbered ? `${word('section')} ${n}` : text, state.numbered ? n : text, state.numbered ? text : '');
+        } else if (c.contains('env')) {
+          const m = (el.getAttribute('data-label') || '').match(/^(.*?)\s(\d+)\.$/); if (m) add('Statements', `${m[1]} ${m[2]}`, m[2]);
+        } else if (c.contains('equation')) { const n = el.getAttribute('data-num') || ''; add('Equations', `${word('equation')} ${n}`, n); }
+        else if (c.contains('caption')) { const m = text.match(/^([^\d\s]+)\s*(\d+(?:\.\d+)*)/); if (m) add('Figures and tables', `${m[1]} ${m[2]}`, m[2], text.slice(m[0].length).replace(/^[\s.:–-]+/, '')); }
+        else { const n = el.getAttribute('data-label') || ''; add('Sources', n, n); }
+      });
+      return list;
+    }
+    function refreshRefs() {
+      const refs = editor.querySelectorAll('span.xref');
+      if (!refs.length) return;
+      const by = new Map();
+      refTargets().forEach(t => { const id = t.el.getAttribute('data-rid'); if (!id) return; if (by.has(id)) t.el.removeAttribute('data-rid'); else by.set(id, t); });
+      refs.forEach(x => {
+        const t = by.get(x.getAttribute('data-ref')), txt = t ? (x.getAttribute('data-kind') === 'num' ? t.short : t.full) : '??';
+        if (x.textContent !== txt) x.textContent = txt;
+        if (x.classList.contains('broken') === !!t) x.classList.toggle('broken', !t);
+        if (x.getAttribute('contenteditable') !== 'false') x.setAttribute('contenteditable', 'false');
+      });
+    }
+    function targetId(el) {
+      if (!el.getAttribute('data-rid')) el.setAttribute('data-rid', 'r' + Math.random().toString(36).slice(2, 9));
+      return el.getAttribute('data-rid');
+    }
+    function insertRef(t, kind) {
+      const x = document.createElement('span');
+      x.className = 'xref'; x.setAttribute('contenteditable', 'false'); x.setAttribute('data-ref', targetId(t.el));
+      if (kind === 'num') x.setAttribute('data-kind', 'num');
+      x.textContent = kind === 'num' ? t.short : t.full;
+      insertAtom(x);
+    }
+    function findTarget(q, cite) {
+      q = q.trim().toLowerCase();
+      const list = refTargets().filter(t => !cite || t.group === 'Sources');
+      return list.find(t => (t.el.getAttribute('data-key') || '').toLowerCase() === q) || list.find(t => t.full.toLowerCase() === q || t.text.toLowerCase() === q || t.short === q) || list.find(t => q.length > 2 && t.text.toLowerCase().includes(q));
+    }
+    const refLabel = t => t.full + (t.text ? '  ' + t.text : '');
+    function refDrop(btn, pick) {
+      openDrop(btn, () => {
+        const list = refTargets();
+        dmItem('New source…', () => openSource(), { hint: '\\cite' });
+        ['Sources', 'Headings', 'Statements', 'Equations', 'Figures and tables'].forEach(g => {
+          const some = list.filter(t => t.group === g);
+          if (!some.length) return;
+          dmLabel(g);
+          some.forEach(t => dmItem(cut(refLabel(t), 52), () => { if (pick) return pick(t); selectSaved(); snapshot(); insertRef(t, 'full'); }));
+        });
+        if (!list.length) dmLabel('Headings, statements, equations and captions such as “Figure 1” will be listed here.');
+      });
+    }
+    function refMenu(x) {
+      openDrop(x, () => {
+        const t = refTargets().find(q => q.el.getAttribute('data-rid') === x.getAttribute('data-ref'));
+        if (t) {
+          dmLabel(cut(refLabel(t), 52));
+          dmItem('Go there', () => { placeCaret(t.el); requestAnimationFrame(revealCaret); });
+          if (t.group !== 'Sources' && t.short !== t.full) {
+            const num = x.getAttribute('data-kind') === 'num';
+            dmItem(num ? `Show as “${t.full}”` : `Show as “${t.short}”`, () => { snapshot(); if (num) x.removeAttribute('data-kind'); else x.setAttribute('data-kind', 'num'); onEdit(); });
+          }
+        } else dmLabel('What this referred to is no longer in the document.');
+        dmItem('Change…', () => refDrop(x, q => { snapshot(); x.setAttribute('data-ref', targetId(q.el)); onEdit(); }));
+        dmItem('Remove', () => { snapshot(); caretAfter(x); x.remove(); saveSelection(); onEdit(); });
+      });
+    }
+    editor.addEventListener('click', e => { const x = e.target.closest && e.target.closest('span.xref'); if (x) { e.preventDefault(); refMenu(x); } });
+    const srcDialog = $('srcDialog');
+    function openSource() {
+      saveSelection();
+      ['srcAuthor', 'srcTitle', 'srcYear', 'srcIn', 'srcUrl'].forEach(id => { $(id).value = ''; });
+      srcDialog.returnValue = '';
+      srcDialog.showModal();
+      setTimeout(() => $('srcAuthor').focus(), 30);
+    }
+    srcDialog.addEventListener('close', () => {
+      const v = id => $(id).value.trim(), [author, title, year, pub] = ['srcAuthor', 'srcTitle', 'srcYear', 'srcIn'].map(v);
+      let url = v('srcUrl');
+      if (srcDialog.returnValue !== 'ok' || !(author || title || url)) { restoreSelection(); return; }
+      if (url && !/^https?:/i.test(url)) url = 'https://' + url;
+      selectSaved(); snapshot();
+      const p = document.createElement('p'); p.className = 'bibitem';
+      const who = [author, year && `(${year})`].filter(Boolean).join(' ');
+      p.append(who + (who && (title || pub || url) ? ': ' : ''));
+      if (title) { const i = document.createElement('i'); i.textContent = title; p.append(i, /[.!?]$/.test(title) ? ' ' : '. '); }
+      if (pub) p.append(pub + (/\.$/.test(pub) ? ' ' : '. '));
+      if (url) { const a = document.createElement('a'); a.href = url; a.textContent = url; p.append(a); }
+      const old = editor.querySelectorAll('p.bibitem'), heads = editor.querySelectorAll(':scope > p.bibhead');
+      if (old.length) old[old.length - 1].after(p);
+      else if (heads.length) heads[heads.length - 1].after(p);
+      else { const h = document.createElement('p'); h.className = 'bibhead'; h.textContent = word('bibliography'); editor.append(h, p); }
+      refreshLabels();
+      const t = refTargets().find(x => x.el === p);
+      if (selectionInEditor() && t) insertRef(t, 'full'); else onEdit();
+      toast('Source added to the list at the end of the document');
+    });
+
+    // ======================================================================
+    // Suggestions while a LaTeX command is typed. Tab (or a tap) takes the marked one
+    // ======================================================================
+    const acEl = $('acbox');
+    const ac = { items: [], i: 0, moved: false, off: null };
+    const acOpen = () => acEl.classList.contains('open');
+    const AC_BLOCK = ['section', 'subsection', 'subsubsection', 'paragraph', 'theorem', 'lemma', 'definition', 'example', 'remark', 'proof', 'equation', 'quote', 'quotation', 'itemize', 'enumerate',
+      'title', 'subtitle', 'author', 'date', 'abstract', 'caption', 'verse', 'epigraph', 'source', 'verbatim', 'tableofcontents', 'newpage', 'hrule', 'bibitem', 'bibliography'];
+    const AC_ACTS = { itemize: 'Bullet list', enumerate: 'Numbered list', tableofcontents: 'Table of contents', newpage: 'Page break', hrule: 'Horizontal line' };
+    const AC_INLINE = { textbf: 'Bold', textit: 'Italic', emph: 'Emphasis', underline: 'Underline', ref: 'Reference (number)', autoref: 'Reference (with name)', cite: 'Cite a source', footnote: 'Footnote', enquote: 'Quotation marks', label: 'Label to refer to',
+      textsc: 'Small caps', texttt: 'Monospace', textsf: 'Sans serif', sout: 'Strikethrough', textsuperscript: 'Superscript', textsubscript: 'Subscript', MakeUppercase: 'All capitals' };
+    function acContext() {
+      const t = state.smart !== false && !document.querySelector('dialog[open]') && typedAt();
+      if (!t) return null;
+      const s = t.n.data.slice(0, t.o), math = !!closestInEditor(t.n, MATH_SEL);
+      let m = s.match(/\\([A-Za-z]*)$/);
+      if (m) {
+        if (!math && /[\w:\\]$/.test(s.slice(0, -m[0].length))) return null;      // C:\folder
+        const b = closestInEditor(t.n, 'p,h1,h2,h3,h4,h5,h6,li,td,th'), [pre, post] = b ? caretSplit(b) : ['x', ''];
+        return { t, kind: 'cmd', q: m[1], len: m[0].length, math, b: b && b.tagName !== 'LI' && pre === m[0] && !post.trim() ? b : null };
+      }
+      if (math) return null;
+      m = s.match(/\\(ref|autoref|eqref|cite)\{([^{}\\]*)$/);
+      if (m) return { t, kind: 'ref', name: m[1], q: m[2], len: m[0].length };
+      m = s.match(/\\([A-Za-z]+)\{([^{}]+)$/);
+      if (m && has(AC_INLINE, m[1])) return { t, kind: 'end', name: m[1], q: m[2], len: m[0].length };
+      return null;
+    }
+    function acList(c) {
+      if (c.kind === 'end') return [{ label: `${AC_INLINE[c.name]}: ${cut(c.q, 26)}`, cmd: 'finish', run: () => { replaceTyped(c.t, 0, '}'); runInline(); } }];
+      if (c.kind === 'ref') {
+        const q = c.q.trim().toLowerCase(), cite = c.name === 'cite';
+        const list = refTargets().filter(t => (cite ? t.group === 'Sources' : t.group !== 'Sources' && (c.name !== 'eqref' || t.group === 'Equations')))
+          .filter(t => !q || (refLabel(t) + ' ' + (t.el.getAttribute('data-key') || '')).toLowerCase().includes(q))
+          .map(t => ({ label: refLabel(t), cmd: t.el.getAttribute('data-key') || '', run: () => { replaceTyped(c.t, c.len, ''); insertRef(t, REF_CMDS[c.name]); } }));
+        if (cite) list.push({ label: 'New source…', cmd: '', run: () => { replaceTyped(c.t, c.len, ''); openSource(); } });
+        return list;
+      }
+      const q = c.q.toLowerCase(), out = [];
+      const add = (name, label, run, also) => {
+        const n = name.toLowerCase(), rank = name === c.q ? 0 : n.startsWith(q) ? 1 : [label].concat(also || []).some(x => x.toLowerCase().startsWith(q)) ? 2 : 9;
+        if (rank < 9) out.push({ label, cmd: '\\' + name, rank, run });
+      };
+      if (c.b && !c.math) AC_BLOCK.forEach(n => {
+        const key = COMMANDS[n], b = c.b;
+        add(n, key ? styleName(key) : AC_ACTS[n], () => doCommand(b, n, ''), key ? [STYLES[key][0]] : []);
+      });
+      if (!c.math) Object.keys(AC_INLINE).forEach(n => add(n, AC_INLINE[n], () => replaceTyped(c.t, c.len, `\\${n}{`)));
+      if (c.math) [['frac', 'Fraction a/b'], ['sqrt', 'Square root √']].forEach(([n, l]) => add(n, l, () => replaceTyped(c.t, c.len, `\\${n}{`)));
+      if (c.math || q) {
+        const seen = new Set();
+        [MATH_WORDS, TEX_WORDS].forEach(d => Object.keys(d).forEach(n => {
+          if (n === 'sqrt' && c.math || seen.has(n) || !n.toLowerCase().startsWith(q) || !d[n].trim()) return;
+          seen.add(n); add(n, d[n], () => replaceTyped(c.t, c.len, d[n]));
+        }));
+      }
+      return out.map((x, i) => [x, i]).sort((a, b) => a[0].rank - b[0].rank || a[1] - b[1]).map(x => x[0]).slice(0, 60);
+    }
+    function closeAC() { acEl.classList.remove('open'); ac.items = []; ac.moved = false; }
+    function updateAC() {
+      const c = acContext();
+      if (!c) { ac.off = null; return closeAC(); }
+      if (ac.off && ac.off.n === c.t.n && ac.off.at === c.t.o - c.len) return closeAC();
+      ac.off = null;
+      const items = acList(c);
+      if (!items.length) return closeAC();
+      const same = items.length === ac.items.length && items.every((x, k) => x.label === ac.items[k].label && x.cmd === ac.items[k].cmd);
+      ac.items = items; ac.kind = c.kind;
+      if (!same) {
+        ac.i = 0; ac.moved = false; acEl.innerHTML = '';
+        items.forEach((x, k) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'dm-item'; b.tabIndex = -1; b.setAttribute('role', 'option');
+          const l = document.createElement('span'); l.className = 'lab'; l.textContent = x.label;
+          const r = document.createElement('span'); r.className = 'side';
+          const code = document.createElement('code'); code.textContent = x.cmd; const key = document.createElement('kbd'); key.textContent = 'Tab';
+          r.append(code, key); b.append(l, r);
+          ['pointerdown', 'mousedown'].forEach(n => b.addEventListener(n, e => e.preventDefault()));
+          b.addEventListener('click', e => { e.stopPropagation(); acTake(k); });
+          acEl.appendChild(b);
+        });
+      }
+      acEl.classList.add('open');
+      markAC(); placeAC();
+    }
+    function markAC() {
+      Array.from(acEl.children).forEach((b, k) => { b.classList.toggle('active', k === ac.i); b.setAttribute('aria-selected', k === ac.i); });
+      const b = acEl.children[ac.i];
+      if (b) { if (b.offsetTop < acEl.scrollTop + 4) acEl.scrollTop = b.offsetTop - 4; else if (b.offsetTop + b.offsetHeight > acEl.scrollTop + acEl.clientHeight) acEl.scrollTop = b.offsetTop + b.offsetHeight - acEl.clientHeight + 4; }
+    }
+    function placeAC() {
+      const sel = selectionInEditor();
+      if (!sel || !acOpen()) return;
+      const r = sel.getRangeAt(0).cloneRange();
+      if (r.startOffset && r.startContainer.nodeType === 3) r.setStart(r.startContainer, r.startOffset - 1);
+      const q = r.getBoundingClientRect(), w = workspace.getBoundingClientRect(), vv = window.visualViewport;
+      if (q.bottom < w.top || q.top > w.bottom) return closeAC();
+      const top = vv ? vv.offsetTop : 0, bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const below = bottom - q.bottom - 14, above = q.top - top - 14, down = below >= 190 || below >= above;
+      acEl.style.maxHeight = Math.max(90, Math.min(270, down ? below : above)) + 'px';
+      acEl.style.left = Math.max(8, Math.min(q.left - 8, window.innerWidth - acEl.offsetWidth - 8)) + 'px';
+      acEl.style.top = (down ? q.bottom + 6 : q.top - acEl.offsetHeight - 6) + 'px';
+    }
+    function acTake(k) {
+      composing = false;
+      const c = acContext(), x = c && acList(c)[k];                         // read the place again, the text may have moved on
+      closeAC();
+      if (!x) return;
+      snapshot(); x.run();
+      if (document.querySelector('dialog[open]')) return;
+      onEdit(); updateToolStates(); updateAC();
+    }
+    editor.addEventListener('keydown', e => {
+      if (!acOpen() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        stop(); ac.moved = true; ac.i = (ac.i + (e.key === 'ArrowDown' ? 1 : -1) + ac.items.length) % ac.items.length; markAC();
+      } else if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && (ac.moved || ac.kind === 'ref'))) { stop(); acTake(ac.i); }
+      else if (e.key === 'Escape') { stop(); const c = acContext(); ac.off = c && { n: c.t.n, at: c.t.o - c.len }; closeAC(); }
+    }, true);
+    editor.addEventListener('blur', closeAC);
+    workspace.addEventListener('scroll', placeAC, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', placeAC);
     // ---- Insert: comments ----
     const cmtDialog = $('cmtDialog');
     let cmtEditing = null;
@@ -25243,7 +25872,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       table: tableDrop, image: imageDrop, shape: shapeDrop, textbox: insertTextBox,
       link: () => insertLink(), footnote: () => openFootnote(null), comment: () => openComment(null),
       header: () => openHF('hfHeader'), footer: () => openHF('hfFooter'), pagenum: pageNumDrop,
-      formula: openFormula, symbol: symbolDrop, hline: () => exec('insertHTML', '<hr><p><br></p>'),
+      formula: () => openFormula(), reference: b => refDrop(b), symbol: symbolDrop, hline: () => exec('insertHTML', '<hr><p><br></p>'),
       margins: marginsDrop, orient: orientDrop, size: sizeDrop, columns: columnsDrop, breaks: breaksDrop,
       marks: toggleMarks,
       zoomin: () => zoomStep(1), zoomout: () => zoomStep(-1), zoomfit: () => setZoom(isPageView() ? 'fit' : 1)
