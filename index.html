@@ -252,10 +252,15 @@ button, select, input { font: inherit; color: inherit; }
 .editor span.cmt { background: rgba(255, 196, 0, 0.28); border-bottom: 2px solid #e0a800; cursor: pointer; }
 .editor table.box { width: 60%; }
 .editor table.box td { padding: 0.7em 0.9em; }
-body.marks .editor p::after, body.marks .editor h1::after, body.marks .editor h2::after, body.marks .editor h3::after,
+@media screen {
+body.marks .editor p:not(.equation):not(.proof)::after, body.marks .editor h1::after, body.marks .editor h2::after, body.marks .editor h3::after,
 body.marks .editor h4::after, body.marks .editor li::after {
   content: '¶'; color: rgba(184, 85, 47, 0.5); font-weight: 400; font-style: normal; margin-left: 2px;
 }
+}
+.editor tr.pg-gap td { border: none !important; background: none !important; padding: 0 !important; }
+.editor p.abshead { font-size: calc((var(--doc-size) - 1) * var(--pt)); font-weight: 700; font-variant: small-caps; text-align: center; margin: calc(8 * var(--pt)) 0 calc(2 * var(--pt)); text-indent: 0; }
+.editor p.abshead + p.abstract { margin-top: 0; }
 .editor hr.col-break {
   border: none; border-top: 2px dotted rgba(184, 85, 47, 0.45); height: 0; margin: 1.2em 0; overflow: visible; position: relative;
 }
@@ -361,7 +366,6 @@ body.marks .editor h4::after, body.marks .editor li::after {
   font-size: calc((var(--doc-size) - 1) * var(--pt)); margin: calc(6 * var(--pt)) 2.5em calc(10 * var(--pt));
   text-align: justify; text-indent: 0;
 }
-.editor p.abstract::before { content: attr(data-label); display: block; text-align: center; font-weight: 700; font-variant: small-caps; margin-bottom: 0.3em; }
 .editor p.caption {
   font-size: calc((var(--doc-size) - 1.5) * var(--pt)); color: #595959; font-style: italic; text-align: center;
   margin: calc(3 * var(--pt)) 0 calc(10 * var(--pt)); text-indent: 0;
@@ -728,6 +732,11 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
 }
 /* on-screen keyboard open on a small screen: give the room to the text */
 body.kb-open .header, body.kb-open .footer { display: none; }
+@media (max-width: 700px), (max-height: 500px) {
+  .header { transition: margin-top 0.2s ease, opacity 0.2s ease; }
+  body.top-off .header { margin-top: calc(-1 * var(--top-h, 56px)); opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .header { transition: none !important; } }
 
 /* ---------- Dark web view and menus: keep document colours readable ---------- */
 @media screen and (prefers-color-scheme: dark) {
@@ -743,30 +752,40 @@ body.kb-open .header, body.kb-open .footer { display: none; }
 }
 
 /* ---------- Print / PDF ---------- */
+@media screen { #printRoot { display: none; } }
 @media print {
-  @page { size: A4; margin: 2.5cm; }
-  html, body { height: auto; overflow: visible; display: block; background: #fff; padding: 0; }
-  .header, .toolbar, .findbar, .tablebar, .footer, .toast, .dropzone, .doc-title, .outline, .sheets, .sheet-overlay, .popover { display: none !important; }
-  .document { zoom: 1 !important; }
-  .fn-endlist, body.page-view .fn-endlist { display: block !important; padding: 1.5em 0 0; color: #000; }
-  .fn-endlist:empty { display: none !important; }
+  html, body { height: auto !important; overflow: visible !important; display: block !important; background: #fff !important; padding: 0 !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body > *:not(.body-row):not(#printRoot), .doc-title, .outline, .sheets, .sheet-overlay, .rframe { display: none !important; }
+  .editor span.cmt { background: none; border: none; }
   sup.fn { color: inherit; }
-  .editor table[data-borders] td, .editor table[data-borders] th { border-style: solid; }
   .editor table[data-borders="none"] td, .editor table[data-borders="none"] th { border: none; }
   .editor table[data-borders="outer"] td, .editor table[data-borders="outer"] th { border: none; }
   .editor table[data-borders="horizontal"] td, .editor table[data-borders="horizontal"] th { border-left: none; border-right: none; }
-  .body-row { display: block; }
-  .editor hr.page-break { break-after: page; border: none; margin: 0; }
-  .editor hr.page-break::after { display: none; }
-  body.page-view .document { width: auto; }
-  body.page-view .editor { padding: 0; min-height: 0; line-height: 1.4; }
-  .workspace { overflow: visible; padding: 0; }
-  .document { box-shadow: none; border: none; max-width: none; background: #fff; }
-  .editor { padding: 0; min-height: 0; font-size: calc(var(--doc-size) * 1pt); }
-  .editor h1 { font-size: calc(var(--h1) * 1pt); } .editor h2 { font-size: calc(var(--h2) * 1pt); } .editor h3 { font-size: calc(var(--h3) * 1pt); }
-  .editor h4, .editor h5, .editor h6 { font-size: calc(var(--h4) * 1pt); }
-  .editor p.title { font-size: calc(var(--title-size) * 1pt); }
-  .rframe { display: none !important; }
+  .editor td.cell-sel, .editor th.cell-sel { box-shadow: none; }
+  .editor hr.page-break { break-after: page; border: none !important; margin: 0 !important; }
+  .editor hr.page-break::after, .editor hr.col-break::after { display: none !important; }
+
+  /* A: the pages exactly as in page view, one block per sheet */
+  body.print-pages .body-row { display: none !important; }
+  .pp { position: relative; overflow: hidden; break-after: page; break-inside: avoid; background: #fff; color: #1a1612; }
+  .pp:last-child { break-after: auto; }
+  .pp .editor { position: absolute !important; left: 0; top: 0; width: 100%; height: 100%; padding: 0 !important; min-height: 0 !important; line-height: var(--doc-line) !important; }
+  .pp .editor > * { position: absolute; margin: 0 !important; }
+  .pp .editor li { margin-bottom: 0; }
+  .pp .editor hr.page-break, .pp .editor hr.col-break { display: none; }
+  .pp .sheet-page { top: 0; left: 0; right: 0; height: 100%; }
+  .pp .fn-item b { color: inherit; }
+
+  /* B: running text, used for several columns or a paragraph longer than a page */
+  body:not(.print-pages) #printRoot { display: none; }
+  .body-row, .workspace { display: block !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
+  .document { zoom: 0.8715 !important; width: auto !important; max-width: none !important; box-shadow: none !important; border: none !important; background: #fff !important; color: #1a1612 !important; }
+  .document > .editor { padding: 0 !important; min-height: 0 !important; line-height: var(--doc-line) !important; }
+  .document > .editor h1, .document > .editor h2, .document > .editor h3, .document > .editor h4 { break-after: avoid; }
+  .document > .editor tr, .document > .editor img { break-inside: avoid; }
+  .document > .fn-endlist { display: block !important; padding: 1.5em 0 0 !important; color: #000 !important; }
+  .document > .fn-endlist:empty { display: none !important; }
 }
 </style>
 </head>
@@ -21293,7 +21312,7 @@ var __async = (__this, __arguments, generator) => {
       margins: { t: 2.5, b: 2.5, l: 2.5, r: 2.5 },   // cm
       columns: 1,
       theme: 'modern',
-      numbered: false,
+      numbered: true,
       hfFirst: false,
       zoom: 'fit',           // 'fit' or a factor such as 1.25
       shadeColor: 'DEEAF6',
@@ -21355,17 +21374,17 @@ var __async = (__this, __arguments, generator) => {
     // ======================================================================
     const THEMES = {
       modern:  { name: 'Modern', hint: 'Calibri · clean, airy, blue headings', font: 'Calibri', head: 'Calibri', size: 11, line: 1.15, after: 8,
-                 h: [20, 16, 13, 11], title: 28, color: '1F3864', justify: false, indent: false, numbered: false },
-      office:  { name: 'Swiss office', hint: 'Arial 10.5 · compact, numbered headings', font: 'Arial', head: 'Arial', size: 10.5, line: 1.2, after: 6,
-                 h: [14, 12, 11, 10.5], title: 20, color: '000000', justify: false, indent: false, numbered: true },
-      classic: { name: 'Classic (LaTeX)', hint: 'Cambria · justified, indented, numbered', font: 'Cambria', head: 'Cambria', size: 11, line: 1.2, after: 0,
-                 h: [14.4, 12, 11, 11], title: 20.7, color: '000000', justify: true, indent: true, numbered: true, centerTitle: true },
+                 h: [20, 16, 13, 11], title: 28, color: '1F3864', justify: false, indent: false },
+      office:  { name: 'Swiss office', hint: 'Arial 10.5 · compact, plain', font: 'Arial', head: 'Arial', size: 10.5, line: 1.2, after: 6,
+                 h: [14, 12, 11, 10.5], title: 20, color: '000000', justify: false, indent: false },
+      classic: { name: 'Classic (LaTeX)', hint: 'Cambria · justified, indented', font: 'Cambria', head: 'Cambria', size: 11, line: 1.2, after: 0,
+                 h: [14.4, 12, 11, 11], title: 20.7, color: '000000', justify: true, indent: true, centerTitle: true },
       book:    { name: 'Book', hint: 'Garamond 12 · elegant, small-caps headings', font: 'Garamond', head: 'Garamond', size: 12, line: 1.25, after: 0,
-                 h: [18, 14, 12, 12], title: 26, color: '000000', justify: true, indent: true, numbered: false, smallCaps: true, centerTitle: true, weight: 500 },
+                 h: [18, 14, 12, 12], title: 26, color: '000000', justify: true, indent: true, smallCaps: true, centerTitle: true, weight: 500 },
       thesis:  { name: 'Thesis', hint: 'Times New Roman 12 · 1.5 lines, Arial headings', font: 'Times New Roman', head: 'Arial', size: 12, line: 1.5, after: 6,
-                 h: [16, 14, 12, 12], title: 24, color: '000000', justify: true, indent: false, numbered: true },
+                 h: [16, 14, 12, 12], title: 24, color: '000000', justify: true, indent: false },
       document: { name: 'As in the document', font: null, head: null, size: null, line: 1.15, after: 8,
-                 h: [20, 16, 13, 11], title: 28, color: '000000', justify: false, indent: false, numbered: false }
+                 h: [20, 16, 13, 11], title: 28, color: '000000', justify: false, indent: false }
     };
     const theme = () => THEMES[state.theme] || THEMES.modern;
     function applyTheme() {
@@ -21393,11 +21412,21 @@ var __async = (__this, __arguments, generator) => {
     };
     const word = k => { const l = (state.lang || 'en').slice(0, 2); return ENV_WORDS[k][l] || ENV_WORDS[k].en; };
     const ENVS = ['theorem', 'lemma', 'definition', 'example', 'remark', 'proof'];
+    const isCls = (el, c) => !!(el && el.classList && el.classList.contains(c));
+    const absWords = () => Object.values(ENV_WORDS.abstract);
+    function addAbstractTitle(el) {
+      if (isCls(el.previousElementSibling, 'abshead') || isCls(el.previousElementSibling, 'abstract')) return;
+      const h = document.createElement('p'); h.className = 'abshead'; h.textContent = word('abstract');
+      el.before(h);
+    }
     function refreshLabels() {
       const n = {};
       const put = (el, a, v) => { if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
       editor.querySelectorAll('p.abstract, p.env, p.equation').forEach(el => {
-        if (el.classList.contains('abstract')) return put(el, 'data-label', word('abstract'));
+        if (el.classList.contains('abstract')) {                       // older drafts: the title was generated, make it real text
+          if (el.hasAttribute('data-label')) { el.removeAttribute('data-label'); addAbstractTitle(el); }
+          return;
+        }
         if (el.classList.contains('equation')) { n.eq = (n.eq || 0) + 1; return put(el, 'data-num', `(${n.eq})`); }
         const k = ENVS.find(x => el.classList.contains(x));
         if (!k) return;
@@ -21409,7 +21438,6 @@ var __async = (__this, __arguments, generator) => {
       const t = THEMES[id];
       state.theme = id;
       if (t.font) { state.font = t.font; state.headingFont = t.head !== t.font ? t.head : null; state.sizePt = t.size; }
-      state.numbered = !!t.numbered;
       applyFonts(); applyTheme(); markDirty(); renderToc(); schedulePaginate();
       setStatus(`Design: ${t.name}`);
     }
@@ -21443,6 +21471,7 @@ var __async = (__this, __arguments, generator) => {
       });
       langSelect.value = state.lang;
       editor.lang = state.lang;
+      editor.querySelectorAll('p.abshead').forEach(h => { if (absWords().includes(h.textContent.trim()) && h.textContent.trim() !== word('abstract')) h.textContent = word('abstract'); });
       refreshLabels();
       const label = BREAK_LABEL[state.lang.slice(0, 2)] || BREAK_LABEL.en;
       editor.querySelectorAll('hr.page-break').forEach(hr => hr.setAttribute('data-label', label));
@@ -21810,7 +21839,7 @@ var __async = (__this, __arguments, generator) => {
     // key: [label, tag, class, LaTeX name]
     const STYLES = {
       P: ['Body', 'p', '', ''], TITLE: ['Title', 'p', 'title', '\\title'], SUBTITLE: ['Subtitle', 'p', 'subtitle', '\\subtitle'],
-      AUTHOR: ['Author', 'p', 'author', '\\author'], DATE: ['Date', 'p', 'docdate', '\\date'], ABSTRACT: ['Abstract', 'p', 'abstract', '\\abstract'],
+      AUTHOR: ['Author', 'p', 'author', '\\author'], DATE: ['Date', 'p', 'docdate', '\\date'], ABSTRACT: ['Abstract', 'p', 'abstract', '\\abstract'], ABSHEAD: ['Abstract title', 'p', 'abshead', ''],
       H1: ['Heading 1', 'h1', '', '\\section'], H2: ['Heading 2', 'h2', '', '\\subsection'], H3: ['Heading 3', 'h3', '', '\\subsubsection'], H4: ['Heading 4', 'h4', '', '\\paragraph'],
       BLOCKQUOTE: ['Quote', 'blockquote', '', '\\quote'], QUOTATION: ['Long quote', 'blockquote', 'quotation', '\\quotation'],
       VERSE: ['Verse', 'blockquote', 'verse', '\\verse'], EPIGRAPH: ['Epigraph', 'blockquote', 'epigraph', '\\epigraph'], SOURCE: ['Quote source', 'p', 'source', '\\source'],
@@ -21818,7 +21847,7 @@ var __async = (__this, __arguments, generator) => {
       EXAMPLE: ['Example', 'p', 'env example', '\\example'], REMARK: ['Remark', 'p', 'env remark', '\\remark'], PROOF: ['Proof', 'p', 'env proof', '\\proof'],
       EQUATION: ['Equation', 'p', 'equation', '\\equation'], CAPTION: ['Caption', 'p', 'caption', '\\caption'], PRE: ['Code', 'pre', '', '\\verbatim']
     };
-    const STYLE_GROUPS = [['Text', ['P', 'H1', 'H2', 'H3', 'H4']], ['Title page', ['TITLE', 'SUBTITLE', 'AUTHOR', 'DATE', 'ABSTRACT']],
+    const STYLE_GROUPS = [['Text', ['P', 'H1', 'H2', 'H3', 'H4']], ['Title page', ['TITLE', 'SUBTITLE', 'AUTHOR', 'DATE', 'ABSTRACT', 'ABSHEAD']],
       ['Quotes', ['BLOCKQUOTE', 'QUOTATION', 'VERSE', 'EPIGRAPH', 'SOURCE']],
       ['Numbered statements', ['THEOREM', 'LEMMA', 'DEFINITION', 'EXAMPLE', 'REMARK', 'PROOF']], ['Other', ['EQUATION', 'CAPTION', 'PRE']]];
     const P_CLASS_SET = new Set(Object.values(STYLES).filter(x => x[1] === 'p').flatMap(x => x[2].split(' ')).filter(Boolean));
@@ -21991,6 +22020,7 @@ var __async = (__this, __arguments, generator) => {
             el.replaceWith(...lines); swap.set(el, lines[0]); done.push(...lines);
           } else done.push(el);
         });
+        const heads = done.filter(el => isCls(el, 'abstract')).map(el => el.previousElementSibling).filter(h => isCls(h, 'abshead'));
         let quote = null, pre = null;
         done.forEach(el => {
           const inner = tag === 'blockquote' ? 'p' : tag;
@@ -22005,7 +22035,9 @@ var __async = (__this, __arguments, generator) => {
           } else if (tag === 'pre') {
             if (pre && pre.nextElementSibling === n) { pre.append(document.createElement('br'), ...n.childNodes); swap.set(n, pre); n.remove(); } else pre = n;
           }
+          if (key === 'ABSTRACT') addAbstractTitle(n);
         });
+        heads.forEach(h => { if (!isCls(h.nextElementSibling, 'abstract') && absWords().includes(h.textContent.trim()) && !done.includes(h)) h.remove(); });
       });
       refreshLabels(); updateToolStates(); onEdit();
     }
@@ -22061,6 +22093,11 @@ var __async = (__this, __arguments, generator) => {
       const host = quote || leaf;
       if (empty) { const q = newBody('after', host); leaf.remove(); if (quote && !quote.children.length) quote.remove(); return afterEnter(q); }
       if (!before) { newBody('before', leaf); return afterEnter(); }
+      if (!after && isCls(leaf, 'abshead')) {                              // from the title into the abstract itself
+        let q = leaf.nextElementSibling;
+        if (!isCls(q, 'abstract')) { q = newBody('after', leaf); q.className = 'abstract'; }
+        return afterEnter(q);
+      }
       if (!after) return afterEnter(newBody('after', host));
       if (/^H\d$/.test(leaf.tagName)) return false;                       // in the middle: two headings
       const r = sel.getRangeAt(0); r.setEndAfter(leaf.lastChild);          // in the middle: the rest becomes body text
@@ -22190,7 +22227,8 @@ var __async = (__this, __arguments, generator) => {
       H3: () => `font: var(--h-weight) 14.5px/1.2 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
       H4: () => `font: italic var(--h-weight) 13.5px/1.2 var(--doc-heading-font); color: var(--h-color)`,
       BLOCKQUOTE: () => `font: italic 13.5px/1.2 var(--doc-font); color: #7a7062; border-left: 3px solid #b8552f; padding-left: 8px`,
-AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
+ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; text-align: center`,
+      AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       DATE: () => `font: 13px/1.2 var(--doc-font); color: #7a7062`,
       QUOTATION: () => `font: 13px/1.2 var(--doc-font); padding: 0 12px`,
       VERSE: () => `font: 13px/1.2 var(--doc-font); padding-left: 16px`,
@@ -22380,7 +22418,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       const li = sel && closestInEditor(sel.anchorNode, 'li');
       if (cell) {
         e.preventDefault();
-        const cells = Array.from(cell.closest('table').querySelectorAll('td,th'));
+        const cells = Array.from(cell.closest('table').querySelectorAll('tr:not(.pg-gap) > td, tr:not(.pg-gap) > th'));
         const i = cells.indexOf(cell) + (e.shiftKey ? -1 : 1);
         if (i >= cells.length) { addRow(); return; }
         if (i >= 0) placeCaret(cells[i]);
@@ -22407,7 +22445,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       menu.classList.remove('open');
       ({
         saveAs: () => save(true),
-        print: () => window.print(),
+        print: () => { preparePrint(); window.print(); },
         find: openFind,
         link: insertLink,
         image: () => imageInput.click(),
@@ -22436,6 +22474,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       afterChange();
     }
     function afterChange() {
+      dropPrint();
       renumberFootnotes();
       refreshLabels();
       clearTimeout(tocTimer); tocTimer = setTimeout(() => renderToc(), 400);
@@ -22641,7 +22680,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
         font: DEFAULT_FONT, headingFont: null, sizePt: DEFAULT_SIZE, lang: DEFAULT_LANG,
         header: { text: '', align: 'left' }, footer: { text: '', align: 'left' }, pageNumbers: 'none', pageFormat: 'nofm',
         orientation: 'portrait', hfFirst: false, pageSize: 'A4', margins: { t: 2.5, b: 2.5, l: 2.5, r: 2.5 }, columns: 1,
-        theme: 'modern', numbered: false, fileHandle: null, fileName: null, dirty: false
+        theme: 'modern', numbered: state.numDefault !== false, fileHandle: null, fileName: null, dirty: false
       });
       applyTheme();
       applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
@@ -22691,7 +22730,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       "p[style-name='Author'] => p.author:fresh",
       "p[style-name='Date'] => p.docdate:fresh",
       "p[style-name='Equation'] => p.equation:fresh",
-      "p[style-name='Abstract Heading'] => !",
+      "p[style-name='Abstract Heading'] => p.abshead:fresh",
       ...['Theorem', 'Lemma', 'Definition', 'Example', 'Remark', 'Proof'].map(n => `p[style-name='${n}'] => p.env.${n.toLowerCase()}:fresh`),
       "p[style-name='Intense Quote'] => blockquote > p:fresh",
       "r[style-name='Strong'] => b",
@@ -22736,6 +22775,13 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
           if (e.getAttribute('name') === 'FederDesign' && THEMES[e.textContent.trim()]) x.theme = e.textContent.trim();
           if (e.getAttribute('name') === 'FederNumbered') x.numbered = e.textContent.trim() === '1';
         });
+        const st = await parse('word/styles.xml');
+        if (st && !x.theme) {                                               // Word's own heading numbering
+          const h1 = Array.from(st.getElementsByTagNameNS(W_NS, 'style')).find(e => /^heading 1$/i.test(at(kid(e, 'name'), 'val') || ''));
+          const id = at(kid(kid(kid(h1, 'pPr'), 'numPr'), 'numId'), 'val');
+          const inText = Array.from(doc.getElementsByTagNameNS(W_NS, 'pStyle')).filter(e => h1 && at(e, 'val') === at(h1, 'styleId')).some(e => kid(e.parentNode, 'numPr'));
+          x.numbered = !!h1 && ((!!id && id !== '0') || inText);
+        }
         const comments = {}, cdoc = await parse('word/comments.xml');
         if (cdoc) Array.from(cdoc.getElementsByTagNameNS(W_NS, 'comment')).forEach(c => {
           comments[at(c, 'id')] = { author: at(c, 'author') || '', text: Array.from(c.getElementsByTagNameNS(W_NS, 'p')).map(q => Array.from(q.getElementsByTagNameNS(W_NS, 't')).map(t => t.textContent).join('')).join(' ').trim() };
@@ -22993,7 +23039,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       if (!b) return size;
       if (/^H\d$/.test(b.tagName)) return T.h[Math.min(4, +b.tagName[1]) - 1];
       if (b.classList.contains('title')) return T.title;
-      const off = { subtitle: 3, author: 1, abstract: -1, caption: -1.5, source: -1, epigraph: -1 };
+      const off = { subtitle: 3, author: 1, abstract: -1, abshead: -1, caption: -1.5, source: -1, epigraph: -1 };
       const k = Object.keys(off).find(c => b.classList.contains(c));
       return size + (b.tagName === 'PRE' ? -1 : k ? off[k] : 0);
     }
@@ -23213,8 +23259,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
             children: [new D.TextRun({ children: [new D.Tab()] })].concat(runs(trimmed(el), {}), [new D.TextRun({ children: [new D.Tab(), el.getAttribute('data-num') || ''], font: bodyFont })])
           }))); return;
         }
-        if (tag === 'P' && el.classList.contains('abstract') && !(el.previousElementSibling && el.previousElementSibling.classList.contains('abstract')))
-          out.push(new D.Paragraph({ style: 'FsAbstractHead', children: [new D.TextRun(el.getAttribute('data-label') || word('abstract'))] }));
+        if (tag === 'P' && el.classList.contains('abshead')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstractHead' }), ctx.fmt)); return; }
         if (tag === 'P' && el.classList.contains('abstract')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstract' }), ctx.fmt)); return; }
         if (tag === 'P' && el.classList.contains('caption')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'Caption' }), ctx.fmt)); return; }
         if (tag === 'P' && T.indent && el.parentElement === editor && !el.className && el.previousElementSibling &&
@@ -23288,7 +23333,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       }
 
       function table(el) {
-        const trs = Array.from(el.querySelectorAll('tr')).filter(tr => tr.closest('table') === el);
+        const trs = Array.from(el.querySelectorAll('tr:not(.pg-gap)')).filter(tr => tr.closest('table') === el);
         if (!trs.length) return null;
         const cols = Math.max(...trs.map(tr => Array.from(tr.children).reduce((s, c) => s + (c.colSpan || 1), 0)));
         const pxToTw = px => Math.round(px * 20 / 1.53);
@@ -24021,6 +24066,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
     const pageH = () => cmPx(pageCm().h);
     const isPageView = () => document.body.classList.contains('page-view');
     function clearPushes(root) {
+      (root || editor).querySelectorAll('tr.pg-gap').forEach(el => el.remove());
       (root || editor).querySelectorAll('[data-pg]').forEach(el => {
         el.style.marginTop = el.dataset.pgOrig || '';
         el.removeAttribute('data-pg'); el.removeAttribute('data-pg-orig');
@@ -24167,6 +24213,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       const units = [];
       Array.from(editor.children).forEach(el => {
         if (el.tagName === 'UL' || el.tagName === 'OL') el.querySelectorAll('li').forEach(li => units.push(li));
+        else if (el.tagName === 'TABLE' && el.offsetHeight > textH) units.push(...el.rows);
         else units.push(el);
       });
       const pageFns = [[]];
@@ -24180,7 +24227,18 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
         }
         return { top: (r.top - o) / k, bottom: (bottom - o) / k };
       };
+      state.oversize = false;
       const push = (u, targetTop) => {
+        if (u.tagName === 'TR') {                       // rows have no margin: an empty row carries the table to the next sheet
+          const gap = document.createElement('tr'), td = document.createElement('td');
+          gap.className = 'pg-gap'; gap.setAttribute('contenteditable', 'false');
+          td.colSpan = Array.from(u.cells).reduce((n, c) => n + c.colSpan, 0) || 1;
+          gap.appendChild(td); u.before(gap);
+          td.style.height = Math.max(0, targetTop - box(gap).top) + 'px';
+          const d = targetTop - box(u).top;
+          if (Math.abs(d) > 0.5) td.style.height = Math.max(0, parseFloat(td.style.height) + d) + 'px';
+          return;
+        }
         const before = box(u).top;
         const m = parseFloat(getComputedStyle(u).marginTop) || 0;
         if (!u.hasAttribute('data-pg')) { u.dataset.pgOrig = u.style.marginTop || ''; u.setAttribute('data-pg', '1'); }
@@ -24210,7 +24268,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
         }
         forceNext = false;
         // oversized blocks (e.g. a very long table) run on across sheets
-        while (bottom > page * step + textH + 1 && bottom - top > textH) { page++; pageFns.push([]); reserve = 0; }
+        while (bottom > page * step + textH + 1 && bottom - top > textH) { state.oversize = true; page++; pageFns.push([]); reserve = 0; }
         if (own.length) {
           if (!pageFns[page].length) reserve += FN_SEP;
           own.forEach(f => { pageFns[page].push(f); reserve += fnH.get(f); });
@@ -24299,12 +24357,90 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
     $('webViewBtn').addEventListener('click', () => { state.viewSet = true; if (isPageView()) setPageView(false); else saveUi(); });
     if (window.ResizeObserver) {
       new ResizeObserver(() => schedulePaginate()).observe(editor);
-      new ResizeObserver(() => schedulePaginate()).observe(workspace);
+      let wsWidth = 0;                                        // height changes (keyboard, hidden top row) don't move page breaks
+      new ResizeObserver(() => { if (workspace.clientWidth !== wsWidth) { wsWidth = workspace.clientWidth; schedulePaginate(); } }).observe(workspace);
     } else {
       window.addEventListener('resize', schedulePaginate);
     }
-    window.addEventListener('beforeprint', () => { clearPushes(); editor.style.minHeight = ''; });
-    window.addEventListener('afterprint', () => paginate());
+    // ---------- Print / PDF: every sheet becomes one printed page, exactly as shown in page view ----------
+    const CSS_CM = 96 / 2.54;
+    let printing = 0;
+    function preparePrint() {
+      if (Date.now() - printing < 1500 && document.body.classList.contains('print-prep')) return;
+      printing = Date.now();
+      document.body.classList.add('print-prep');
+      const wasWeb = !isPageView();
+      if (wasWeb) document.body.classList.add('page-view');
+      const zoom = state.zoom; state.zoom = 1;                  // same result on every screen
+      paginate(); paginate();                                   // twice: a table of contents may change the page count
+      const root = printRoot();
+      root.innerHTML = '';
+      const whole = state.columns === 1 && !state.oversize;
+      document.body.classList.toggle('print-pages', whole);
+      const pc = pageCm();
+      if (whole) {
+        const P = pageH(), step = P + GAP_PX, er = editor.getBoundingClientRect();
+        const k = er.width / editor.offsetWidth || 1, W = editor.offsetWidth;
+        const z = Math.min((pc.h * CSS_CM - 0.6) / P, (pc.w * CSS_CM) / W);
+        const layers = Array.from(overlayEl.children);
+        const pages = Array.from({ length: state.pageCount }, (_, i) => {
+          const pp = document.createElement('div'); pp.className = 'pp';
+          pp.style.cssText = `width:${W}px;height:${P}px;zoom:${z.toFixed(5)}`;
+          const ed = document.createElement('div'); ed.className = 'editor'; ed.lang = state.lang;
+          pp.appendChild(ed);
+          if (layers[i]) { const l = layers[i].cloneNode(true); l.style.top = '0'; pp.appendChild(l); }
+          root.appendChild(pp);
+          return { ed, num: null };
+        });
+        const num = [0, 0, 0, 0];
+        Array.from(editor.children).forEach(el => {
+          const r = el.getBoundingClientRect();
+          const top = (r.top - er.top) / k, h = r.height / k;
+          const a = Math.max(0, Math.floor((top + 0.5) / step)), b = Math.min(pages.length - 1, Math.max(a, Math.floor((top + h - 0.5) / step)));
+          const indent = getComputedStyle(el).textIndent;
+          for (let i = a; i <= b; i++) {
+            if (!pages[i].num) { pages[i].num = num.slice(); pages[i].ed.style.counterReset = num.map((n, x) => `h${x + 1} ${n}`).join(' '); }
+            const c = el.cloneNode(true);
+            c.style.left = (r.left - er.left) / k + 'px';
+            c.style.top = top - i * step + 'px';
+            c.style.width = Math.ceil(r.width / k * 10) / 10 + 0.1 + 'px';
+            if (indent !== '0px') c.style.textIndent = indent;
+            if (b > a && el.tagName === 'TABLE') {                  // only this page's rows, placed where they start
+              let from = null;
+              Array.from(el.rows).forEach((row, x) => {
+                const q = row.getBoundingClientRect(), y = (q.top - er.top) / k;
+                const here = !row.classList.contains('pg-gap') && y + 0.5 >= i * step && y + 0.5 < (i + 1) * step;
+                if (here && from === null) from = y;
+                c.rows[x].dataset.keep = here ? '1' : '';
+              });
+              Array.from(c.rows).forEach(row => { if (!row.dataset.keep) row.remove(); });
+              if (from === null) continue;
+              c.style.top = from - i * step + 'px';
+            }
+            // the first item's push-down is already part of the position
+            for (let f = c; f && /^(UL|OL|BLOCKQUOTE|DIV)$/.test(f.tagName); ) { f = f.firstElementChild; if (f) f.style.marginTop = '0'; }
+            pages[i].ed.appendChild(c);
+          }
+          const lv = /^H([1-4])$/.exec(el.tagName);
+          if (lv) { num[lv[1] - 1]++; num.fill(0, +lv[1]); }
+        });
+      } else {
+        clearPushes(); editor.style.minHeight = '';
+      }
+      updatePrintStyle(whole);
+      state.zoom = zoom; applyZoom();
+      if (wasWeb) { document.body.classList.remove('page-view'); if (whole) paginate(); }
+    }
+    function printRoot() {
+      let r = $('printRoot');
+      if (!r) { r = document.createElement('div'); r.id = 'printRoot'; document.body.appendChild(r); }
+      return r;
+    }
+    // The printed copy stays until the next change, because Safari on the iPad reports "finished" too early
+    function endPrint() { document.body.classList.remove('print-prep'); paginate(); }
+    function dropPrint() { const r = $('printRoot'); if (r && r.firstChild) { r.innerHTML = ''; document.body.classList.remove('print-pages', 'print-prep'); updatePrintStyle(); } }
+    window.addEventListener('beforeprint', preparePrint);
+    window.addEventListener('afterprint', endPrint);
 
     // ---------- Zoom: slider, Ctrl/Cmd +/−/0, Ctrl + wheel, pinch ----------
     function setZoom(z, anchorY) {
@@ -24358,6 +24494,32 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
         if (open) { window.scrollTo(0, 0); requestAnimationFrame(revealCaret); }
       });
     }
+    // Phones: the top row slides away while scrolling down and returns on scrolling up
+    (function () {
+      const small = window.matchMedia('(max-width: 700px), (max-height: 500px)'), bar = document.querySelector('.header');
+      let last = 0, dir = 0, moved = 0, quiet = 0;
+      const show = on => {
+        if (document.body.classList.contains('top-off') === !on) return;
+        if (!on) document.documentElement.style.setProperty('--top-h', bar.offsetHeight + 'px');
+        document.body.classList.toggle('top-off', !on);
+        quiet = Date.now() + 350; moved = 0;
+      };
+      workspace.addEventListener('scroll', () => {
+        const y = Math.max(0, workspace.scrollTop), d = y - last;
+        last = y;
+        if (!small.matches) return show(true);
+        if (Date.now() < quiet) return;
+        if (y < 12) return show(true);
+        const room = workspace.scrollHeight - workspace.clientHeight;
+        if (room - y < 4) return;                                   // rubber-banding at the end
+        if (Math.sign(d) !== dir) { dir = Math.sign(d); moved = 0; }
+        moved += Math.abs(d);
+        if (dir > 0 && moved > 30 && room > bar.offsetHeight * 2 && !menu.classList.contains('open')) show(false);
+        else if (dir < 0 && moved > 30) show(true);
+      }, { passive: true });
+      small.addEventListener('change', () => show(true));
+      bar.addEventListener('focusin', () => show(true));
+    })();
     function revealCaret() {
       const sel = selectionInEditor();
       if (!sel) return;
@@ -24431,7 +24593,12 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
       schedulePaginate();
     }
     function cssString(t) { return '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]+/g, ' ') + '"'; }
-    function updatePrintStyle() {
+    function updatePrintStyle(whole) {
+      if (whole === true) {
+        const c = pageCm();
+        $('printStyle').textContent = `@media print { @page { size: ${c.w}cm ${c.h}cm; margin: 0; } }`;
+        return;
+      }
       const box = { left: 'left', center: 'center', right: 'right' };
       const style = `font-family: ${fontStack(state.font)}; font-size: 9pt; color: #595959;`;
       const rules = [];
@@ -24488,7 +24655,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
     }
     function selectedCells(table) {
       const r = state.savedRange;
-      const cells = Array.from(table.querySelectorAll('td,th')).filter(c => c.closest('table') === table);
+      const cells = Array.from(table.querySelectorAll('td,th')).filter(c => c.closest('table') === table && !c.closest('.pg-gap'));
       if (r && !r.collapsed) {
         const hit = cells.filter(c => r.intersectsNode(c));
         if (hit.length) return hit;
@@ -24605,6 +24772,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
         const cell = currentCell();
         const table = cell && cell.closest('table');
         if (!table) return;
+        clearPushes();
         tableOps[b.dataset.tb](table, cell);
         onEdit(); updateTablebar();
       });
@@ -25064,7 +25232,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
           b.append(pv, hint);
         });
         dmRule();
-        const n = dmItem('Numbered headings', () => { state.numbered = !state.numbered; applyTheme(); renderToc(); markDirty(); });
+        const n = dmItem('Numbered headings', () => { state.numbered = !state.numbered; state.numDefault = state.numbered; saveUi(); applyTheme(); renderToc(); markDirty(); toast(state.numbered ? 'Headings are numbered, also in new documents' : 'Headings are not numbered, also in new documents'); }, { hint: '1 · 1.1 · 1.1.1' });
         n.classList.add('dm-check'); if (state.numbered) n.classList.add('on');
       });
     }
@@ -25196,6 +25364,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
           pageView: document.body.classList.contains('page-view'),
           viewSet: !!state.viewSet,
           smart: state.smart !== false,
+          numbered: state.numDefault !== false,
           zoom: state.zoom,
           tab: state.tab || 'text',
           marks: document.body.classList.contains('marks'),
@@ -25226,6 +25395,7 @@ AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
     if (ui.zoom === 'fit' || (typeof ui.zoom === 'number' && ui.zoom >= 0.4 && ui.zoom <= 2)) state.zoom = ui.zoom;
     renumberFootnotes();
     state.smart = ui.smart !== false;
+    state.numDefault = ui.numbered !== false;
     showTab(ui.tab || 'text');
     if (ui.marks) toggleMarks();
     // A4 page view by default. On phones a page would be unreadably small, so they start in web view
