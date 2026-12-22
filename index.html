@@ -159,6 +159,9 @@ button, select, input { font: inherit; color: inherit; }
 .tool-select option { color: #1a1612; background: #fff; }
 #styleBtn { min-width: 8.4rem; text-align: left; }
 .dm-style { display: block !important; }
+.sgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; }
+.sgrid .dm-item { min-width: 0; overflow: hidden; }
+.dropmenu .cmd { font: 0.7rem ui-monospace, 'Courier New', monospace; color: var(--muted); display: block; margin-top: 2px; }
 .dm-style .pv { display: block; line-height: 1.2; color: var(--ink); }
 .dm-style.active .pv { color: var(--accent); }
 .dropmenu .dm-item.dm-check { justify-content: flex-start; gap: 0.3rem; }
@@ -322,7 +325,29 @@ body.marks .editor h4::after, body.marks .editor li::after {
 .editor h4 { font-style: italic; }
 .editor > :first-child { margin-top: 0; }
 .editor p { margin: 0 0 calc(var(--para-after) * var(--pt)); text-align: var(--text-align); }
-.editor > p + p:not([class]) { text-indent: var(--para-indent); }
+.editor > p:not([class]) + p:not([class]) { text-indent: var(--para-indent); }
+.editor p.author { text-align: var(--title-align); font-size: calc((var(--doc-size) + 1) * var(--pt)); margin: 0 0 calc(3 * var(--pt)); }
+.editor p.docdate { text-align: var(--title-align); color: #595959; margin: 0 0 calc(16 * var(--pt)); }
+.editor blockquote.quotation, .editor blockquote.verse {
+  border-left: none; padding: 0; margin: calc(8 * var(--pt)) 2.4em calc(10 * var(--pt)); font-style: normal; color: inherit;
+}
+.editor blockquote.quotation p { text-align: justify; margin-bottom: 0; }
+.editor blockquote.quotation p + p { text-indent: 1.5em; }
+.editor blockquote.verse p { text-align: left; margin-bottom: 0; padding-left: 1.5em; text-indent: -1.5em; }
+.editor blockquote.epigraph {
+  border-left: none; padding: 0; margin: calc(4 * var(--pt)) 0 calc(14 * var(--pt)) 50%; color: inherit;
+  font-size: calc((var(--doc-size) - 1) * var(--pt));
+}
+.editor blockquote.epigraph p { text-align: right; margin-bottom: 0; }
+.editor p.source { text-align: right; font-style: normal; font-size: calc((var(--doc-size) - 1) * var(--pt)); color: #595959; margin: calc(3 * var(--pt)) 0 calc(10 * var(--pt)); text-indent: 0; }
+.editor p.source::before { content: '— '; }
+.editor p.env { margin: calc(8 * var(--pt)) 0; text-indent: 0; }
+.editor p.env::before { content: attr(data-label) ' '; font-weight: 700; font-style: normal; }
+.editor p.theorem, .editor p.lemma { font-style: italic; }
+.editor p.proof::before { font-weight: 400; font-style: italic; }
+.editor p.proof::after { content: ' ∎'; }
+.editor p.equation { position: relative; text-align: center; margin: calc(8 * var(--pt)) 0; padding: 0 3em; text-indent: 0; font-family: 'Cambria Math', Cambria, Caladea, Georgia, serif; }
+.editor p.equation::after { content: attr(data-num); position: absolute; right: 0; top: 0; font-family: var(--doc-font); }
 .editor p.title {
   font-family: var(--doc-heading-font); font-size: calc(var(--title-size) * var(--pt)); font-weight: var(--h-weight);
   color: var(--h-color); font-variant: var(--h-variant); line-height: 1.15; text-align: var(--title-align);
@@ -585,7 +610,7 @@ body:not(.page-view) .document {
 body:not(.page-view) .doc-title { max-width: 44rem; }
 body:not(.page-view) .editor { padding: 1rem 1.5rem 6rem; line-height: calc(var(--doc-line) + 0.2); }
 body:not(.page-view) .fn-endlist { padding: 0 1.5rem 4rem; color: var(--ink); }
-body:not(.page-view) .editor blockquote { color: var(--muted); }
+body:not(.page-view) .editor blockquote:not([class]) { color: var(--muted); }
 
 /* ---------- View switch ---------- */
 .seg { display: inline-flex; background: var(--bg); border-radius: 8px; padding: 2px; gap: 2px; }
@@ -709,7 +734,7 @@ body.kb-open .header, body.kb-open .footer { display: none; }
   .dropmenu { --h-color: var(--h-color-dark); }
   body:not(.page-view) .editor { --h-color: var(--h-color-dark); }
   body:not(.page-view) .editor a { color: #8ab4f0; }
-  body:not(.page-view) .editor p.subtitle, body:not(.page-view) .editor p.caption { color: var(--muted); }
+  body:not(.page-view) .editor p.subtitle, body:not(.page-view) .editor p.caption, body:not(.page-view) .editor p.source, body:not(.page-view) .editor p.docdate { color: var(--muted); }
   body:not(.page-view) .editor th, body:not(.page-view) .editor pre,
   body:not(.page-view) .editor [style*="background-color"] { color: #1a1612; }
   body:not(.page-view) .editor span[style^="color: rgb(0, 0, 0)"], body:not(.page-view) .editor span[style^="color: rgb(89, 89, 89)"] { color: inherit !important; }
@@ -802,7 +827,7 @@ body.kb-open .header, body.kb-open .footer { display: none; }
       <button class="tool" data-cmd="italic" title="Italic (Ctrl+I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
       <button class="tool" data-cmd="underline" title="Underline (Ctrl+U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
       <button class="tool" data-cmd="strikeThrough" title="Strikethrough"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
-      <button class="tool" data-act="moreFormat" title="More text formats: superscript, subscript, small caps, monospace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><text x="9" y="17" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">x</text><text x="17.5" y="10" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">2</text></svg></button>
+      <button class="tool" data-act="moreFormat" title="More text formats: superscript, subscript, small caps, monospace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><text x="9" y="19" font-size="19" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">x</text><text x="19" y="10" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">2</text></svg></button>
       <span class="split"><button class="tool split-main" id="colorBtn" title="Apply text colour"><span class="color-glyph">A<span class="color-bar" id="colorBar" style="background:#C00000"></span></span></button><button class="tool split-arrow" id="colorMore" title="Choose text colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
       <span class="split"><button class="tool split-main" id="highlightBtn" title="Apply highlight"><span class="marker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg><span class="color-bar" id="highlightBar" style="background:#FFFF00"></span></span></button><button class="tool split-arrow" id="highlightMore" title="Choose highlight colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button></span>
     </div>
@@ -21357,8 +21382,28 @@ var __async = (__this, __arguments, generator) => {
       root.setProperty('--h-weight', String(t.weight || 700));
       root.setProperty('--title-align', t.centerTitle ? 'center' : 'left');
       document.body.classList.toggle('h-num', !!state.numbered);
-      const abs = { de: 'Zusammenfassung', fr: 'Résumé', it: 'Riassunto', en: 'Abstract' }[(state.lang || 'en').slice(0, 2)] || 'Abstract';
-      editor.querySelectorAll('p.abstract').forEach(el => el.setAttribute('data-label', abs));
+      refreshLabels();
+    }
+    // Names and automatic numbers of abstracts, theorems, equations … in the document's language
+    const ENV_WORDS = {
+      theorem: { de: 'Satz', fr: 'Théorème', it: 'Teorema', en: 'Theorem' }, lemma: { de: 'Lemma', fr: 'Lemme', it: 'Lemma', en: 'Lemma' },
+      definition: { de: 'Definition', fr: 'Définition', it: 'Definizione', en: 'Definition' }, example: { de: 'Beispiel', fr: 'Exemple', it: 'Esempio', en: 'Example' },
+      remark: { de: 'Bemerkung', fr: 'Remarque', it: 'Osservazione', en: 'Remark' }, proof: { de: 'Beweis', fr: 'Démonstration', it: 'Dimostrazione', en: 'Proof' },
+      abstract: { de: 'Zusammenfassung', fr: 'Résumé', it: 'Riassunto', en: 'Abstract' }
+    };
+    const word = k => { const l = (state.lang || 'en').slice(0, 2); return ENV_WORDS[k][l] || ENV_WORDS[k].en; };
+    const ENVS = ['theorem', 'lemma', 'definition', 'example', 'remark', 'proof'];
+    function refreshLabels() {
+      const n = {};
+      const put = (el, a, v) => { if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
+      editor.querySelectorAll('p.abstract, p.env, p.equation').forEach(el => {
+        if (el.classList.contains('abstract')) return put(el, 'data-label', word('abstract'));
+        if (el.classList.contains('equation')) { n.eq = (n.eq || 0) + 1; return put(el, 'data-num', `(${n.eq})`); }
+        const k = ENVS.find(x => el.classList.contains(x));
+        if (!k) return;
+        n[k] = (n[k] || 0) + 1;
+        put(el, 'data-label', k === 'proof' ? word(k) + '.' : `${word(k)} ${n[k]}.`);
+      });
     }
     function setTheme(id) {
       const t = THEMES[id];
@@ -21398,6 +21443,7 @@ var __async = (__this, __arguments, generator) => {
       });
       langSelect.value = state.lang;
       editor.lang = state.lang;
+      refreshLabels();
       const label = BREAK_LABEL[state.lang.slice(0, 2)] || BREAK_LABEL.en;
       editor.querySelectorAll('hr.page-break').forEach(hr => hr.setAttribute('data-label', label));
     }
@@ -21761,46 +21807,380 @@ var __async = (__this, __arguments, generator) => {
       });
     });
 
-    const PARA_STYLES = [
-      ['P', 'Body'], ['TITLE', 'Title'], ['SUBTITLE', 'Subtitle'], ['H1', 'Heading 1'], ['H2', 'Heading 2'], ['H3', 'Heading 3'],
-      ['H4', 'Heading 4'], ['BLOCKQUOTE', 'Quote'], ['ABSTRACT', 'Abstract'], ['CAPTION', 'Caption'], ['PRE', 'Code']
-    ];
-    const P_CLASSES = { TITLE: 'title', SUBTITLE: 'subtitle', ABSTRACT: 'abstract', CAPTION: 'caption' };
-    function selectedBlocks() {
-      const r = state.savedRange;
-      if (!r) return [];
-      const top = n => { while (n && n.parentNode !== editor) n = n.parentNode; return n; };
-      const a = top(r.startContainer), b = top(r.endContainer);
-      if (!a) return [];
-      const out = [];
-      for (let n = a; n; n = n.nextElementSibling) { out.push(n); if (n === b) break; }
-      return out.filter(n => n.nodeType === 1);
+    // key: [label, tag, class, LaTeX name]
+    const STYLES = {
+      P: ['Body', 'p', '', ''], TITLE: ['Title', 'p', 'title', '\\title'], SUBTITLE: ['Subtitle', 'p', 'subtitle', '\\subtitle'],
+      AUTHOR: ['Author', 'p', 'author', '\\author'], DATE: ['Date', 'p', 'docdate', '\\date'], ABSTRACT: ['Abstract', 'p', 'abstract', '\\abstract'],
+      H1: ['Heading 1', 'h1', '', '\\section'], H2: ['Heading 2', 'h2', '', '\\subsection'], H3: ['Heading 3', 'h3', '', '\\subsubsection'], H4: ['Heading 4', 'h4', '', '\\paragraph'],
+      BLOCKQUOTE: ['Quote', 'blockquote', '', '\\quote'], QUOTATION: ['Long quote', 'blockquote', 'quotation', '\\quotation'],
+      VERSE: ['Verse', 'blockquote', 'verse', '\\verse'], EPIGRAPH: ['Epigraph', 'blockquote', 'epigraph', '\\epigraph'], SOURCE: ['Quote source', 'p', 'source', '\\source'],
+      THEOREM: ['Theorem', 'p', 'env theorem', '\\theorem'], LEMMA: ['Lemma', 'p', 'env lemma', '\\lemma'], DEFINITION: ['Definition', 'p', 'env definition', '\\definition'],
+      EXAMPLE: ['Example', 'p', 'env example', '\\example'], REMARK: ['Remark', 'p', 'env remark', '\\remark'], PROOF: ['Proof', 'p', 'env proof', '\\proof'],
+      EQUATION: ['Equation', 'p', 'equation', '\\equation'], CAPTION: ['Caption', 'p', 'caption', '\\caption'], PRE: ['Code', 'pre', '', '\\verbatim']
+    };
+    const STYLE_GROUPS = [['Text', ['P', 'H1', 'H2', 'H3', 'H4']], ['Title page', ['TITLE', 'SUBTITLE', 'AUTHOR', 'DATE', 'ABSTRACT']],
+      ['Quotes', ['BLOCKQUOTE', 'QUOTATION', 'VERSE', 'EPIGRAPH', 'SOURCE']],
+      ['Numbered statements', ['THEOREM', 'LEMMA', 'DEFINITION', 'EXAMPLE', 'REMARK', 'PROOF']], ['Other', ['EQUATION', 'CAPTION', 'PRE']]];
+    const P_CLASS_SET = new Set(Object.values(STYLES).filter(x => x[1] === 'p').flatMap(x => x[2].split(' ')).filter(Boolean));
+    const Q_CLASS_SET = new Set(['quotation', 'verse', 'epigraph']);
+    const BLOCK_SEL = 'p,h1,h2,h3,h4,h5,h6,pre,li,td,th,div,blockquote,ul,ol,table';
+    const isInline = n => n.nodeType === 3 || (n.nodeType === 1 && !n.matches(BLOCK_SEL + ',hr'));
+
+    // Runs a change to the document while keeping the cursor in the same text.
+    // swap: Map of replaced element -> its replacement
+    function keepCaret(fn) {
+      const sel = window.getSelection(), r = selectionInEditor() ? sel.getRangeAt(0) : null;
+      const a = r && [r.startContainer, r.startOffset], b = r && [r.endContainer, r.endOffset];
+      const swap = new Map();
+      fn(swap);
+      if (!r) return;
+      const fix = ([n, o]) => {
+        while (swap.has(n)) n = swap.get(n);
+        if (!n.isConnected || !editor.contains(n)) return null;
+        return [n, Math.min(o, n.nodeType === 3 ? n.data.length : n.childNodes.length)];
+      };
+      const A = fix(a), B = fix(b) || A;
+      if (!A) return;
+      const x = document.createRange();
+      x.setStart(A[0], A[1]); x.setEnd(B[0], B[1]);
+      sel.removeAllRanges(); sel.addRange(x); saveSelection();
     }
+    // Loose text (left behind when everything is deleted, for example) always gets a paragraph
+    // Browsers sometimes nest blocks inside paragraphs or leave computed styles behind. Repair both
+    const TEXT_BLOCKS = 'p,h1,h2,h3,h4,h5,h6,pre';
+    function tidy() {
+      const nested = () => Array.from(editor.querySelectorAll(TEXT_BLOCKS)).find(el => el.querySelector(BLOCK_SEL + ',hr'));
+      const junk = Array.from(editor.querySelectorAll('span[style],font[style],b[style],i[style],u[style],s[style],strike[style],sub[style],sup[style],a[style]'))
+        .filter(x => /px$/.test(x.style.fontSize) || (x.style.backgroundColor === 'transparent' && !x.parentElement.closest('[style*="background"]')));
+      const odd = Array.from(editor.querySelectorAll('ul,ol,blockquote,table,li')).filter(x =>
+        x.tagName === 'LI' ? !/^(UL|OL)$/.test(x.parentNode.tagName) || !x.childNodes.length
+          : x.tagName === 'TABLE' ? !x.rows.length : !x.children.length && !x.textContent.trim() || (x.tagName === 'BLOCKQUOTE' && x.parentNode.tagName === 'BLOCKQUOTE'));
+      if (!junk.length && !odd.length && !nested()) return;
+      keepCaret(swap => {
+        const css = getComputedStyle(document.documentElement);
+        const plain = ['--h-color', '--h-color-dark', '--ink', '--paper-ink'].map(v => cssColorToHex(css.getPropertyValue(v))).concat('5C5448', '595959');
+        junk.forEach(x => {
+          const st = x.style;
+          if (/px$/.test(st.fontSize)) {
+            st.fontSize = '';
+            if (plain.includes(cssColorToHex(st.color))) st.color = '';
+            ['fontWeight', 'fontStyle', 'textAlign', 'textIndent', 'lineHeight', 'whiteSpace'].forEach(k => { st[k] = ''; });
+            if (/letter-spacing: normal/.test(st.cssText)) st.letterSpacing = '';
+          }
+          if (st.backgroundColor === 'transparent') st.backgroundColor = '';
+          if (!x.getAttribute('style')) x.removeAttribute('style');
+          if (x.tagName === 'SPAN' && !x.attributes.length) x.replaceWith(...x.childNodes);
+        });
+        for (let k = 0, el; k < 500 && (el = nested()); k++) {
+          const root = el.parentNode, inner = el.querySelector(BLOCK_SEL + ',hr');
+          splitOut(inner, root);
+          [inner.previousElementSibling, inner.nextElementSibling].forEach(n => { if (n && n.matches(TEXT_BLOCKS)) fillEmpty(n); });
+        }
+        odd.forEach(x => {
+          if (!x.isConnected) return;
+          if (x.tagName === 'LI') { if (!/^(UL|OL)$/.test(x.parentNode.tagName)) swap.set(x, rename(x, 'p')); else x.innerHTML = '<br>'; }
+          else if (x.tagName === 'BLOCKQUOTE' && x.children.length) x.replaceWith(...x.childNodes);
+          else if (x.tagName === 'TABLE' || !x.children.length) x.remove();
+        });
+        editor.querySelectorAll(TEXT_BLOCKS).forEach(el => { if (!el.childNodes.length) el.innerHTML = '<br>'; });
+      });
+    }
+    function ensureBlocks() {
+      tidy();
+      const roots = [editor, ...editor.querySelectorAll('blockquote')];
+      const bad = roots.filter(q => Array.from(q.childNodes).some(n => isInline(n) && (n.nodeType === 1 || n.data.trim())) || !q.childNodes.length);
+      const divs = Array.from(editor.children).filter(d => d.tagName === 'DIV' && !d.classList.contains('toc'));
+      if (!bad.length && !divs.length) return;
+      keepCaret(swap => {
+        divs.forEach(d => { if (d.querySelector(BLOCK_SEL)) d.replaceWith(...d.childNodes); else swap.set(d, rename(d, 'p')); });
+        bad.forEach(q => {
+          let para = null;
+          Array.from(q.childNodes).forEach(n => {
+            if (!isInline(n)) { para = null; return; }
+            if (n.nodeName === 'BR' && para && para.childNodes.length) { n.remove(); para = null; return; }
+            if (!para) { if (n.nodeType === 3 && !n.data.trim()) return; para = document.createElement('p'); q.insertBefore(para, n); }
+            para.appendChild(n);
+          });
+          if (!q.childNodes.length) {
+            if (q !== editor) return q.remove();
+            const e = document.createElement('p'); e.innerHTML = '<br>'; q.appendChild(e); swap.set(q, e);
+          }
+        });
+      });
+    }
+    function rename(el, tag) {
+      if (el.tagName.toLowerCase() === tag) return el;
+      const n = document.createElement(tag);
+      if (el.style && el.style.textAlign) n.style.textAlign = el.style.textAlign;
+      while (el.firstChild) n.appendChild(el.firstChild);
+      el.replaceWith(n);
+      return n;
+    }
+    // Moves el up until it is a direct child of root, splitting the lists or quotes around it
+    function splitOut(el, root) {
+      while (el.parentNode !== root) {
+        const par = el.parentNode, rest = par.cloneNode(false);
+        while (el.nextSibling) rest.appendChild(el.nextSibling);
+        par.after(el);
+        if (rest.childNodes.length && (rest.textContent.trim() || rest.querySelector('img,br'))) {
+          if (rest.tagName === 'LI' && /^(UL|OL)$/.test((rest.firstElementChild || {}).tagName || '')) el.after(...rest.childNodes);
+          else el.after(rest);
+        }
+        if (!par.childNodes.length || !(par.textContent.trim() || par.querySelector('img,br'))) par.remove();
+      }
+    }
+    function outermost(el, sel) { let out = null; for (let n = el; n && n !== editor; n = n.parentNode) { if (/^(TD|TH)$/.test(n.tagName)) break; if (n.matches && n.matches(sel)) out = n; } return out; }
+    // The paragraphs touched by the selection
+    function leafBlocks() {
+      const sel = selectionInEditor();
+      if (!sel) return [];
+      const r = sel.getRangeAt(0);
+      const list = Array.from(editor.querySelectorAll('p,h1,h2,h3,h4,h5,h6,pre,li,td,th')).filter(el => {
+        if (el.closest('.toc') || !r.intersectsNode(el)) return false;
+        const own = el.tagName === 'LI' ? !el.querySelector(':scope > p, :scope > h1, :scope > h2, :scope > h3, :scope > h4') && Array.from(el.childNodes).some(n => isInline(n)) : !el.querySelector(BLOCK_SEL);
+        if (!own) return false;
+        if (el.tagName === 'LI' && el.querySelector('ul,ol')) {      // only its own line, not its sub-items
+          const o = document.createRange(); o.selectNodeContents(el); o.setEndBefore(el.querySelector('ul,ol'));
+          if (r.compareBoundaryPoints(Range.END_TO_START, o) >= 0) return false;
+        }
+        if (r.collapsed) return el.contains(r.startContainer);
+        if (el.contains(r.endContainer) && !el.contains(r.startContainer)) {   // a triple click ends at the start of the next line
+          const t = document.createRange(); t.selectNodeContents(el); t.setEnd(r.endContainer, r.endOffset);
+          return !!t.toString();
+        }
+        return true;
+      });
+      return list;
+    }
+    function fillEmpty(el) { if (!el.textContent.replace(/\u200b/g, '') && !el.querySelector('img,br,sup.fn')) el.innerHTML = '<br>'; return el; }
     function applyParaStyle(key) {
       restoreSelection();
-      const sel = selectionInEditor();
-      const quote = sel && closestInEditor(sel.anchorNode, 'blockquote');
-      if (quote && key !== 'BLOCKQUOTE') {
-        const frag = document.createDocumentFragment();
-        const kids = Array.from(quote.childNodes);
-        const hasBlocks = kids.some(k => k.nodeType === 1 && /^(P|H\d|UL|OL|DIV)$/.test(k.tagName));
-        if (hasBlocks) kids.forEach(k => frag.appendChild(k));
-        else { const p = document.createElement('p'); kids.forEach(k => p.appendChild(k)); frag.appendChild(p); }
-        quote.replaceWith(frag);
-        restoreSelection();
-      }
-      const cls = P_CLASSES[key];
-      const tag = cls ? 'p' : key.toLowerCase();
-      document.execCommand('formatBlock', false, `<${tag}>`);
-      normalizeStructure();
-      saveSelection();
-      selectedBlocks().forEach(el => {
-        Object.values(P_CLASSES).forEach(c => el.classList.remove(c));
-        if (cls && el.tagName === 'P') el.classList.add(cls);
-        if (!el.className) el.removeAttribute('class');
+      ensureBlocks();
+      const [, tag, cls] = STYLES[key];
+      let els = leafBlocks();
+      if (!els.length) return;
+      keepCaret(swap => {
+        const done = [];
+        els.forEach(el => {
+          if (!el.isConnected) return;                                       // already moved along with its list item
+          if (el.tagName === 'LI' || el.closest('li')) {
+            if (key === 'P' && el.tagName !== 'LI' && el.tagName === 'P') return;
+            const li = el.closest('li'), top = outermost(li, 'ul,ol'), q = document.createElement('p');
+            const kids = Array.from(li.childNodes).filter(n => !(n.nodeType === 1 && /^(UL|OL)$/.test(n.tagName)));
+            const subs = Array.from(li.children).filter(n => /^(UL|OL)$/.test(n.tagName));
+            kids.forEach((n, i) => {
+              if (n.nodeType === 1 && /^(P|H\d)$/.test(n.tagName)) { if (q.childNodes.length) q.appendChild(document.createElement('br')); q.append(...n.childNodes); swap.set(n, q); } else q.appendChild(n);
+            });
+            li.replaceWith(q, ...subs); swap.set(li, q);
+            splitOut(q, top.parentNode);
+            el = q;
+          } else if (/^(TD|TH)$/.test(el.tagName)) {
+            const q = document.createElement('p'); while (el.firstChild) q.appendChild(el.firstChild); el.appendChild(q); swap.set(el, q); el = q;
+          }
+          const inQuote = outermost(el, 'blockquote');
+          if (inQuote && key !== 'SOURCE') splitOut(el, inQuote.parentNode);
+          // code turned into anything else: one paragraph per line
+          if (el.tagName === 'PRE' && tag !== 'pre') {
+            const lines = [document.createElement('p')];
+            Array.from(el.childNodes).forEach(n => {
+              if (n.nodeName === 'BR') return lines.push(document.createElement('p'));
+              if (n.nodeType === 3 && n.data.includes('\n')) { n.data.split('\n').forEach((t, i) => { if (i) lines.push(document.createElement('p')); lines[lines.length - 1].append(t); }); return; }
+              lines[lines.length - 1].appendChild(n);
+            });
+            while (lines.length > 1 && !lines[lines.length - 1].textContent) lines.pop();
+            el.replaceWith(...lines); swap.set(el, lines[0]); done.push(...lines);
+          } else done.push(el);
+        });
+        let quote = null, pre = null;
+        done.forEach(el => {
+          const inner = tag === 'blockquote' ? 'p' : tag;
+          const n = rename(el, inner);
+          if (n !== el) swap.set(el, n);
+          n.removeAttribute('data-label'); n.removeAttribute('data-num');
+          if (tag === 'p' && cls) n.className = cls; else n.removeAttribute('class');
+          fillEmpty(n);
+          if (tag === 'blockquote') {
+            if (quote && quote.nextElementSibling === n) quote.appendChild(n);
+            else { quote = document.createElement('blockquote'); if (cls) quote.className = cls; n.replaceWith(quote); quote.appendChild(n); }
+          } else if (tag === 'pre') {
+            if (pre && pre.nextElementSibling === n) { pre.append(document.createElement('br'), ...n.childNodes); swap.set(n, pre); n.remove(); } else pre = n;
+          }
+        });
       });
-      applyTheme(); updateToolStates(); onEdit();
+      refreshLabels(); updateToolStates(); onEdit();
     }
+
+    // ---------- Enter: after a heading, title, caption … writing goes on as body text ----------
+    const plainText = node => { let t = ''; (function w(n) { if (n.nodeType === 3) t += n.data; else if (n.nodeName === 'BR') t += '\n'; else if (n.nodeName === 'IMG') t += '\ufffc'; else n.childNodes.forEach(w); })(node); return t.replace(/\u200b/g, ''); };
+    function caretSplit(el) {
+      const r = window.getSelection().getRangeAt(0), a = document.createRange(), b = document.createRange();
+      a.selectNodeContents(el); a.setEnd(r.startContainer, r.startOffset);
+      b.selectNodeContents(el); b.setStart(r.endContainer, r.endOffset);
+      return [plainText(a.cloneContents()), plainText(b.cloneContents())];
+    }
+    function newBody(where, el) { const q = document.createElement('p'); q.innerHTML = '<br>'; el[where](q); return q; }
+    function afterEnter(el) { if (el) placeCaret(el); refreshLabels(); updateToolStates(); onEdit(); requestAnimationFrame(revealCaret); return true; }
+    function handleEnter() {
+      let sel = selectionInEditor();
+      if (!sel) return false;
+      if (runCommand('')) return true;
+      ensureBlocks();
+      const node = sel.anchorNode;
+      if (closestInEditor(node, 'li')) return false;
+      const leaf = closestInEditor(node, 'h1,h2,h3,h4,h5,h6,pre,p');
+      const quote = closestInEditor(node, 'blockquote');
+      if (!leaf || !(quote || leaf.className || leaf.tagName !== 'P')) return false;
+      if (!sel.isCollapsed) {
+        if (!leaf.contains(sel.focusNode)) return false;
+        sel.getRangeAt(0).deleteContents(); fillEmpty(leaf);
+      }
+      let [before, after] = caretSplit(leaf);
+      if (leaf.tagName === 'PRE') {
+        const rest = after.replace(/\n$/, '');
+        if (!rest && (before === '' || before.endsWith('\n'))) {          // empty last line: leave the code block
+          while (leaf.lastChild && (leaf.lastChild.nodeName === 'BR' || leaf.lastChild.data === '')) leaf.lastChild.remove();
+          const q = newBody('after', leaf);
+          if (!plainText(leaf)) leaf.remove();
+          return afterEnter(q);
+        }
+        const r = sel.getRangeAt(0), br = document.createElement('br');
+        r.insertNode(br);
+        if (!after) br.after(document.createElement('br'));
+        const c = document.createRange(); c.setStartAfter(br); c.collapse(true);
+        sel.removeAllRanges(); sel.addRange(c); saveSelection();
+        return afterEnter();
+      }
+      after = after.replace(/\n$/, '');
+      const empty = !(before + after).trim() && !leaf.querySelector('img,sup.fn');
+      if (quote && !leaf.className) {
+        const flows = quote.classList.contains('quotation') || quote.classList.contains('verse');
+        if (empty) { splitOut(leaf, quote.parentNode); return afterEnter(leaf); }
+        if (!flows && !after && leaf === quote.lastElementChild) return afterEnter(newBody('after', quote));
+        return false;
+      }
+      const host = quote || leaf;
+      if (empty) { const q = newBody('after', host); leaf.remove(); if (quote && !quote.children.length) quote.remove(); return afterEnter(q); }
+      if (!before) { newBody('before', leaf); return afterEnter(); }
+      if (!after) return afterEnter(newBody('after', host));
+      if (/^H\d$/.test(leaf.tagName)) return false;                       // in the middle: two headings
+      const r = sel.getRangeAt(0); r.setEndAfter(leaf.lastChild);          // in the middle: the rest becomes body text
+      const q = document.createElement('p'); q.appendChild(r.extractContents());
+      host.after(fillEmpty(q)); fillEmpty(leaf);
+      return afterEnter(q);
+    }
+    editor.addEventListener('beforeinput', e => {
+      if (e.inputType !== 'insertParagraph' || e.isComposing) return;
+      if (handleEnter()) e.preventDefault();
+    });
+
+    // ---------- Smart typing and LaTeX commands ----------
+    const QUOTES = { 'de-CH': '«»‹›', 'it-CH': '«»‹›', 'de-DE': '„“‚‘', 'en-GB': '“”‘’', 'en-US': '“”‘’', 'fr-CH': ['«\u202f', '\u202f»', '‹\u202f', '\u202f›'], 'fr-FR': ['«\u202f', '\u202f»', '‹\u202f', '\u202f›'] };
+    const quoteSet = () => QUOTES[state.lang] || QUOTES['en-GB'];
+    const inCode = n => { const el = n.nodeType === 1 ? n : n.parentElement; return !!(el && (el.closest('pre,code,.toc') || /courier|mono/i.test(el.closest('[style*="font-family"]') && editor.contains(el.closest('[style*="font-family"]')) ? el.closest('[style*="font-family"]').style.fontFamily : ''))); };
+    function typedAt() {
+      const sel = selectionInEditor();
+      if (!sel || !sel.isCollapsed || sel.anchorNode.nodeType !== 3 || inCode(sel.anchorNode)) return null;
+      return { sel, n: sel.anchorNode, o: sel.anchorOffset };
+    }
+    function replaceTyped(t, len, text) {
+      snapshot();                                              // so that Undo gives back what was typed
+      t.n.data = t.n.data.slice(0, t.o - len) + text + t.n.data.slice(t.o);
+      t.sel.collapse(t.n, t.o - len + text.length); saveSelection();
+    }
+    function smartTyping(ch) {
+      if (state.smart === false || !/^["'.\-]$/.test(ch)) return;
+      const t = typedAt();
+      if (!t || t.n.data[t.o - 1] !== ch) return;
+      const b = closestInEditor(t.n, 'p,h1,h2,h3,h4,h5,h6,li,td,th') || editor;
+      const text = caretSplit(b)[0].slice(0, -1), prev = text.slice(-1), Q = quoteSet();
+      const opens = !prev || /[\s\u00a0([{«‹„‚“‘–—\/]/.test(prev);
+      if (ch === '"') return replaceTyped(t, 1, opens ? Q[0] : Q[1]);
+      if (ch === "'") {
+        if (opens) return replaceTyped(t, 1, Q[2]);
+        const o = Q[2][0], c = Q[3][Q[3].length - 1];
+        return replaceTyped(t, 1, c !== '’' && text.lastIndexOf(o) > text.lastIndexOf(c) ? Q[3] : '’');
+      }
+      const last = t.n.data.slice(0, t.o);
+      if (ch === '-' && last.endsWith('–-')) return replaceTyped(t, 2, '—');
+      if (ch === '-' && last.endsWith('--')) return replaceTyped(t, 2, '–');
+      if (ch === '.' && last.endsWith('...')) return replaceTyped(t, 3, '…');
+    }
+    const COMMANDS = {};
+    Object.keys(STYLES).forEach(k => { if (STYLES[k][3]) COMMANDS[STYLES[k][3].slice(1)] = k; });
+    Object.assign(COMMANDS, { chapter: 'H1', center: null });
+    delete COMMANDS.center;
+    const INLINE = {
+      textbf: 'b', textit: 'i', emph: 'i', underline: 'u', sout: 's', textsuperscript: 'sup', textsubscript: 'sub',
+      texttt: "font-family: 'Courier New', ui-monospace, monospace", textsc: 'font-variant: small-caps', textsf: 'font-family: Arial, sans-serif', MakeUppercase: 'text-transform: uppercase'
+    };
+    // \section{…}, \begin{quote}, \newpage … typed on a line of their own. suffix: what ended the command
+    function runCommand(suffix) {
+      if (state.smart === false) return false;
+      const sel = selectionInEditor();
+      if (!sel || !sel.isCollapsed || inCode(sel.anchorNode)) return false;
+      const b = closestInEditor(sel.anchorNode, 'p,h1,h2,h3,h4,h5,h6,li,td,th');
+      if (!b || b.tagName === 'LI') return false;
+      const [before, after] = caretSplit(b);
+      if (after.trim() || !before.startsWith('\\')) return false;
+      const m = before.slice(0, before.length - suffix.length).match(/^\\(?:begin\{(\w+)\}?|(\w+)(?:\{([^{}]*)\}?)?)$/);
+      if (!m) return false;
+      const name = m[1] || m[2], arg = m[3];
+      const acts = { newpage: insertPageBreak, pagebreak: insertPageBreak, tableofcontents: insertToc, item: () => exec('insertUnorderedList'), itemize: () => exec('insertUnorderedList'), enumerate: () => exec('insertOrderedList'), hrule: ACTIONS.hline };
+      const own = n => Object.prototype.hasOwnProperty.call(n, name);
+      if (!own(COMMANDS) && !own(acts)) return false;
+      if (suffix === '}' && arg === undefined && !m[1]) return false;
+      snapshot();
+      b.textContent = arg || ''; fillEmpty(b);
+      const r = document.createRange(); r.selectNodeContents(b); r.collapse(!arg);
+      sel.removeAllRanges(); sel.addRange(r); saveSelection();
+      if (own(acts)) acts[name](); else applyParaStyle(COMMANDS[name]);
+      return true;
+    }
+    // \textbf{…}, \enquote{…}, \footnote{…} inside a sentence
+    function runInline() {
+      if (state.smart === false) return;
+      const t = typedAt();
+      if (!t) return;
+      const m = t.n.data.slice(0, t.o).match(/\\(\w+)\{([^{}]+)\}$/);
+      if (!m) return;
+      const [all, name, arg] = m;
+      let el = null;
+      if (name === 'enquote') { const Q = quoteSet(); return replaceTyped(t, all.length, Q[0] + arg + Q[1]); }
+      if (name === 'footnote') { el = document.createElement('sup'); el.className = 'fn'; el.setAttribute('contenteditable', 'false'); el.setAttribute('data-fn', arg); el.textContent = '0'; }
+      else if (Object.prototype.hasOwnProperty.call(INLINE, name)) {
+        const d = INLINE[name];
+        el = document.createElement(d.includes(':') ? 'span' : d);
+        if (d.includes(':')) el.setAttribute('style', d);
+        el.textContent = arg;
+      }
+      if (!el) return;
+      replaceTyped(t, all.length, '');
+      const rest = t.n.splitText(t.sel.anchorOffset), z = document.createTextNode('\u200b');
+      rest.before(el, z);
+      t.sel.collapse(z, 1); saveSelection();
+      if (name === 'footnote') { onEdit(); paginate(); announceFootnote(el); }
+    }
+    function typed(data) {
+      const ch = (data || '').slice(-1);
+      if (ch === ' ' || ch === '\u00a0') runCommand(' ');
+      else if (ch === '}') { if (!/^\s*\\begin\{\w+\}$/.test(lineBefore()) || !runCommand('')) if (!runCommand('')) runInline(); }
+      else smartTyping(ch);
+    }
+    function lineBefore() { const sel = selectionInEditor(), b = sel && closestInEditor(sel.anchorNode, 'p,h1,h2,h3,h4,h5,h6'); return b ? caretSplit(b)[0] : ''; }
+    function quoteSelection() {
+      restoreSelection();
+      const sel = selectionInEditor();
+      if (!sel) return;
+      const Q = quoteSet(), r = sel.getRangeAt(0);
+      if (sel.isCollapsed) {
+        const z = document.createTextNode(Q[0] + Q[1]); r.insertNode(z); sel.collapse(z, Q[0].length);
+      } else {
+        const e = r.cloneRange(); e.collapse(false); e.insertNode(document.createTextNode(Q[1]));
+        const a = document.createTextNode(Q[0]); r.insertNode(a);
+      }
+      saveSelection(); onEdit();
+    }
+
     const STYLE_PREVIEW = {
       P: () => `font: calc(var(--doc-size) * 1.2px) / 1.2 var(--doc-font)`,
       TITLE: () => `font: var(--h-weight) 22px/1.1 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
@@ -21810,6 +22190,16 @@ var __async = (__this, __arguments, generator) => {
       H3: () => `font: var(--h-weight) 14.5px/1.2 var(--doc-heading-font); color: var(--h-color); font-variant: var(--h-variant)`,
       H4: () => `font: italic var(--h-weight) 13.5px/1.2 var(--doc-heading-font); color: var(--h-color)`,
       BLOCKQUOTE: () => `font: italic 13.5px/1.2 var(--doc-font); color: #7a7062; border-left: 3px solid #b8552f; padding-left: 8px`,
+AUTHOR: () => `font: 14px/1.2 var(--doc-font)`,
+      DATE: () => `font: 13px/1.2 var(--doc-font); color: #7a7062`,
+      QUOTATION: () => `font: 13px/1.2 var(--doc-font); padding: 0 12px`,
+      VERSE: () => `font: 13px/1.2 var(--doc-font); padding-left: 16px`,
+      EPIGRAPH: () => `font: italic 12.5px/1.2 var(--doc-font); text-align: right`,
+      SOURCE: () => `font: 12px/1.2 var(--doc-font); color: #7a7062; text-align: right`,
+      THEOREM: () => `font: italic 700 13px/1.2 var(--doc-font)`, LEMMA: () => `font: italic 700 13px/1.2 var(--doc-font)`,
+      DEFINITION: () => `font: 700 13px/1.2 var(--doc-font)`, EXAMPLE: () => `font: 700 13px/1.2 var(--doc-font)`,
+      REMARK: () => `font: 700 13px/1.2 var(--doc-font)`, PROOF: () => `font: italic 13px/1.2 var(--doc-font)`,
+      EQUATION: () => `font: 13px/1.2 'Cambria Math', Cambria, Caladea, Georgia, serif; text-align: center`,
       ABSTRACT: () => `font: 12.5px/1.2 var(--doc-font); padding: 0 12px`,
       CAPTION: () => `font: italic 12px/1.2 var(--doc-font); color: #7a7062`,
       PRE: () => `font: 12.5px/1.2 'Courier New', monospace; background: #f5f3ee; padding: 2px 6px; border-radius: 3px`
@@ -21820,12 +22210,18 @@ var __async = (__this, __arguments, generator) => {
       e.stopPropagation();
       const current = currentStyleKey();
       openDrop(styleBtn, () => {
-        PARA_STYLES.forEach(([key, label]) => {
-          const b = dmItem('', () => applyParaStyle(key), { active: key === current });
-          b.classList.add('dm-style');
-          const pv = document.createElement('span'); pv.className = 'pv'; pv.textContent = label;
-          pv.setAttribute('style', STYLE_PREVIEW[key]());
-          b.appendChild(pv);
+        STYLE_GROUPS.forEach(([title, keys]) => {
+          dmLabel(title);
+          const grid = document.createElement('div'); grid.className = 'sgrid'; dm.appendChild(grid);
+          keys.forEach(key => {
+            const b = dmItem('', () => applyParaStyle(key), { active: key === current });
+            b.classList.add('dm-style');
+            const pv = document.createElement('span'); pv.className = 'pv'; pv.textContent = STYLES[key][0];
+            pv.setAttribute('style', STYLE_PREVIEW[key]());
+            b.appendChild(pv);
+            if (STYLES[key][3]) { const c = document.createElement('span'); c.className = 'cmd'; c.textContent = STYLES[key][3]; b.appendChild(c); }
+            grid.appendChild(b);
+          });
         });
       });
     });
@@ -21834,10 +22230,11 @@ var __async = (__this, __arguments, generator) => {
       const r = state.savedRange;
       const node = r && r.startContainer.isConnected ? r.startContainer : null;
       if (!node) return 'P';
-      const b = closestInEditor(node, 'h1,h2,h3,h4,h5,h6,blockquote,pre,p.title,p.subtitle,p.abstract,p.caption');
-      if (!b) return 'P';
-      if (b.tagName === 'P') return Object.keys(P_CLASSES).find(k => b.classList.contains(P_CLASSES[k])) || 'P';
-      return /^H[56]$/.test(b.tagName) ? 'H4' : b.tagName;
+      const b = closestInEditor(node, 'h1,h2,h3,h4,h5,h6,pre,p');
+      if (b && b.tagName !== 'P') return /^H[56]$/.test(b.tagName) ? 'H4' : b.tagName;
+      if (b && b.className) { const k = Object.keys(STYLES).find(x => STYLES[x][1] === 'p' && STYLES[x][2] === b.className); if (k) return k; }
+      const q = closestInEditor(node, 'blockquote');
+      return q ? Object.keys(STYLES).find(x => STYLES[x][1] === 'blockquote' && STYLES[x][2] === q.className) || 'BLOCKQUOTE' : 'P';
     }
     function updateToolStates() {
       if (document.activeElement !== fontSelect) syncFontSelect();
@@ -21851,7 +22248,7 @@ var __async = (__this, __arguments, generator) => {
       const linkBtn = document.querySelector('[data-act="link"]');
       if (linkBtn) linkBtn.classList.toggle('active', !!(sel && closestInEditor(sel.anchorNode, 'a')));
       const key = currentStyleKey();
-      styleBtn.textContent = (PARA_STYLES.find(([k]) => k === key) || PARA_STYLES[0])[1];
+      styleBtn.textContent = STYLES[key][0];
     }
 
     // ---------- Links ----------
@@ -22030,13 +22427,17 @@ var __async = (__this, __arguments, generator) => {
     // Editing events, paste, autosave
     // ======================================================================
     let tocTimer;
+    let composing = false;                                   // never touch the text while a phone keyboard is building a word
+    editor.addEventListener('compositionstart', () => { composing = true; });
     function onEdit() {
+      if (!composing) ensureBlocks();
       renumberFootnotes();
       queueSnapshot();
       afterChange();
     }
     function afterChange() {
       renumberFootnotes();
+      refreshLabels();
       clearTimeout(tocTimer); tocTimer = setTimeout(() => renderToc(), 400);
       updateCounts();
       markDirty();
@@ -22052,13 +22453,19 @@ var __async = (__this, __arguments, generator) => {
       n.data = before + n.data.slice(o).replace(/ß/g, 'ss');
       sel.collapse(n, before.length);
     }
-    editor.addEventListener('compositionend', () => setTimeout(() => { swissifyCaret(); onEdit(); }, 0));
-    editor.addEventListener('input', e => { if (!e.isComposing) swissifyCaret(); onEdit(); });
+    editor.addEventListener('compositionend', e => setTimeout(() => { composing = false; swissifyCaret(); ensureBlocks(); typed(e.data); onEdit(); }, 0));
+    editor.addEventListener('input', e => {
+      if (!e.isComposing) {
+        swissifyCaret();
+        if (e.inputType === 'insertText') typed(e.data);
+      }
+      onEdit();
+    });
 
     const ALLOWED = new Set(['P', 'BR', 'B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP',
       'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY',
       'TFOOT', 'TR', 'TD', 'TH', 'IMG', 'HR', 'PRE', 'CODE', 'MARK']);
-    const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'], HR: ['class', 'data-label'], SUP: ['class', 'data-fn', 'contenteditable'], TABLE: ['data-borders', 'class'], P: ['class'] };
+    const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'], HR: ['class', 'data-label'], SUP: ['class', 'data-fn', 'contenteditable'], TABLE: ['data-borders', 'class'], P: ['class'], BLOCKQUOTE: ['class'] };
     function sanitize(root) {
       root.querySelectorAll('script,style,meta,link,title,xml,head').forEach(n => n.remove());
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
@@ -22090,11 +22497,28 @@ var __async = (__this, __arguments, generator) => {
           }
           const keep = KEEP_ATTR[tag] || [];
           Array.from(n.attributes).forEach(a => { if (!keep.includes(a.name)) n.removeAttribute(a.name); });
-          if (tag === 'A' && /^\s*javascript:/i.test(n.getAttribute('href') || '')) n.removeAttribute('href');
+          if (tag === 'A' && /^\s*(javascript|data|vbscript):/i.test(n.getAttribute('href') || '')) n.removeAttribute('href');
+          if ((tag === 'P' || tag === 'BLOCKQUOTE') && n.className) {       // drop foreign classes such as MsoNormal
+            const ok = Array.from(n.classList).filter(c => (tag === 'P' ? P_CLASS_SET : Q_CLASS_SET).has(c));
+            if (ok.length) n.className = ok.join(' '); else n.removeAttribute('class');
+          }
         });
       })(root);
       return root;
     }
+    const copyOut = e => {
+      const sel = selectionInEditor();
+      if (!sel || sel.isCollapsed || !e.clipboardData) return;
+      const d = document.createElement('div'); d.appendChild(sel.getRangeAt(0).cloneContents());
+      clearPushes(d);
+      d.querySelectorAll('.cell-sel').forEach(x => x.classList.remove('cell-sel'));
+      e.clipboardData.setData('text/html', '<html><head><meta name="feder" content="1"></head><body>' + d.innerHTML + '</body></html>');
+      e.clipboardData.setData('text/plain', sel.toString().replace(/\u200b/g, ''));
+      e.preventDefault();
+      if (e.type === 'cut') { exec('delete'); ensureBlocks(); }
+    };
+    editor.addEventListener('copy', copyOut);
+    editor.addEventListener('cut', copyOut);
     editor.addEventListener('paste', e => {
       const cd = e.clipboardData;
       if (!cd) return;
@@ -22106,8 +22530,17 @@ var __async = (__this, __arguments, generator) => {
       e.preventDefault();
       if (html) {
         const tmp = document.createElement('div');
-        tmp.innerHTML = html;
-        exec('insertHTML', sanitize(tmp).innerHTML);
+        const doc = new DOMParser().parseFromString(html, 'text/html');       // inert: nothing in it can run or load
+        const own = !!doc.querySelector('meta[name="feder"]');
+        tmp.append(...doc.body.childNodes);
+        if (own) {                                                              // copied in Feder: keep colours, comments, footnotes …
+          tmp.querySelectorAll('script,style,link,iframe,object,embed,meta,form,input,button').forEach(x => x.remove());
+          tmp.querySelectorAll('*').forEach(x => Array.from(x.attributes).forEach(a => {
+            if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*(javascript|vbscript):/i.test(a.value))) x.removeAttribute(a.name);
+          }));
+        } else sanitize(tmp);
+        exec('insertHTML', tmp.innerHTML);
+        ensureBlocks();
       } else {
         exec('insertText', text);
       }
@@ -22118,23 +22551,52 @@ var __async = (__this, __arguments, generator) => {
       clearTimeout(draftTimer);
       draftTimer = setTimeout(saveDraft, 700);
     }
+    // Large documents (photos) don't fit into localStorage and go to IndexedDB instead
+    function draftDb(mode, fn) {
+      return new Promise((res, rej) => {
+        const o = indexedDB.open('feder', 1);
+        o.onupgradeneeded = () => o.result.createObjectStore('drafts');
+        o.onerror = () => rej(o.error);
+        o.onsuccess = () => {
+          const t = o.result.transaction('drafts', mode), q = fn(t.objectStore('drafts'));
+          t.oncomplete = () => { o.result.close(); res(q.result); };
+          t.onerror = t.onabort = () => { o.result.close(); rej(t.error); };
+        };
+      });
+    }
     function saveDraft() {
+      if (state.loadingDraft) return;
+      let data;
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        data = JSON.stringify({
           html: cleanHTML(), title: docTitle.value, font: state.font,
           headingFont: state.headingFont, sizePt: state.sizePt, lang: state.lang,
           header: state.header, footer: state.footer, pageNumbers: state.pageNumbers, pageFormat: state.pageFormat,
           orientation: state.orientation, hfFirst: state.hfFirst, pageSize: state.pageSize, margins: state.margins, columns: state.columns,
           theme: state.theme, numbered: state.numbered,
           fileName: state.fileName, dirty: state.dirty, ts: Date.now()
-        }));
+        });
+        localStorage.setItem(DRAFT_KEY, data);
       } catch (e) {
-        if (!draftWarned) { draftWarned = true; toast('This document is too large to keep as a draft. Save it to a file.', 4000); }
+        const lost = () => { if (!draftWarned) { draftWarned = true; toast('No draft could be kept on this device. Save the document to a file.', 5000); } };
+        if (!data || !window.indexedDB) return lost();
+        draftDb('readwrite', st => st.put(data, 'current')).then(() => localStorage.setItem(DRAFT_KEY, '{"big":true}')).catch(lost);
       }
     }
-    function loadDraft() {
+    function loadDraft(raw) {
       try {
-        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+        const d = JSON.parse(raw || localStorage.getItem(DRAFT_KEY) || 'null');
+        if (d && d.big) {
+          state.loadingDraft = true;
+          editor.innerHTML = '<p><br></p>'; editor.classList.add('loading'); setStatus('Loading your document…', 'busy');
+          draftDb('readonly', st => st.get('current')).then(x => {
+            state.loadingDraft = false;
+            if (!x || !loadDraft(x)) return setStatus('The draft could not be loaded', 'error');
+            applyTheme(); applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); renumberFootnotes(); buildOutline(); paginate();
+            state.savedRange = null; resetHistory();
+          }).catch(() => { state.loadingDraft = false; setStatus('The draft could not be loaded', 'error'); }).then(() => editor.classList.remove('loading'));
+          return true;
+        }
         if (!d || typeof d.html !== 'string') return false;
         editor.innerHTML = d.html;
         docTitle.value = d.title || 'Untitled document';
@@ -22222,6 +22684,15 @@ var __async = (__this, __arguments, generator) => {
       "p[style-name='Abstract'] => p.abstract:fresh",
       "p[style-name='Code'] => pre:separator('\\n')",
       "p[style-name='Quote'] => blockquote > p:fresh",
+      "p[style-name='Quotation'] => blockquote.quotation > p:fresh",
+      "p[style-name='Verse'] => blockquote.verse > p:fresh",
+      "p[style-name='Epigraph'] => blockquote.epigraph > p:fresh",
+      "p[style-name='Quote Source'] => p.source:fresh",
+      "p[style-name='Author'] => p.author:fresh",
+      "p[style-name='Date'] => p.docdate:fresh",
+      "p[style-name='Equation'] => p.equation:fresh",
+      "p[style-name='Abstract Heading'] => !",
+      ...['Theorem', 'Lemma', 'Definition', 'Example', 'Remark', 'Proof'].map(n => `p[style-name='${n}'] => p.env.${n.toLowerCase()}:fresh`),
       "p[style-name='Intense Quote'] => blockquote > p:fresh",
       "r[style-name='Strong'] => b",
       "r[style-name='Emphasis'] => i",
@@ -22242,7 +22713,7 @@ var __async = (__this, __arguments, generator) => {
       const a = ALIGN[p.alignment];
       if (!a || p.numbering) return p;
       const name = p.styleName || '';
-      if (/^(title|subtitle|caption|abstract)$/i.test(name)) return p;
+      if (/^(title|subtitle|caption|abstract|abstract heading|quote|intense quote|quotation|verse|epigraph|quote source|author|date|equation|code|theorem|lemma|definition|example|remark|proof)$/i.test(name)) return p;
       const h = /^heading\s*(\d)/i.exec(name);
       const tag = h ? 'h' + Math.min(+h[1], 6) : /^title$/i.test(name) ? 'h1' : /^subtitle$/i.test(name) ? 'h2' : 'p';
       return Object.assign({}, p, { styleName: `FS-${tag}-${a}`, styleId: null });
@@ -22282,6 +22753,8 @@ var __async = (__this, __arguments, generator) => {
             if (/^[0-9a-f]{6}$/i.test(col || '') && col !== '000000') o.color = col.toUpperCase();
             if (font) o.font = font;
             const sc = kid(rPr, 'smallCaps'); if (sc && !/^(0|false)$/.test(at(sc, 'val') || '')) o.caps = 1;
+            const cp = kid(rPr, 'caps'); if (cp && !/^(0|false)$/.test(at(cp, 'val') || '')) o.upper = 1;
+            const sz = parseInt(at(kid(rPr, 'sz'), 'val'), 10); if (sz) o.size = sz / 2;
             const sp = parseInt(at(kid(rPr, 'spacing'), 'val'), 10); if (sp > 5) o.space = sp;
             const fill = at(kid(rPr, 'shd'), 'fill'); if (/^[0-9a-f]{6}$/i.test(fill || '') && fill.toUpperCase() !== 'FFFFFF') o.fill = fill.toUpperCase();
           }
@@ -22333,6 +22806,11 @@ var __async = (__this, __arguments, generator) => {
         if (o.color) sp.style.color = '#' + o.color;
         if (o.font && !base.includes(o.font) && !mono) sp.style.fontFamily = fontStack(o.font);
         if (o.caps) sp.style.fontVariant = 'small-caps';
+        if (o.upper) sp.style.textTransform = 'uppercase';
+        if (o.size) {
+          const em = Math.round(o.size / blockPt(sp, THEMES[x.theme || 'document'], fonts.sizePt || DEFAULT_SIZE) * 100) / 100;
+          if (Math.abs(em - 1) > 0.03) sp.style.fontSize = em + 'em';
+        }
         if (o.space) sp.style.letterSpacing = (o.space / 20 / (fonts.sizePt || DEFAULT_SIZE)).toFixed(2) + 'em';
         if (o.fill) sp.style.backgroundColor = '#' + o.fill;
         const c = o.cmt !== undefined && x.comments[o.cmt];
@@ -22342,6 +22820,18 @@ var __async = (__this, __arguments, generator) => {
         }
         if (!sp.attributes.length) sp.replaceWith(...sp.childNodes);
       }));
+      // names and numbers of statements and equations are generated, so take the written ones out again
+      const words = [].concat(...ENVS.map(k => Object.values(ENV_WORDS[k]))).join('|');
+      const trimText = (q, re, end) => {
+        const all = q.textContent.match(re); if (!all) return;
+        let left = all[0].length;
+        const w = document.createTreeWalker(q, NodeFilter.SHOW_TEXT), ns = []; while (w.nextNode()) ns.push(w.currentNode);
+        (end ? ns.reverse() : ns).forEach(t => { const k = Math.min(left, t.data.length); t.data = end ? t.data.slice(0, t.data.length - k) : t.data.slice(k); left -= k; });
+        q.querySelectorAll('strong,em,b,i,span').forEach(e => { if (!e.textContent && !e.children.length) e.remove(); });
+      };
+      root.querySelectorAll('p.env').forEach(q => { trimText(q, new RegExp(`^\\s*(${words})(\\s+\\d+)?\\.\\s*`), false); if (q.classList.contains('proof')) trimText(q, /\s*∎\s*$/, true); });
+      root.querySelectorAll('p.source').forEach(q => trimText(q, /^\s*—\s*/, false));
+      root.querySelectorAll('p.equation').forEach(q => { trimText(q, /\s*\(\d+\)\s*$/, true); trimText(q, /^\s+/, false); });
       const tables = Array.from(root.querySelectorAll('table'));
       if (tables.length === x.tables.length) tables.forEach((t, i) => {
         const d = x.tables[i], cells = Array.from(t.querySelectorAll('td,th')).filter(c => c.closest('table') === t);
@@ -22361,7 +22851,7 @@ var __async = (__this, __arguments, generator) => {
       root.querySelectorAll('a[href]').forEach(a => { if (/^\s*(javascript|data|vbscript):/i.test(a.getAttribute('href'))) a.removeAttribute('href'); });
       // blank lines need a <br> to be visible. The one Feder writes after each table is not the person's
       root.querySelectorAll('p, h1, h2, h3, h4, td, th').forEach(q => {
-        if (q.textContent || q.querySelector('img, br, hr, table, p')) return;
+        if (q.textContent.trim() || q.querySelector('img, br, hr, table, p')) return;
         if (q.tagName === 'P' && x.theme && q.previousElementSibling && q.previousElementSibling.tagName === 'TABLE' && q.nextElementSibling) return q.remove();
         q.innerHTML = '<br>';
       });
@@ -22497,13 +22987,23 @@ var __async = (__this, __arguments, generator) => {
       return v.toUpperCase();
     }
 
+    // Font size in points of the paragraph an element is in
+    function blockPt(el, T, size) {
+      const b = el.closest ? el.closest('h1,h2,h3,h4,h5,h6,pre,p[class],blockquote.epigraph') : null;
+      if (!b) return size;
+      if (/^H\d$/.test(b.tagName)) return T.h[Math.min(4, +b.tagName[1]) - 1];
+      if (b.classList.contains('title')) return T.title;
+      const off = { subtitle: 3, author: 1, abstract: -1, caption: -1.5, source: -1, epigraph: -1 };
+      const k = Object.keys(off).find(c => b.classList.contains(c));
+      return size + (b.tagName === 'PRE' ? -1 : k ? off[k] : 0);
+    }
     function buildDocument(title, images) {
       const D = window.docx;
       const bodyFont = state.font;
       const headFont = state.headingFont || state.font;
       const halfPts = Math.round(state.sizePt * 2);
       const TEXT_WIDTH = textWidthTwips();
-      let numberingInstance = 0;
+      let numberingInstance = 0, curPt = state.sizePt;
       const footnotes = {};
       let footnoteId = 0;
       // comments: one Word comment per comment id, spanning from its first to its last marked span
@@ -22537,6 +23037,8 @@ var __async = (__this, __arguments, generator) => {
         if (fmt.strike) o.strike = true;
         if (fmt.sup) o.superScript = true;
         if (fmt.smallCaps) o.smallCaps = true;
+        if (fmt.caps) o.allCaps = true;
+        if (fmt.scale && Math.abs(fmt.scale - 1) > 0.01) o.size = Math.max(2, Math.round(curPt * fmt.scale * 2));
         if (fmt.spacing) o.characterSpacing = fmt.spacing;
         if (fmt.sub) o.subScript = true;
         if (fmt.font) o.font = fmt.font;
@@ -22571,6 +23073,8 @@ var __async = (__this, __arguments, generator) => {
           if (fw === 'normal' || fw === '400') f.bold = false;
           if (st.fontStyle === 'italic') f.italics = true;
           if ((st.fontVariant || '').includes('small-caps')) f.smallCaps = true;
+          if (st.textTransform === 'uppercase') f.caps = true;
+          if (/em$/.test(st.fontSize)) f.scale = (f.scale || 1) * parseFloat(st.fontSize);
           if (st.letterSpacing && parseFloat(st.letterSpacing)) f.spacing = Math.round(parseFloat(st.letterSpacing) * state.sizePt * 20);
           const td = (st.textDecorationLine || st.textDecoration || '');
           if (td.includes('underline')) f.underline = true;
@@ -22649,6 +23153,7 @@ var __async = (__this, __arguments, generator) => {
       }
 
       function paragraph(nodes, props, fmt) {
+        curPt = nodes.length && nodes[0].parentNode ? blockPt(nodes[0].parentNode, theme(), state.sizePt) : state.sizePt;
         return new D.Paragraph(Object.assign({ children: runs(nodes, fmt || {}) }, props));
       }
 
@@ -22690,6 +23195,26 @@ var __async = (__this, __arguments, generator) => {
         }
         if (tag === 'P' && el.classList.contains('title')) { out.push(paragraph(trimmed(el), Object.assign(props, { heading: D.HeadingLevel.TITLE }), ctx.fmt)); return; }
         if (tag === 'P' && el.classList.contains('subtitle')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'Subtitle' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('author')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAuthor' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('docdate')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsDate' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('source')) {
+          delete props.border;
+          out.push(new D.Paragraph(Object.assign(props, { style: 'FsSource', children: [new D.TextRun('— ')].concat(runs(trimmed(el), {})) }))); return;
+        }
+        if (tag === 'P' && el.classList.contains('env')) {
+          const k = ENVS.find(x => el.classList.contains(x)) || 'remark', proof = k === 'proof';
+          const kids = [new D.TextRun({ text: (el.getAttribute('data-label') || word(k) + '.') + ' ', bold: !proof, italics: proof })].concat(runs(trimmed(el), {}));
+          if (proof) kids.push(new D.TextRun(' ∎'));
+          out.push(new D.Paragraph(Object.assign(props, { style: 'Fs' + k[0].toUpperCase() + k.slice(1), children: kids }))); return;
+        }
+        if (tag === 'P' && el.classList.contains('equation')) {
+          out.push(new D.Paragraph(Object.assign(props, {
+            style: 'FsEquation', tabStops: [{ type: D.TabStopType.CENTER, position: Math.round(TEXT_WIDTH / 2) }, { type: D.TabStopType.RIGHT, position: TEXT_WIDTH }],
+            children: [new D.TextRun({ children: [new D.Tab()] })].concat(runs(trimmed(el), {}), [new D.TextRun({ children: [new D.Tab(), el.getAttribute('data-num') || ''], font: bodyFont })])
+          }))); return;
+        }
+        if (tag === 'P' && el.classList.contains('abstract') && !(el.previousElementSibling && el.previousElementSibling.classList.contains('abstract')))
+          out.push(new D.Paragraph({ style: 'FsAbstractHead', children: [new D.TextRun(el.getAttribute('data-label') || word('abstract'))] }));
         if (tag === 'P' && el.classList.contains('abstract')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstract' }), ctx.fmt)); return; }
         if (tag === 'P' && el.classList.contains('caption')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'Caption' }), ctx.fmt)); return; }
         if (tag === 'P' && T.indent && el.parentElement === editor && !el.className && el.previousElementSibling &&
@@ -22716,13 +23241,13 @@ var __async = (__this, __arguments, generator) => {
         } else if (tag === 'HR') {
           out.push(new D.Paragraph({ children: [], thematicBreak: true }));
         } else if (tag === 'BLOCKQUOTE') {
-          blocks(el, out, {
-            props: Object.assign({}, props, {
-              style: 'Quote',
-              border: { left: { style: D.BorderStyle.SINGLE, size: 12, color: 'B8552F', space: 10 } }
-            }),
+          const flow = /^(quotation|verse)$/.test(el.className);
+          (flow ? Array.from(el.children) : [el]).forEach((part, k, all) => (flow ? block : blocks)(part, out, {
+            props: Object.assign({}, props, flow && k === all.length - 1 ? { spacing: { after: 200 } } : {},
+              flow && k && el.className === 'quotation' ? { indent: { left: 540, right: 540, firstLine: Math.round(state.sizePt * 30) } } : {}, { style: { quotation: 'FsQuotation', verse: 'FsVerse', epigraph: 'FsEpigraph' }[el.className] || 'Quote' },
+              el.className ? {} : { border: { left: { style: D.BorderStyle.SINGLE, size: 12, color: 'B8552F', space: 10 } } }),
             fmt: ctx.fmt
-          });
+          }));
         } else if (tag === 'PRE') {
           const lines = el.innerText.replace(/\n$/, '').split('\n');
           const children = [];
@@ -22888,7 +23413,20 @@ var __async = (__this, __arguments, generator) => {
           }, {
             id: 'Quote', name: 'Quote', basedOn: 'Normal', next: 'Normal', quickFormat: true,
             run: { italics: true, color: '5C5448' }, paragraph: { indent: { left: 567 } }
-          }, {
+          },
+          ...[
+            ['FsAuthor', 'Author', { size: Math.round((state.sizePt + 1) * 2) }, { spacing: { after: 60 }, alignment: T.centerTitle ? 'center' : 'left' }],
+            ['FsDate', 'Date', { color: '595959' }, { spacing: { after: 320 }, alignment: T.centerTitle ? 'center' : 'left' }],
+            ['FsQuotation', 'Quotation', {}, { indent: { left: 540, right: 540 }, spacing: { after: 0 }, alignment: 'both' }, 'FsQuotation'],
+            ['FsVerse', 'Verse', {}, { indent: { left: 880, right: 540, hanging: 340 }, spacing: { after: 0 }, alignment: 'left' }, 'FsVerse'],
+            ['FsEpigraph', 'Epigraph', { italics: true, size: Math.round((state.sizePt - 1) * 2) }, { indent: { left: Math.round(TEXT_WIDTH / 2) }, spacing: { after: 60 }, alignment: 'right' }],
+            ['FsSource', 'Quote Source', { color: '595959', size: Math.round((state.sizePt - 1) * 2) }, { spacing: { before: 60, after: 200 }, alignment: 'right' }],
+            ['FsTheorem', 'Theorem', { italics: true }, { spacing: { before: 160, after: 160 } }], ['FsLemma', 'Lemma', { italics: true }, { spacing: { before: 160, after: 160 } }],
+            ['FsDefinition', 'Definition', {}, { spacing: { before: 160, after: 160 } }], ['FsExample', 'Example', {}, { spacing: { before: 160, after: 160 } }],
+            ['FsRemark', 'Remark', {}, { spacing: { before: 160, after: 160 } }], ['FsProof', 'Proof', {}, { spacing: { before: 160, after: 160 } }],
+            ['FsEquation', 'Equation', { font: 'Cambria Math' }, { spacing: { before: 160, after: 160 }, alignment: 'left' }],
+            ['FsAbstractHead', 'Abstract Heading', { bold: true, smallCaps: true, size: Math.round((state.sizePt - 1) * 2) }, { spacing: { before: 120, after: 60 }, alignment: 'center', keepNext: true }]
+          ].map(([id, name, run, para, next]) => ({ id, name, basedOn: 'Normal', next: next || 'Normal', quickFormat: true, run, paragraph: para })), {
             id: 'FsAbstract', name: 'Abstract', basedOn: 'Normal', next: 'Normal', quickFormat: true,
             run: { size: Math.round((state.sizePt - 1) * 2) },
             paragraph: { indent: { left: 850, right: 850 }, spacing: { before: 120, after: 240 }, alignment: D.AlignmentType.JUSTIFIED }
@@ -24429,16 +24967,37 @@ var __async = (__this, __arguments, generator) => {
       editor.querySelectorAll(`font[face="${mark}"]`).forEach(f => { f.removeAttribute('face'); fn(f); });
       saveSelection(); onEdit();
     }
+    function scaleSelection(k) {
+      markSelection('fs-mark-sz', el => {
+        el.querySelectorAll('[style*="font-size"]').forEach(x => { x.style.fontSize = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); });
+        el.style.fontSize = '';
+        let outer = 1;
+        for (let n = el.parentElement; n && n !== editor && !n.matches(BLOCK_SEL); n = n.parentElement) if (/em$/.test(n.style.fontSize)) outer *= parseFloat(n.style.fontSize);
+        const em = Math.round(k / outer * 100) / 100;
+        if (em !== 1) el.style.fontSize = em + 'em';
+      });
+    }
     function moreFormatDrop(btn) {
       openDrop(btn, () => {
         dmLabel('Text formats');
+        dmItem('Quotation marks ' + [].concat(quoteSet()[0], '…', quoteSet()[1]).join(''), quoteSelection, { hint: '\\enquote' });
         dmItem('Superscript  x²', () => exec('superscript'), { hint: 'Ctrl .' });
         dmItem('Subscript  x₂', () => exec('subscript'), { hint: 'Ctrl ,' });
         dmItem('Small caps', () => markSelection('fs-mark-sc', el => { el.style.fontVariant = el.style.fontVariant === 'small-caps' ? '' : 'small-caps'; }));
         dmItem('Monospace', () => markSelection('fs-mark-tt', el => { el.style.fontFamily = "'Courier New', ui-monospace, monospace"; }));
+        dmItem('Sans serif', () => markSelection('fs-mark-sf', el => { el.style.fontFamily = fontStack('Arial'); }), { hint: '\\textsf' });
+        dmItem('All capitals', () => markSelection('fs-mark-uc', el => { el.style.textTransform = el.style.textTransform ? '' : 'uppercase'; }), { hint: '\\MakeUppercase' });
         dmItem('Letter-spaced', () => markSelection('fs-mark-ls', el => { el.style.letterSpacing = el.style.letterSpacing ? '' : '0.12em'; }));
         dmRule();
-        dmItem('Remove these formats', () => markSelection('fs-mark-rm', el => { el.style.fontVariant = ''; el.style.letterSpacing = ''; }));
+        dmLabel('Size of the selected text');
+        [['Tiny', 0.6], ['Small', 0.85], ['Normal', 1], ['Large', 1.2], ['Larger', 1.45], ['Huge', 2]].forEach(([name, k]) =>
+          dmItem(name, () => scaleSelection(k), { hint: k === 1 ? '\\normalsize' : '\\' + { Tiny: 'tiny', Small: 'small', Large: 'large', Larger: 'Large', Huge: 'huge' }[name] }));
+        dmRule();
+        dmItem('Remove these formats', () => markSelection('fs-mark-rm', el => {
+          [el, ...el.querySelectorAll('[style]')].forEach(x => { ['fontVariant', 'letterSpacing', 'textTransform', 'fontSize', 'fontFamily'].forEach(q => { x.style[q] = ''; }); if (!x.getAttribute('style')) x.removeAttribute('style'); });
+        }));
+        const sm = dmItem('Smart quotes, dashes and LaTeX commands', () => { state.smart = state.smart === false; saveUi(); toast(state.smart ? 'Smart typing on' : 'Smart typing off'); });
+        sm.classList.add('dm-check'); if (state.smart !== false) sm.classList.add('on');
       });
     }
     // heading text without footnote numbers
@@ -24636,6 +25195,7 @@ var __async = (__this, __arguments, generator) => {
         localStorage.setItem(UI_KEY, JSON.stringify({
           pageView: document.body.classList.contains('page-view'),
           viewSet: !!state.viewSet,
+          smart: state.smart !== false,
           zoom: state.zoom,
           tab: state.tab || 'text',
           marks: document.body.classList.contains('marks'),
@@ -24665,6 +25225,7 @@ var __async = (__this, __arguments, generator) => {
     if (ui.outline) toggleOutline(true);
     if (ui.zoom === 'fit' || (typeof ui.zoom === 'number' && ui.zoom >= 0.4 && ui.zoom <= 2)) state.zoom = ui.zoom;
     renumberFootnotes();
+    state.smart = ui.smart !== false;
     showTab(ui.tab || 'text');
     if (ui.marks) toggleMarks();
     // A4 page view by default. On phones a page would be unreadably small, so they start in web view
@@ -24673,13 +25234,19 @@ var __async = (__this, __arguments, generator) => {
     setPageView(phone && !state.viewSet ? false : ui.pageView !== false);
 
     resetHistory();
+    if (window.launchQueue && window.launchQueue.setConsumer) {      // "Open with Feder" on desktop
+      window.launchQueue.setConsumer(async p => {
+        if (!p.files || !p.files.length || !confirmDiscard()) return;
+        openFile(await p.files[0].getFile(), p.files[0]);
+      });
+    }
     // Offline support when served as a PWA (no effect when opened as a plain file)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
     // Small hook for automated tests
-    window.Foolscap = { buildBlob, openFile, state };
+    window.Foolscap = { buildBlob, openFile, state, hist };
   })();
   </script>
 </body>
