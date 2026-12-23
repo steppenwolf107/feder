@@ -289,6 +289,14 @@ body.marks .editor h4::after, body.marks .editor li::after {
 .col-note {
   position: absolute; font: 500 11px/1.4 var(--sans); color: #a59a88; pointer-events: none;
 }
+.math-keys { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0 0 0.7rem; }
+.math-keys button { min-width: 40px; height: 36px; padding: 0 0.5rem; border: 1px solid var(--line); border-radius: 7px; background: none; cursor: pointer; font-size: 0.9rem; }
+.math-keys button:hover { border-color: var(--ink); }
+@media (pointer: coarse) { .math-keys button { min-width: 46px; height: 44px; } }
+math { font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', math, serif; }
+mtd { padding: 0.22em 0.4em; }
+.math-preview math { font-size: 1.35rem; }
+.math-preview { overflow-x: auto; }
 .math-preview {
   min-height: 2.6rem; padding: 0.5rem 0.7rem; border: 1px dashed var(--line); border-radius: 8px;
   font-family: 'Cambria Math', Cambria, Georgia, serif; font-size: 1.15rem;
@@ -369,7 +377,8 @@ body.marks .editor h4::after, body.marks .editor li::after {
 .editor p.proof::before { font-weight: 400; font-style: italic; }
 .editor p.proof::after { content: ' ∎'; }
 .editor p.equation { position: relative; text-align: center; margin: calc(8 * var(--pt)) 0; padding: 0 3em; text-indent: 0; font-family: 'Cambria Math', Cambria, Caladea, Georgia, serif; }
-.editor p.equation::after { content: attr(data-num); position: absolute; right: 0; top: 0; font-family: var(--doc-font); }
+.editor p.equation::after { content: attr(data-num); position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-family: var(--doc-font); }
+.editor p.equation > span.math { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 1px; vertical-align: middle; }
 .editor p.bibhead { font-family: var(--doc-heading-font); font-size: calc(var(--h2) * var(--pt)); font-weight: var(--h-weight); font-variant: var(--h-variant); color: var(--h-color); line-height: 1.2; margin: calc(18 * var(--pt)) 0 calc(6 * var(--pt)); text-indent: 0; text-align: left; }
 .editor p.bibitem { position: relative; padding-left: 2.6em; margin: 0 0 calc(4 * var(--pt)); text-indent: 0; text-align: left; }
 .editor p.bibitem::before { content: attr(data-label); position: absolute; left: 0; top: 0; }
@@ -382,6 +391,7 @@ body.marks .editor h4::after, body.marks .editor li::after {
   .editor span.xref:hover, .editor span.math:hover, .editor p.equation:hover { background: rgba(184, 85, 47, 0.1); }
   .editor span.xref.broken { color: #c00000; background: rgba(192, 0, 0, 0.12); }
   .editor span.math, .editor p.equation { cursor: pointer; }
+  .editor span.math { border-radius: 2px; }
 }
 .acbox { z-index: 75; min-width: 15rem; padding: 0.25rem; }
 .acbox .dm-item { padding: 0.4rem 0.6rem; gap: 0.8rem; }
@@ -410,6 +420,7 @@ body.marks .editor h4::after, body.marks .editor li::after {
   font-size: calc((var(--doc-size) - 1.5) * var(--pt)); color: #595959; font-style: italic; text-align: center;
   margin: calc(3 * var(--pt)) 0 calc(10 * var(--pt)); text-indent: 0;
 }
+.editor p.caption[data-cap]::before { content: attr(data-label) ': '; }
 .editor pre {
   background: #f5f3ee; border: 1px solid #e6e0d4; border-radius: 4px; padding: 0.6em 0.8em; margin: 0 0 calc(8 * var(--pt));
   white-space: pre-wrap; font-size: calc((var(--doc-size) - 1) * var(--pt)); line-height: 1.35;
@@ -431,7 +442,7 @@ body.h-num .editor h4::before { content: counter(h1) '.' counter(h2) '.' counter
 .editor .toc .toc-row { display: flex; gap: 0.4em; cursor: pointer; padding: 1px 0; }
 .editor .toc .toc-row:hover { color: #b8552f; }
 .editor .toc .toc-row .dots { flex: 1; border-bottom: 1px dotted #a59a88; margin-bottom: 0.3em; }
-.editor .toc .toc-row.l1 { font-weight: 600; }
+.editor .toc:not([data-list]) .toc-row.l1 { font-weight: 600; }
 .editor .toc .toc-row.l2 { padding-left: 1.2em; }
 .editor .toc .toc-row.l3 { padding-left: 2.4em; }
 .editor .toc .toc-row.l4 { padding-left: 3.6em; }
@@ -649,11 +660,14 @@ body.page-view .editor hr.page-break { margin: 0.6em 0 0; }
 /* ---------- Web view (focused writing) ---------- */
 body:not(.page-view) .workspace { background: var(--chrome); }
 body:not(.page-view) .document {
-  max-width: 44rem; background: transparent; border: none; box-shadow: none; color: var(--ink);
+  max-width: var(--web-w, none); background: transparent; border: none; box-shadow: none; color: var(--ink);
 }
-body:not(.page-view) .doc-title { max-width: 44rem; }
-body:not(.page-view) .editor { padding: 1rem 1.5rem 6rem; line-height: calc(var(--doc-line) + 0.2); }
-body:not(.page-view) .fn-endlist { padding: 0 1.5rem 4rem; color: var(--ink); }
+body:not(.page-view) .doc-title { max-width: var(--web-w, none); padding-left: var(--web-pad); padding-right: var(--web-pad); }
+body { --web-pad: clamp(1.1rem, 4vw, 5rem); }
+body:not(.page-view) .editor img, body:not(.page-view) .editor table { max-width: 100%; }
+body:not(.page-view) .editor pre { overflow-wrap: anywhere; }
+body:not(.page-view) .editor { padding: 1rem var(--web-pad) 6rem; line-height: calc(var(--doc-line) + 0.2); }
+body:not(.page-view) .fn-endlist { padding: 0 var(--web-pad) 4rem; color: var(--ink); }
 body:not(.page-view) .editor blockquote:not([class]) { color: var(--muted); }
 
 /* ---------- View switch ---------- */
@@ -700,6 +714,11 @@ dialog.sheet {
   margin: auto; border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem;
   background: var(--chrome); color: var(--ink); width: min(31rem, 92vw); box-shadow: var(--shadow);
 }
+.loss-list { max-height: 50vh; overflow-y: auto; font-size: 0.88rem; line-height: 1.4; }
+.loss-list h3 { font-size: 0.82rem; font-weight: 600; margin: 0.8rem 0 0.3rem; }
+.loss-list ul { padding-left: 1.2rem; } .loss-list li { margin: 0.2rem 0; }
+.toast-btn { margin-left: 0.6rem; padding: 0.35rem 0.8rem; border: 1px solid rgba(255,255,255,0.45); border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.toast.show .toast-btn { pointer-events: auto; }
 dialog.sheet::backdrop { background: rgba(16, 20, 24, 0.35); }
 .sheet h2 { font-family: var(--serif); font-weight: 600; font-size: 1.25rem; margin-bottom: 1rem; }
 .field { display: grid; gap: 0.35rem; margin-bottom: 0.9rem; }
@@ -821,7 +840,7 @@ body.kb-open .footer { display: none; }
   .pp { position: relative; overflow: hidden; break-after: page; break-inside: avoid; background: #fff; color: #1b2127; }
   .pp:last-child { break-after: auto; }
   .pp .editor { position: absolute !important; left: 0; top: 0; width: 100%; height: 100%; padding: 0 !important; min-height: 0 !important; line-height: var(--doc-line) !important; }
-  .pp .editor > * { position: absolute; margin: 0 !important; }
+  .pp .editor > * { position: absolute !important; margin: 0 !important; }
   .pp .editor li { margin-bottom: 0; }
   .pp .editor hr.page-break, .pp .editor hr.col-break { display: none; }
   .pp .sheet-page { top: 0; left: 0; right: 0; height: 100%; }
@@ -875,6 +894,7 @@ body.kb-open .footer { display: none; }
         <button data-action="saveAs">Save a copy… <kbd>Ctrl ⇧ S</kbd></button>
         <button data-action="print">Print or save as PDF <kbd>Ctrl P</kbd></button>
         <hr>
+        <button data-action="losses" id="lossMenu">What saving changes…</button>
         <button data-action="find">Find and replace <kbd>Ctrl F</kbd></button>
         <button data-action="eszett">Replace ß with ss everywhere</button>
       </div>
@@ -931,7 +951,8 @@ body.kb-open .footer { display: none; }
       <button class="rbtn" data-act="textbox" title="Text box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5" stroke-dasharray="3 2"/><path d="M8.5 9.5h7M12 9.5v6"/></svg><span>Text box</span></button>
     </div>
     <div class="tool-group">
-      <button class="rbtn" data-act="toc" title="Table of contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h12M7 15h9M7 20h7"/><path d="M19 5h1M19 10h1M19 15h1M19 20h1" stroke-width="2.4"/></svg><span>Contents</span></button>
+      <button class="rbtn" data-act="toc" title="Table of contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M4 10h12M7 15h9M7 20h7"/><path d="M19 5h1M19 10h1M19 15h1M19 20h1" stroke-width="2.4"/></svg><span>Contents<i class="rcaret"></i></span></button>
+      <button class="rbtn" data-act="caption" title="Caption with automatic number, list of figures and tables"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="10" rx="1.5"/><path d="M7.5 11l3-3.5 2.5 2.5 1.5-1.5 2 2.500"/><path d="M4 17.500h3M10 17.500h10M7 21h10"/></svg><span>Caption<i class="rcaret"></i></span></button>
       <button class="rbtn" data-act="link" title="Link (Ctrl+K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Link</span></button>
       <button class="rbtn" data-act="footnote" title="Footnote (Ctrl+Alt+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 11.5h16M4 16h16M4 20h7"/><text x="19" y="9" font-size="9" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">1</text></svg><span>Footnote</span></button>
       <button class="rbtn" data-act="reference" title="Reference: to a heading, statement, equation, figure or source"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v16h4M16 4h4v16h-4"/><text x="12" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia, serif">1</text></svg><span>Reference<i class="rcaret"></i></span></button>
@@ -964,6 +985,7 @@ body.kb-open .footer { display: none; }
     <div class="tool-group">
       <button class="rbtn" id="pageViewBtn" title="Page view (A4 pages)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="9" rx="1"/><rect x="5" y="13" width="14" height="9" rx="1"/></svg><span>Page</span></button>
       <button class="rbtn" id="webViewBtn" title="Web view (focus on writing)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="6" x2="19" y2="6"/><line x1="5" y1="10" x2="19" y2="10"/><line x1="5" y1="14" x2="19" y2="14"/><line x1="5" y1="18" x2="13" y2="18"/></svg><span>Web</span></button>
+      <button class="rbtn" data-act="webwidth" title="Line length in web view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14M21 5v14M7 12h10M9.500 9.500L7 12l2.500 2.500M14.500 9.500L17 12l-2.500 2.500"/></svg><span>Width<i class="rcaret"></i></span></button>
     </div>
     <div class="tool-group">
       <button class="rbtn" id="outlineBtn" title="Outline of headings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="12.5" y1="8" x2="17" y2="8"/><line x1="12.5" y1="12" x2="17" y2="12"/><line x1="12.5" y1="16" x2="15.5" y2="16"/></svg><span>Outline</span></button>
@@ -1105,6 +1127,21 @@ body.kb-open .footer { display: none; }
     </form>
   </dialog>
 
+  <dialog class="sheet" id="lossDialog">
+    <form method="dialog">
+      <h2>What saving changes</h2>
+      <p class="hint" id="lossIntro"></p>
+      <div class="loss-list" id="lossList"></div>
+      <div class="sheet-actions" id="lossActions">
+        <button class="btn" value="cancel">Cancel</button>
+        <span class="spacer"></span>
+        <button class="btn" value="over">Save anyway</button>
+        <button class="btn btn-primary" value="copy" autofocus>Save as a copy</button>
+      </div>
+      <div class="sheet-actions" id="lossClose"><button class="btn btn-primary" value="cancel">Close</button></div>
+    </form>
+  </dialog>
+
   <dialog class="sheet" id="mathDialog">
     <form method="dialog">
       <h2 id="mathTitle">Formula</h2>
@@ -1116,7 +1153,10 @@ body.kb-open .footer { display: none; }
         <label>Preview</label>
         <div class="math-preview" id="mathPreview"></div>
       </div>
-      <p class="hint">^ raises, _ lowers (use braces for more: x^{n+1}). Words like alpha, beta, pi, sum, sqrt, inf and signs like &lt;=, &gt;=, !=, +-, -&gt; become symbols. LaTeX commands such as \alpha, \leq or \frac{a}{b} work too.</p>
+      <div class="math-keys" id="mathKeys">
+        <button type="button" data-t="\frac{|}{}" title="Fraction">a/b</button><button type="button" data-t="\sqrt{|}" title="Root">√</button><button type="button" data-t="^{|}" title="Raised">x²</button><button type="button" data-t="_{|}" title="Lowered">x₂</button><button type="button" data-t="\sum_{i=1}^{n} |" title="Sum">∑</button><button type="button" data-t="\int_{a}^{b} |" title="Integral">∫</button><button type="button" data-t="\hat{|}" title="Hat">x̂</button><button type="button" data-t="\bar{|}" title="Bar">x̄</button><button type="button" data-t="\left(|\right)" title="Brackets that grow">( )</button><button type="button" data-t="\begin{pmatrix}| &amp; b \\ c &amp; d\end{pmatrix}" title="Matrix">[ ∷ ]</button><button type="button" data-t="\text{|}" title="Upright text">Text</button>
+      </div>
+      <p class="hint">^ raises, _ lowers (use braces for more: x^{n+1}). Words like alpha, beta, pi, sum, sqrt, inf and signs like &lt;=, &gt;=, !=, +-, -&gt; become symbols. LaTeX commands work too. Word files get real Word equations.</p>
       <div class="sheet-actions">
         <button class="btn btn-danger" value="delete" id="mathDelete">Delete</button>
         <span class="spacer"></span>
@@ -21502,6 +21542,8 @@ var __async = (__this, __arguments, generator) => {
       definition: { de: 'Definition', fr: 'Définition', it: 'Definizione', en: 'Definition' }, example: { de: 'Beispiel', fr: 'Exemple', it: 'Esempio', en: 'Example' },
       remark: { de: 'Bemerkung', fr: 'Remarque', it: 'Osservazione', en: 'Remark' }, proof: { de: 'Beweis', fr: 'Démonstration', it: 'Dimostrazione', en: 'Proof' },
       abstract: { de: 'Zusammenfassung', fr: 'Résumé', it: 'Riassunto', en: 'Abstract' },
+      figure: { de: 'Abbildung', fr: 'Figure', it: 'Figura', en: 'Figure' }, table: { de: 'Tabelle', fr: 'Tableau', it: 'Tabella', en: 'Table' },
+      figures: { de: 'Abbildungsverzeichnis', fr: 'Table des figures', it: 'Indice delle figure', en: 'List of figures' }, tables: { de: 'Tabellenverzeichnis', fr: 'Liste des tableaux', it: 'Indice delle tabelle', en: 'List of tables' },
       equation: { de: 'Gleichung', fr: 'Équation', it: 'Equazione', en: 'Equation' }, section: { de: 'Abschnitt', fr: 'Section', it: 'Sezione', en: 'Section' },
       bibliography: { de: 'Literatur', fr: 'Références', it: 'Bibliografia', en: 'References' }
     };
@@ -21514,10 +21556,20 @@ var __async = (__this, __arguments, generator) => {
       const h = document.createElement('p'); h.className = 'abshead'; h.textContent = word('abstract');
       el.before(h);
     }
+    const mathText = new Map();
     function refreshLabels() {
       const n = {};
+      editor.querySelectorAll('li .toc').forEach(x => splitOut(x, outermost(x, 'ul,ol').parentNode));
+      editor.querySelectorAll('span.math[data-tex]').forEach(x => {
+        const tex = x.getAttribute('data-tex');
+        if (x.closest('pre')) { x.replaceWith(document.createTextNode(tex)); return; }                // in code: the source
+        if (x.getAttribute('contenteditable') !== 'false') x.setAttribute('contenteditable', 'false');
+        if (!mathText.has(tex)) { const d = document.createElement('div'); d.innerHTML = mathMarkup(tex).html; mathText.set(tex, d.textContent); }
+        if (x.textContent !== mathText.get(tex)) x.innerHTML = mathMarkup(tex, false, !!x.closest('p.equation')).html;      // damaged by a deletion across it
+      });
       const put = (el, a, v) => { if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
-      editor.querySelectorAll('p.abstract, p.env, p.equation, p.bibitem').forEach(el => {
+      editor.querySelectorAll('p.abstract, p.env, p.equation, p.bibitem, p.caption[data-cap]').forEach(el => {
+        if (el.classList.contains('caption')) { const c = el.getAttribute('data-cap'); n[c] = (n[c] || 0) + 1; return put(el, 'data-label', `${word(c)} ${n[c]}`); }
         if (el.classList.contains('abstract')) {                       // older drafts: the title was generated, make it real text
           if (el.hasAttribute('data-label')) { el.removeAttribute('data-label'); addAbstractTitle(el); }
           return;
@@ -22099,6 +22151,15 @@ var __async = (__this, __arguments, generator) => {
     }
     function fillEmpty(el) { if (!el.textContent.replace(/\u200b/g, '') && !el.querySelector('img,br,sup.fn')) el.innerHTML = '<br>'; return el; }
     function applyParaStyle(key) {
+      if (key === 'CAPTION') snapshot();
+      applyParaStyleTo(key);
+      if (key !== 'CAPTION') return;
+      const els = leafBlocks().filter(el => isCls(el, 'caption') && !el.hasAttribute('data-cap'));
+      els.forEach(el => setCaption(el, nearTable(el) ? 'table' : 'figure'));
+      if (els.length === 1 && !els[0].textContent) placeCaret(els[0]);
+      if (els.length) onEdit();
+    }
+    function applyParaStyleTo(key) {
       restoreSelection();
       ensureBlocks();
       const [, tag, cls] = STYLES[key];
@@ -22289,7 +22350,7 @@ var __async = (__this, __arguments, generator) => {
       return true;
     }
     const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-    const BLOCK_ACTS = { newpage: () => insertPageBreak(), pagebreak: () => insertPageBreak(), tableofcontents: () => insertToc(), item: () => exec('insertUnorderedList'), itemize: () => exec('insertUnorderedList'), enumerate: () => exec('insertOrderedList'), hrule: () => ACTIONS.hline() };
+    const BLOCK_ACTS = { newpage: () => insertPageBreak(), pagebreak: () => insertPageBreak(), tableofcontents: () => insertToc(), listoffigures: () => insertToc('figure'), listoftables: () => insertToc('table'), item: () => exec('insertUnorderedList'), itemize: () => exec('insertUnorderedList'), enumerate: () => exec('insertOrderedList'), hrule: () => ACTIONS.hline() };
     function doCommand(b, name, arg) {
       const sel = window.getSelection();
       snapshot();
@@ -22613,6 +22674,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       saveSelection();
       const inTable = !!(state.savedRange && closestInEditor(state.savedRange.startContainer, 'tr'));
       menu.querySelectorAll('.needs-table').forEach(b => { b.disabled = !inTable; });
+      $('lossMenu').style.display = hasLosses() ? '' : 'none';
       menu.classList.toggle('open');
     });
     document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.classList.remove('open'); });
@@ -22621,6 +22683,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       if (!b || b.disabled) return;
       menu.classList.remove('open');
       ({
+        losses: () => showLosses(),
         new: () => $('newBtn').click(),
         open: openDialog,
         saveAs: () => save(true),
@@ -22878,7 +22941,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           header: state.header, footer: state.footer, pageNumbers: state.pageNumbers, pageFormat: state.pageFormat,
           orientation: state.orientation, hfFirst: state.hfFirst, pageSize: state.pageSize, margins: state.margins, columns: state.columns,
           theme: state.theme, numbered: state.numbered,
-          fileName: state.fileName, dirty: state.dirty, ts: Date.now()
+          fileName: state.fileName, losses: state.losses || null, lossesOk: !!state.lossesOk, dirty: state.dirty, ts: Date.now()
         });
         localStorage.setItem(DRAFT_KEY, data);
       } catch (e) {
@@ -22903,6 +22966,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         }
         if (!d || typeof d.html !== 'string') return false;
         editor.innerHTML = d.html;
+        upgradeMath(editor);
+        adoptCaptions(editor, normalizeLang(d.lang) || DEFAULT_LANG);
         docTitle.value = d.title || 'Untitled document';
         state.font = d.font || DEFAULT_FONT;
         state.headingFont = d.headingFont || null;
@@ -22920,6 +22985,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         state.theme = THEMES[d.theme] ? d.theme : 'document';
         state.numbered = !!d.numbered;
         state.fileName = d.fileName || null;
+        state.losses = d.losses && Array.isArray(d.losses.lost) && Array.isArray(d.losses.changed) ? d.losses : null; state.lossesOk = !!d.lossesOk;
         state.dirty = !!d.dirty;
         const when = new Date(d.ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
         setStatus(state.dirty ? `Restored unsaved draft from ${when}` : 'Restored last document');
@@ -22945,7 +23011,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         font: DEFAULT_FONT, headingFont: null, sizePt: DEFAULT_SIZE, lang: DEFAULT_LANG,
         header: { text: '', align: 'left' }, footer: { text: '', align: 'left' }, pageNumbers: 'none', pageFormat: 'nofm',
         orientation: 'portrait', hfFirst: false, pageSize: 'A4', margins: { t: 2.5, b: 2.5, l: 2.5, r: 2.5 }, columns: 1,
-        theme: 'modern', numbered: state.numDefault !== false, fileHandle: null, fileName: null, dirty: false
+        theme: 'modern', numbered: state.numDefault !== false, fileHandle: null, fileName: null, losses: null, lossesOk: false, dirty: false
       });
       applyTheme();
       applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); buildOutline(); schedulePaginate(); saveDraft();
@@ -23029,53 +23095,119 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     // Read them from the file first: runs are tagged with a temporary style, the rest is matched by order.
     // Equations made in Word: write them out as text with raised and lowered parts, otherwise they would be missing
     function wordMath(doc, mk) {
-      const part = (el, n) => Array.from(el.children).filter(c => c.localName === n);
-      const attr = (el, pr, n, or) => { const q = part(el, pr)[0], v = q && part(q, n)[0]; if (!v) return or; const a = Array.from(v.attributes).find(x => x.localName === 'val'); return a ? a.value : ''; };
-      const all = els => [].concat(...els.map(read)), of = (el, n) => all(part(el, n));
-      const move = (list, v) => list.map(x => ({ t: x.t, v: x.v || v }));
-      const txt = t => t ? [{ t }] : [];
-      const box = list => { const t = list.map(x => x.t).join(''); return t.length < 2 || /^([\d.,]+|[A-Za-z]+)$/.test(t) ? list : [].concat(txt('('), list, txt(')')); };
-      const up = l => move(l, 'superscript'), down = l => move(l, 'subscript');
-      function read(el) {
-        switch (el.localName) {
-          case 'r': return txt(part(el, 't').map(t => t.textContent).join(''));
-          case 'sSup': return of(el, 'e').concat(up(of(el, 'sup')));
-          case 'sSub': return of(el, 'e').concat(down(of(el, 'sub')));
-          case 'sSubSup': return of(el, 'e').concat(down(of(el, 'sub')), up(of(el, 'sup')));
-          case 'sPre': return down(of(el, 'sub')).concat(up(of(el, 'sup')), of(el, 'e'));
-          case 'nary': return txt(attr(el, 'naryPr', 'chr', '∫')).concat(down(of(el, 'sub')), up(of(el, 'sup')), txt(' '), of(el, 'e'));
-          case 'f': return box(of(el, 'num')).concat(txt('/'), box(of(el, 'den')));
-          case 'rad': { const b = box(of(el, 'e')); return up(of(el, 'deg')).concat(txt('√'), b); }
-          case 'd': { const sep = attr(el, 'dPr', 'sepChr', '|'); return txt(attr(el, 'dPr', 'begChr', '(')).concat(...part(el, 'e').map((e, i) => (i ? txt(sep) : []).concat(read(e))), txt(attr(el, 'dPr', 'endChr', ')'))); }
-          case 'func': return of(el, 'fName').concat(txt(' '), of(el, 'e'));
-          case 'acc': return of(el, 'e').concat(txt(attr(el, 'accPr', 'chr', '\u0302')));
-          case 'bar': return of(el, 'e').concat(txt('\u0305'));
-          case 'limLow': return of(el, 'e').concat(down(of(el, 'lim')));
-          case 'limUpp': return of(el, 'e').concat(up(of(el, 'lim')));
-          case 'm': return txt('[').concat(...part(el, 'mr').map((r, i) => (i ? txt('; ') : []).concat(...part(r, 'e').map((e, k) => (k ? txt(', ') : []).concat(read(e))))), txt(']'));
-          case 'eqArr': return [].concat(...part(el, 'e').map((e, i) => (i ? txt('; ') : []).concat(read(e))));
-          default: return /Pr$/.test(el.localName) ? [] : all(Array.from(el.children));
-        }
-      }
       const outer = Array.from(doc.getElementsByTagNameNS('*', 'oMathPara')).concat(Array.from(doc.getElementsByTagNameNS('*', 'oMath')).filter(e => e.parentNode.localName !== 'oMathPara'));
       outer.forEach(el => {
         const p = el.parentNode;
         if (el.localName === 'oMathPara' && p.localName === 'p' && !p.getElementsByTagNameNS(W_NS, 't').length) {      // on a line of its own
           let pr = Array.from(p.children).find(c => c.localName === 'pPr');
           if (!pr) pr = p.insertBefore(mk('pPr'), p.firstChild);
-          if (!part(pr, 'jc').length) pr.appendChild(mk('jc', { val: 'center' }));
+          if (!Array.from(pr.children).some(c => c.localName === 'jc')) pr.appendChild(mk('jc', { val: 'center' }));
         }
-        read(el).forEach(({ t, v }) => (v ? [t] : t.split(/([A-Za-z]+)/).reduce((a, w) => { const one = /^[A-Za-z]$/.test(w); if (one || !a.length || a.length % 2 === 0) { if (one && a.length % 2 === 0) a.push(''); a.push(w); } else a[a.length - 1] += w; return a; }, [])).forEach((bit, i) => {
-          if (!bit) return;
-          const r = mk('r'), pr = mk('rPr'), w = mk('t');
-          pr.appendChild(mk('rFonts', { ascii: 'Cambria Math', hAnsi: 'Cambria Math' }));
-          if (v ? /^[A-Za-z]$/.test(bit) : i % 2) pr.appendChild(mk('i'));
-          if (v) pr.appendChild(mk('vertAlign', { val: v }));
-          w.setAttribute('xml:space', 'preserve'); w.textContent = bit;
-          r.append(pr, w); p.insertBefore(r, el);
-        }));
+        const lines = el.localName === 'oMathPara' ? Array.from(el.children).filter(c => c.localName === 'oMath') : [el];
+        lines.forEach((m, i) => {
+          const tex = ommlTex(m).trim();
+          if (!tex) return;
+          const r = mk('r'), w = mk('t'), col = m.getElementsByTagNameNS(W_NS, 'color')[0];
+          if (i) r.appendChild(mk('br'));
+          if (col) { const pr = mk('rPr'); pr.appendChild(col.cloneNode()); r.insertBefore(pr, r.firstChild); }
+          w.setAttribute('xml:space', 'preserve'); w.textContent = '\ue010' + tex + '\ue011';
+          r.appendChild(w); p.insertBefore(r, el);
+        });
         el.remove();
       });
+    }
+    // What Feder cannot keep of a file made in Word: shown on opening and before the first save
+    async function fileLosses(zip, doc, st, x) {
+      const lost = [], changed = [], num = n => doc.getElementsByTagNameNS(W_NS, n).length, any = n => doc.getElementsByTagNameNS('*', n).length;
+      const at = (el, n) => el ? (el.getAttributeNS(W_NS, n) || '') : '', kid = (el, n) => el ? Array.from(el.children).find(c => c.localName === n) || null : null;
+      const text = async f => { const q = zip.file(f); return q ? q.async('text') : ''; };
+      const names = Object.keys(zip.files), n1 = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many || one + 's'}`, own = !!x.theme;
+      const tracked = num('ins') + num('del') + num('moveFrom') + num('moveTo');
+      if (tracked) changed.push(`Tracked changes (${tracked}): all are accepted, insertions stay and deletions disappear`);
+      const objects = any('chart') + any('relIds') + num('object');
+      if (objects) lost.push(n1(objects, 'chart, diagram or embedded object', 'charts, diagrams or embedded objects'));
+      const boxes = Array.from(doc.getElementsByTagNameNS('*', 'txbxContent')).filter(e => { for (let q = e; q; q = q.parentNode) if (q.localName === 'Fallback') return false; return true; }).length;
+      if (boxes) changed.push(`${n1(boxes, 'text box', 'text boxes')}: the text moves into the normal flow`);
+      const shapes = any('wsp') - boxes; if (shapes > 0) lost.push(n1(shapes, 'drawn shape'));
+      const float = Array.from(doc.getElementsByTagNameNS('*', 'anchor')).filter(a => a.getElementsByTagNameNS('*', 'blip').length).length;
+      if (float) changed.push(`${n1(float, 'picture')} with text around: placed in the line`);
+      if (names.some(n => /^word\/media\/.*\.(emf|wmf)$/i.test(n))) lost.push('Pictures in EMF or WMF format');
+      let hfPic = 0, hfLines = 0, mark = 0;
+      for (const n of names.filter(k => /^word\/(header|footer)\d*\.xml$/.test(k))) {
+        const t = await text(n);
+        if (/PowerPlusWaterMark|watermark/i.test(t)) mark = 1; else if (/<(a:blip|v:imagedata|w:tbl)\b/.test(t)) hfPic = 1;
+        if ((t.match(/<w:p[ >][^]*?<\/w:p>/g) || []).filter(q => /<w:t[ >]/.test(q)).length > 1) hfLines = 1;
+      }
+      if (mark) lost.push('The watermark');
+      if (hfPic) lost.push('Pictures or tables in the header or footer, such as a logo');
+      if (hfLines) changed.push('Header or footer with several lines: only one line of text is kept');
+      if (num('sectPr') > 1) changed.push(`${num('sectPr')} sections: the whole document gets one page layout`);
+      if (num('pgBorders')) lost.push('Page borders');
+      const sdt = Array.from(doc.getElementsByTagNameNS(W_NS, 'sdt')).filter(e => !kid(kid(e, 'sdtPr'), 'docPartObj')).length + num('ffData');
+      if (sdt) changed.push(`${n1(sdt, 'form field')}: become plain text`);
+      const instr = Array.from(doc.getElementsByTagNameNS(W_NS, 'instrText')).map(e => e.textContent).concat(Array.from(doc.getElementsByTagNameNS(W_NS, 'fldSimple')).map(e => at(e, 'instr')))
+        .filter(t => /^\s*(REF|PAGEREF|NOTEREF|TOC|DATE|TIME|STYLEREF|DOCPROPERTY|DOCVARIABLE|MERGEFIELD|INDEX|CITATION|BIBLIOGRAPHY|ADDIN|IF|INCLUDE\w*)\b/i.test(t)).length;
+      if (instr) changed.push(`${n1(instr, 'field')} (such as contents, cross-references or dates): become fixed text and no longer update`);
+      if (num('vanish') && Array.from(doc.getElementsByTagNameNS(W_NS, 'vanish')).some(e => !/^(0|false)$/.test(at(e, 'val')) && e.parentNode.parentNode.localName === 'r')) changed.push('Hidden text becomes visible');
+      if (num('endnoteReference')) changed.push('Endnotes become footnotes');
+      const set = await text('word/settings.xml');
+      if (/<w:documentProtection\b[^>]*w:enforcement="(1|true|on)"/.test(set)) lost.push('Document protection');
+      if (names.some(n => /^_xmlsignatures\//.test(n))) lost.push('The digital signature');
+      if (own) return { lost, changed };                                     // saved by Feder: the rest is its own layout
+      const byId = {}; if (st) Array.from(st.getElementsByTagNameNS(W_NS, 'style')).forEach(e => { byId[at(e, 'styleId')] = e; });
+      const known = /^(normal|standard|no spacing|body text|title|subtitle|caption|abstract|abstract heading|quote|intense quote|quotation|verse|epigraph|quote source|author|date|equation|reference heading|reference item|code|theorem|lemma|definition|example|remark|proof|heading [1-6]|list.*|toc.*|table of figures|header|footer|footnote text|endnote text|normal \(web\)|default)$/i;
+      const styles = new Set(), paras = Array.from(doc.getElementsByTagNameNS(W_NS, 'p'));
+      let ind = 0, space = 0, sub = 0; const lists = new Set();
+      paras.forEach(q => {
+        const pr = kid(q, 'pPr'), sid = at(kid(pr, 'pStyle'), 'val'), sty = byId[sid], name = at(kid(sty, 'name'), 'val');
+        if (!q.getElementsByTagNameNS(W_NS, 't').length) return;
+        if (name && !known.test(name)) styles.add(name);
+        if (/^list (bullet|number|continue)? ?[2-5]$/i.test(name) && !kid(pr, 'numPr')) sub = 1;
+        const np = kid(pr, 'numPr') || kid(kid(sty, 'pPr'), 'numPr'), id = at(kid(np, 'numId'), 'val');
+        if (id && id !== '0') lists.add(id + '/' + (at(kid(np, 'ilvl'), 'val') || '0'));
+        const i = kid(pr, 'ind'); if (i && !np && ['left', 'start', 'right', 'end', 'firstLine', 'hanging'].some(a => parseInt(at(i, a), 10))) ind++;
+        const sp = kid(pr, 'spacing'); if (sp && ['before', 'after', 'line'].some(a => at(sp, a))) space++;
+      });
+      if (styles.size) { const l = Array.from(styles); changed.push(`Own paragraph styles become body text: ${l.slice(0, 4).join(', ')}${l.length > 4 ? ` and ${l.length - 4} more` : ''}`); }
+      if (sub) changed.push('Sub-lists made with Word’s “List Bullet 2” styles move to the first level');
+      if (ind) changed.push(`Indents of ${n1(ind, 'paragraph')}`);
+      if (space) changed.push(`Own line or paragraph spacing (${n1(space, 'paragraph')})`);
+      const nx = await text('word/numbering.xml');
+      if (nx && lists.size) {
+        const nd = new DOMParser().parseFromString(nx, 'application/xml'), abs = {}, odd = new Set();
+        Array.from(nd.getElementsByTagNameNS(W_NS, 'abstractNum')).forEach(a => { abs[at(a, 'abstractNumId')] = a; });
+        Array.from(nd.getElementsByTagNameNS(W_NS, 'num')).forEach(n => {
+          const a = abs[at(kid(n, 'abstractNumId'), 'val')], id = at(n, 'numId');
+          if (a) Array.from(a.children).filter(c => c.localName === 'lvl').forEach(l => { const f = at(kid(l, 'numFmt'), 'val'), s0 = at(kid(l, 'start'), 'val'); if ((f && !/^(decimal|bullet|none)$/.test(f)) || (f === 'decimal' && s0 && +s0 > 1)) odd.add(id + '/' + at(l, 'ilvl')); });
+          Array.from(n.getElementsByTagNameNS(W_NS, 'startOverride')).forEach(o => { if (+at(o, 'val') > 1) odd.add(id + '/' + at(o.parentNode, 'ilvl')); });
+        });
+        if (Array.from(lists).some(l => odd.has(l))) changed.push('Lists with letters, Roman numerals or their own start number are counted 1, 2, 3');
+      }
+      let widths = 0, looks = 0;
+      Array.from(doc.getElementsByTagNameNS(W_NS, 'tbl')).forEach(t => {
+        const w = Array.from((kid(t, 'tblGrid') || t).children).filter(c => c.localName === 'gridCol').map(c => +at(c, 'w'));
+        if (w.length > 1 && Math.max(...w) > Math.min(...w) * 1.15) widths++;
+        const sid = at(kid(kid(t, 'tblPr'), 'tblStyle'), 'val'), name = at(kid(byId[sid], 'name'), 'val'); if (name && !/^(table grid|normal table)$/i.test(name)) looks++;
+      });
+      if (widths) changed.push(`${n1(widths, 'table')}: all columns get the same width`);
+      if (looks) lost.push(`The table design of ${n1(looks, 'table')}`);
+      return { lost, changed };
+    }
+    const hasLosses = () => !!state.losses && state.losses.lost.length + state.losses.changed.length > 0;
+    let lossDone = null;
+    function showLosses(then) {
+      const L = state.losses, box = $('lossList'), add = (title, items) => {
+        if (!items.length) return;
+        const h = document.createElement('h3'); h.textContent = title; const ul = document.createElement('ul');
+        items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+        box.append(h, ul);
+      };
+      box.innerHTML = ''; add('Will be missing', L.lost); add('Will change', L.changed);
+      $('lossIntro').textContent = then ? 'This file was made in another program, and Feder cannot keep all of it. A copy leaves the original as it is.' : 'This is what saving with Feder would do to the file. The original stays as it is until you save over it.';
+      $('lossActions').style.display = then ? '' : 'none'; $('lossClose').style.display = then ? 'none' : '';
+      lossDone = then || null;
+      $('lossDialog').returnValue = '';
+      $('lossDialog').showModal();
     }
     async function readExtras(buffer) {
       const x = { buffer, runs: [], tables: [], images: [], theme: null, numbered: false, styleMap: [] };
@@ -23106,6 +23238,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         });
         // <w:tblHeader w:val="false"> means "not a header", mammoth only looks at its presence
         Array.from(doc.getElementsByTagNameNS(W_NS, 'tblHeader')).forEach(h => { if (/^(0|false|off)$/.test(at(h, 'val') || '')) h.remove(); });
+        x.losses = await fileLosses(zip, doc, st, x);
+        Array.from(doc.getElementsByTagNameNS(W_NS, 'fldSimple')).forEach(f => f.replaceWith(...f.childNodes));      // their text would be missing otherwise
         wordMath(doc, mk);
         const keys = {}, open = [];
         Array.from(doc.getElementsByTagNameNS(W_NS, '*')).forEach(el => {
@@ -23212,8 +23346,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       });
       const imgs = Array.from(root.querySelectorAll('img'));
       if (imgs.length === x.images.length) imgs.forEach((im, i) => { if (x.images[i]) im.style.width = px(x.images[i]) + 'px'; });
-      const toc = root.querySelectorAll('p.fed-toc');
-      toc.forEach((q, i) => { if (i) return q.remove(); const d = document.createElement('div'); d.className = 'toc'; d.setAttribute('contenteditable', 'false'); q.replaceWith(d); });
+      ['toc', 'lof', 'lot'].forEach(k => root.querySelectorAll('p.fed-' + k).forEach((q, i) => { if (i) return q.remove(); const d = document.createElement('div'); d.className = 'toc'; if (k !== 'toc') d.setAttribute('data-list', k === 'lof' ? 'figure' : 'table'); d.setAttribute('contenteditable', 'false'); q.replaceWith(d); }));
       root.querySelectorAll('a[href]').forEach(a => { if (/^\s*(javascript|data|vbscript):/i.test(a.getAttribute('href'))) a.removeAttribute('href'); });
       // blank lines need a <br> to be visible. The one Feder writes after each table is not the person's
       root.querySelectorAll('p, h1, h2, h3, h4, td, th').forEach(q => {
@@ -23262,7 +23395,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         const [fonts, result] = await Promise.all([
           readDocFonts(buffer.slice(0)),
           mammoth.convertToHtml({ arrayBuffer: extras.buffer }, {
-            styleMap: extras.styleMap.concat(extras.theme ? ["p[style-name='TOC Heading'] => p.fed-toc:fresh", "p[style-name='TOC entry'] => p.fed-toc:fresh"] : [], STYLE_MAP),
+            styleMap: extras.styleMap.concat(extras.theme ? ['Toc', 'Lof', 'Lot'].reduce((a, k) => a.concat({ Toc: ['TOC Heading', 'TOC entry'], Lof: ['Figure List Heading', 'Figure List Entry'], Lot: ['Table List Heading', 'Table List Entry'] }[k].map(n => `p[style-name='${n}'] => p.fed-${k.toLowerCase()}:fresh`)), []) : [], STYLE_MAP),
             ignoreEmptyParagraphs: false,
             transformDocument: mammoth.transforms.paragraph(alignParagraph)
           })
@@ -23323,6 +23456,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         });
         applyExtras(tmp, extras, fonts);
         joinMath(tmp);
+        upgradeMath(tmp);
+        adoptCaptions(tmp, normalizeLang(fonts.lang) || DEFAULT_LANG);
         tmp.querySelectorAll('a u').forEach(u => u.replaceWith(...u.childNodes));    // links are underlined anyway
         state.savedRange = null; hideFrame();
         editor.innerHTML = tmp.innerHTML || '<p><br></p>';
@@ -23347,7 +23482,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           numbered: extras.numbered,
           hfFirst: !!fonts.hfFirst,
           fileHandle: handle || null,
-          fileName: file.name,
+          fileName: file.name, losses: extras.losses || null, lossesOk: false,
           dirty: false
         });
         renumberFootnotes();
@@ -23357,7 +23492,12 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         workspace.scrollTop = 0;
         setStatus(`Opened · ${state.font} ${state.sizePt} pt`);
         const skipped = (result.messages || []).filter(m => m.type === 'warning' && !/FEDR|style with ID|Unrecognised (paragraph|run|table) style/i.test(m.message)).length;
-        toast(`Opened “${docTitle.value}”` + (skipped ? ` · ${skipped} unsupported element${skipped > 1 ? 's' : ''} simplified` : ''));
+        if (hasLosses()) {
+          toast('Saving would change parts of this file. ', 6500);
+          const more = document.createElement('button'); more.type = 'button'; more.className = 'toast-btn'; more.textContent = 'Show';
+          more.addEventListener('click', () => { $('toast').classList.remove('show'); showLosses(); });
+          $('toast').appendChild(more);
+        } else toast(`Opened “${docTitle.value}”` + (skipped ? ` · ${skipped} unsupported element${skipped > 1 ? 's' : ''} simplified` : ''));
       } catch (err) {
         console.error(err);
         setStatus('Could not open the file', 'error');
@@ -23501,6 +23641,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         return f;
       }
 
+      const omml = (tex, color) => D.ImportedXmlComponent.fromXmlString(mathOMML(mathParse(tex, false), color && color !== '000000' ? color : null)).root[0];
       function runs(nodes, fmt, out) {
         out = out || [];
         nodes.forEach(n => {
@@ -23529,6 +23670,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             out.push(new D.FootnoteReferenceRun(id));
             return;
           }
+          if (tag === 'SPAN' && n.hasAttribute('data-tex')) { out.push(omml(n.getAttribute('data-tex'), fmt.color)); return; }
           if (tag === 'SPAN' && n.classList.contains('xref')) {
             const kid = new D.TextRun(Object.assign({ text: n.textContent }, runOptions(fmt)));
             if (out[out.length - 1] instanceof D.InternalHyperlink) out.push(new D.TextRun('\u200b'));   // two in a row would be read back as one
@@ -23541,9 +23683,10 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             return;
           }
           if (tag === 'A' && /^(https?:|mailto:|tel:)/i.test(n.getAttribute('href') || '')) {
-            const children = runs(Array.from(n.childNodes), Object.assign(formatFor(n, fmt), { link: true }), [])
-              .filter(r => r instanceof D.TextRun);
-            if (children.length) out.push(new D.ExternalHyperlink({ link: n.getAttribute('href'), children }));
+            let part = [];                                                   // references and formulas cannot sit inside a Word link
+            const flush = () => { if (part.length) out.push(new D.ExternalHyperlink({ link: n.getAttribute('href'), children: part })); part = []; };
+            runs(Array.from(n.childNodes), Object.assign(formatFor(n, fmt), { link: true }), []).forEach(r => { if (r instanceof D.TextRun) part.push(r); else { flush(); out.push(r); } });
+            flush();
             return;
           }
           if (BLOCK.has(tag)) {   // stray block inside inline content: soft line break
@@ -23594,13 +23737,14 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         const props = Object.assign({}, ctx.props, align ? { alignment: align } : {});
         if (tag === 'DIV' && el.classList.contains('toc')) {
           const tTitle = el.querySelector('.toc-title');
-          out.push(new D.Paragraph({ style: 'FsTocTitle', children: [new D.TextRun(tTitle ? tTitle.textContent : 'Contents')] }));
+          const list = { figure: 'Lof', table: 'Lot' }[el.getAttribute('data-list')] || 'Toc';
+          out.push(new D.Paragraph({ style: `Fs${list}Title`, children: [new D.TextRun(tTitle ? tTitle.textContent : 'Contents')] }));
           el.querySelectorAll('.toc-row').forEach(row => {
             const lvl = +(row.className.match(/l(\d)/) || [0, 1])[1];
             out.push(new D.Paragraph({
-              style: 'FsToc', indent: { left: (lvl - 1) * 360 },
+              style: `Fs${list}`, indent: { left: (lvl - 1) * 360 },
               tabStops: [{ type: D.TabStopType.RIGHT, position: TEXT_WIDTH, leader: 'dot' }],
-              children: [new D.TextRun({ text: row._label || row.firstChild.textContent, bold: lvl === 1 })].concat(
+              children: [new D.TextRun({ text: row._label || row.firstChild.textContent, bold: lvl === 1 && list === 'Toc' })].concat(
                 row._page ? [new D.TextRun({ children: [new D.Tab(), row._page] })] : [])
             }));
           });
@@ -23621,9 +23765,11 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           out.push(new D.Paragraph(Object.assign(props, { style: 'Fs' + k[0].toUpperCase() + k.slice(1), children: marked(el, kids) }))); return;
         }
         if (tag === 'P' && el.classList.contains('equation')) {
+          let math = trimmed(el);
+          if (!el.querySelector('img,sup.fn,.xref,.cmt,a,span,b,strong') && mathSource(el).trim()) math = null;       // typed, not drawn yet
           out.push(new D.Paragraph(Object.assign(props, {
             style: 'FsEquation', tabStops: [{ type: D.TabStopType.CENTER, position: Math.round(TEXT_WIDTH / 2) }, { type: D.TabStopType.RIGHT, position: TEXT_WIDTH }],
-            children: marked(el, [new D.TextRun({ children: [new D.Tab()] })]).concat(runs(trimmed(el), {}), [new D.TextRun({ children: [new D.Tab(), el.getAttribute('data-num') || ''], font: bodyFont })])
+            children: marked(el, [new D.TextRun({ children: [new D.Tab()] })]).concat(math ? runs(math, {}) : [omml(mathSource(el))], [new D.TextRun({ children: [new D.Tab(), el.getAttribute('data-num') || ''], font: bodyFont })])
           }))); return;
         }
         if (tag === 'P' && el.classList.contains('bibhead')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsBibHead' }), ctx.fmt)); return; }
@@ -23633,6 +23779,13 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         }
         if (tag === 'P' && el.classList.contains('abshead')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstractHead' }), ctx.fmt)); return; }
         if (tag === 'P' && el.classList.contains('abstract')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'FsAbstract' }), ctx.fmt)); return; }
+        if (tag === 'P' && el.classList.contains('caption') && el.hasAttribute('data-cap')) {
+          const m = (el.getAttribute('data-label') || '').match(/^(\D+)\s(\d+)$/) || ['', word(el.getAttribute('data-cap')), '1'];
+          curPt = blockPt(el, theme(), state.sizePt);
+          const text = runs(trimmed(el), ctx.fmt || {}), some = el.textContent.replace(/\u200b/g, '').trim();
+          out.push(new D.Paragraph(Object.assign(props, { style: 'Caption', keepNext: el.getAttribute('data-cap') === 'table',
+            children: marked(el, [new D.TextRun(m[1] + ' '), new D.SimpleField(`SEQ ${m[1]} \\* ARABIC`, m[2]), new D.TextRun(some ? ': ' : ':')]).concat(some ? text : []) }))); return;
+        }
         if (tag === 'P' && el.classList.contains('caption')) { out.push(paragraph(trimmed(el), Object.assign(props, { style: 'Caption' }), ctx.fmt)); return; }
         if (tag === 'P' && T.indent && el.parentElement === editor && !el.className && el.previousElementSibling &&
             el.previousElementSibling.tagName === 'P' && !el.previousElementSibling.className) {
@@ -23865,6 +24018,20 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           }, {
             id: 'FsToc', name: 'TOC entry', basedOn: 'Normal', next: 'Normal',
             paragraph: { spacing: { after: 40 }, alignment: D.AlignmentType.LEFT }
+          }, {
+            id: 'FsLofTitle', name: 'Figure List Heading', basedOn: 'Normal', next: 'Normal',
+            run: { font: headFont, size: Math.round(T.h[1] * 2), bold: true, color: T.color },
+            paragraph: { spacing: { before: 120, after: 120 }, alignment: D.AlignmentType.LEFT }
+          }, {
+            id: 'FsLof', name: 'Figure List Entry', basedOn: 'Normal', next: 'Normal',
+            paragraph: { spacing: { after: 40 }, alignment: D.AlignmentType.LEFT }
+          }, {
+            id: 'FsLotTitle', name: 'Table List Heading', basedOn: 'Normal', next: 'Normal',
+            run: { font: headFont, size: Math.round(T.h[1] * 2), bold: true, color: T.color },
+            paragraph: { spacing: { before: 120, after: 120 }, alignment: D.AlignmentType.LEFT }
+          }, {
+            id: 'FsLot', name: 'Table List Entry', basedOn: 'Normal', next: 'Normal',
+            paragraph: { spacing: { after: 40 }, alignment: D.AlignmentType.LEFT }
           }]
         },
         numbering: {
@@ -23971,6 +24138,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     let saving = false;
     async function save(asCopy) {
       if (saving) return;
+      if (hasLosses() && !state.lossesOk) return showLosses(asCopy ? 'copy' : 'save');
       saving = true;
       const btn = $('saveBtn');
       btn.disabled = true;
@@ -24048,6 +24216,13 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       }
     }
     $('saveBtn').addEventListener('click', () => save(false));
+    $('lossDialog').addEventListener('close', () => {
+      const v = $('lossDialog').returnValue, how = lossDone; lossDone = null;
+      if (!how || (v !== 'copy' && v !== 'over')) return;
+      state.lossesOk = true;
+      if (v === 'copy') { docTitle.value = (docTitle.value.trim() || 'Untitled document') + ' (Feder)'; state.fileHandle = null; state.fileName = null; renderFileName(); }
+      save(v === 'over' && how === 'copy');
+    });
 
     // ======================================================================
     // Find & replace
@@ -24064,7 +24239,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     function closeFind() { findbar.classList.remove('open'); showMatches([]); restoreSelection(); }
     function textNodes() {
       const w = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT, {
-        acceptNode: n => n.parentElement && n.parentElement.closest('sup.fn, span.xref, .toc, .pg-gap') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+        acceptNode: n => n.parentElement && n.parentElement.closest('sup.fn, span.xref, span.math, .toc, .pg-gap') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
       });
       const list = [];
       while (w.nextNode()) list.push(w.currentNode);
@@ -24723,7 +24898,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         const diff = targetTop - box(u).top;          // correct for margin collapsing
         if (Math.abs(diff) > 0.5) { mt += diff; u.style.marginTop = mt + 'px'; }
       };
-      const isHeading = u => /^H[1-6]$/.test(u.tagName);
+      const isHeading = u => /^H[1-6]$/.test(u.tagName) || (isCls(u, 'caption') && u.getAttribute('data-cap') === 'table' && !!u.nextElementSibling && u.nextElementSibling.tagName === 'TABLE') ||
+        (u.tagName === 'P' && !!u.querySelector('img') && isCls(u.nextElementSibling, 'caption') && u.nextElementSibling.getAttribute('data-cap') === 'figure');
       for (let idx = 0, guard = 0; idx < units.length && guard < units.length * 3 + 50; idx++, guard++) {
         const u = units[idx];
         if (u.tagName === 'HR' && u.classList.contains('page-break')) { forceNext = true; continue; }
@@ -24821,6 +24997,18 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       const list = $('fnEndlist');
       list.innerHTML = '';
       editor.querySelectorAll('sup.fn').forEach((sup, i) => list.appendChild(makeFnItem(sup, i + 1, 'fn-end-item')));
+    }
+    // Web view: the text wraps at the edge of the window, or at a chosen line length
+    const WEB_WIDTHS = [['full', 'Full window', ''], ['wide', 'Wide column', '64rem'], ['narrow', 'Reading width', '44rem']];
+    function applyWebWidth() {
+      const w = (WEB_WIDTHS.find(x => x[0] === state.webWidth) || WEB_WIDTHS[0])[2];
+      if (w) document.body.style.setProperty('--web-w', w); else document.body.style.removeProperty('--web-w');
+    }
+    function widthDrop(btn) {
+      openDrop(btn, () => {
+        dmLabel('Line length in web view');
+        WEB_WIDTHS.forEach(([k, name]) => dmItem(name, () => { state.webWidth = k; applyWebWidth(); state.viewSet = true; if (isPageView()) setPageView(false); else { saveUi(); paginate(); } }, { active: (state.webWidth || 'full') === k }));
+      });
     }
     function setPageView(on) {
       document.body.classList.toggle('page-view', on);
@@ -25297,7 +25485,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       saveSelection();
       dm.innerHTML = '';
       build(dm);
-      dm.classList.add('open');
+      dm.classList.add('open'); dmAt = Date.now();
       dmAnchor = anchor;
       const r = anchor.getBoundingClientRect();
       const w = dm.offsetWidth;
@@ -25321,7 +25509,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     }
     function dmRule() { dm.appendChild(document.createElement('hr')); }
     document.addEventListener('click', e => { if (dmAnchor && !dm.contains(e.target) && !dmAnchor.contains(e.target)) closeDrop(); });
-    workspace.addEventListener('scroll', closeDrop, { passive: true });
+    let dmAt = 0;                                            // the page may still settle for a moment after an edit
+    workspace.addEventListener('scroll', () => { if (Date.now() - dmAt > 400) closeDrop(); }, { passive: true });
 
     // ---- Insert: table grid picker ----
     function insertTableSize(cols, rows) {
@@ -25414,64 +25603,364 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     const MATH_WORDS = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ', epsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π',
       rho: 'ρ', sigma: 'σ', Sigma: 'Σ', tau: 'τ', phi: 'φ', omega: 'ω', Omega: 'Ω', sum: '∑', prod: '∏', int: '∫', inf: '∞', infinity: '∞',
       sqrt: '√', partial: '∂', nabla: '∇', degree: '°', approx: '≈', times: '×', cdot: '·', in: '∈' };
-    const MATH_SIGNS = [['<=', '≤'], ['>=', '≥'], ['!=', '≠'], ['+-', '±'], ['->', '→'], ['<-', '←'], ['=>', '⇒'], ['~=', '≈'], ['*', '·']];
+    const MATH_SIGNS = [['<=', '≤'], ['>=', '≥'], ['!=', '≠'], ['+-', '±'], ['->', '→'], ['=>', '⇒'], ['~=', '≈'], ['*', '·']];
     // these need their backslash, because many are also ordinary words
     const TEX_WORDS = { eta: 'η', zeta: 'ζ', iota: 'ι', kappa: 'κ', nu: 'ν', xi: 'ξ', chi: 'χ', psi: 'ψ', varphi: 'φ', varepsilon: 'ε', Gamma: 'Γ', Theta: 'Θ', Lambda: 'Λ', Pi: 'Π', Phi: 'Φ', Psi: 'Ψ', Xi: 'Ξ',
       leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', pm: '±', infty: '∞', div: '÷', in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪', cap: '∩', emptyset: '∅', forall: '∀', exists: '∃',
       to: '→', rightarrow: '→', leftarrow: '←', leftrightarrow: '↔', Rightarrow: '⇒', Leftrightarrow: '⇔', sim: '∼', equiv: '≡', propto: '∝', ll: '≪', gg: '≫', ldots: '…', dots: '…', cdots: '⋯', oint: '∮', quad: '\u2003', qquad: '\u2003\u2003', circ: '∘', perp: '⊥', angle: '∠' };
     delete MATH_WORDS.in;
     const mathSymbol = (w, tex) => (has(MATH_WORDS, w) && MATH_WORDS[w]) || (tex && has(TEX_WORDS, w) && TEX_WORDS[w]) || '';
-    const MATH_SEL = 'span.math, span[style*="Cambria Math"], p.equation';
+    const MATH_SEL = 'span.math, p.equation';
     const escText = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    // tex: only commands with a backslash become symbols (for formulas typed straight into the page)
-    function mathToHtml(src, tex) {
-      let t = src.replace(/\u200b/g, '').replace(/\u00a0/g, ' ').replace(/\\(left|right|displaystyle|limits)(?![A-Za-z])/g, '').replace(/\\[,;:!]/g, ' ');
-      MATH_SIGNS.forEach(([a, b]) => { t = t.split(a).join(b); });
-      const parse = str => {
-        let i = 0, out = '';
-        const group = () => {
-          while (str[i] === ' ') i++;
-          if (str[i] === '{') {
-            let d = 1, j = i + 1;
-            while (j < str.length && d) { if (str[j] === '{') d++; if (str[j] === '}') d--; j++; }
-            const g = str.slice(i + 1, d ? j : j - 1); i = j; return g;
+    // ======================================================================
+    // Formulas: LaTeX source (data-tex) → tree → MathML on screen, Word equation in the file
+    // ======================================================================
+    const texName = {};
+    [MATH_WORDS, TEX_WORDS].forEach(d => Object.keys(d).forEach(k => { const v = d[k]; if (!/^(inf|infinity|degree|sqrt|le|ge|ne|quad|qquad|dots)$/.test(k) && !texName[v]) texName[v] = '\\' + k; }));
+    Object.assign(texName, { '°': '\\degree', '∞': '\\infty', '√': '\\surd', '{': '\\{', '}': '\\}', '%': '\\%', '&': '\\&', '#': '\\#', '_': '\\_', '‖': '\\|', '$': '\\$', '\\': '\\backslash' });
+    const MATH_FN = new Set('sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh log ln lg exp max min sup lim limsup liminf arg argmax argmin det dim ker gcd deg Pr Var Cov Corr'.split(' '));
+    const FN_LIMITS = /^(max|min|sup|inf|lim|limsup|liminf|argmax|argmin|det|gcd|Pr)$/;
+    const NARY = { sum: '∑', prod: '∏', coprod: '∐', int: '∫', iint: '∬', iiint: '∭', oint: '∮', bigcup: '⋃', bigcap: '⋂' };
+    const NARY_CH = new Set(Object.values(NARY)), NARY_TEX = {};
+    Object.keys(NARY).forEach(k => { NARY_TEX[NARY[k]] = '\\' + k; });
+    const ACCENTS = { hat: ['^', '\u0302'], widehat: ['^', '\u0302', 1], bar: ['¯', '\u0305'], overline: ['¯', '\u0305', 1], vec: ['→', '\u20d7'], tilde: ['~', '\u0303'], widetilde: ['~', '\u0303', 1], dot: ['˙', '\u0307'], ddot: ['¨', '\u0308'] };
+    const MATRIX = { matrix: ['', ''], pmatrix: ['(', ')'], bmatrix: ['[', ']'], vmatrix: ['|', '|'], Vmatrix: ['‖', '‖'], cases: ['{', ''], aligned: ['', ''] };
+    const BB = { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' }, CAL = { B: 'ℬ', E: 'ℰ', F: 'ℱ', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', R: 'ℛ' };
+    const styled = (c, map, base) => map[c] || (/[A-Z]/.test(c) ? String.fromCodePoint(base + c.charCodeAt(0) - 65) : c);
+    const FENCE_CMD = { langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉', lbrace: '{', rbrace: '}', vert: '|', Vert: '‖' };
+    const row = c => c.length === 1 ? c[0] : { k: 'row', c };
+
+    // words: names without a backslash count too (alpha, sqrt(x), sin), as typed in the formula dialog
+    function mathParse(src, words) {
+      let s = String(src).replace(/\u200b/g, '').replace(/\u00a0/g, ' ');
+      MATH_SIGNS.forEach(([a, b]) => { s = s.split(a).join(b); });
+      let i = 0, letters = 0, depth = 0;
+      const ws = () => { while (/\s/.test(s[i] || '')) i++; };
+      const cmdAt = () => { const m = s.slice(i, i + 40).match(/^\\([A-Za-z]+|[^])/); return m ? m[1] : ''; };
+      const braced = () => {                                   // raw text of {…}
+        ws();
+        if (s[i] !== '{') return s[i] ? s[i++] : '';
+        let d = 1, j = ++i;
+        while (j < s.length && d) { if (s[j] === '{') d++; else if (s[j] === '}') d--; j++; }
+        const t = s.slice(i, d ? j : j - 1); i = j; return t;
+      };
+      const closeAt = from => {                                // the bracket belonging to the one at from
+        let d = 0, b = 0;
+        for (let j = from; j < s.length; j++) {
+          if (s[j] === '\\') { if (/^\\(right|end|\\)/.test(s.slice(j, j + 6)) && !b) return -1; j++; continue; }
+          if (s[j] === '{') b++; else if (s[j] === '}') { if (--b < 0) return -1; } else if (b) continue;
+          else if (s[j] === '&') return -1;
+          else if ('(['.includes(s[j])) d++; else if (')]'.includes(s[j]) && --d === 0) return j;
+        }
+        return -1;
+      };
+      function parseRow(stop) {
+        const out = [];
+        if (++depth > 60) { depth--; const t = s.slice(i); i = s.length; return { k: 'raw', t }; }
+        for (;;) {
+          const had = i; ws();
+          if (i >= s.length || stop()) break;
+          if (words && i > had && out.length && out[out.length - 1].k === 'n' && /[A-Za-zµ°]/.test(s[i])) out.push({ k: 'sp', w: 0.2 });
+          const a = scripts(atom());
+          if (a) out.push(a);
+        }
+        depth--;
+        return row(out);
+      }
+      function scripts(b) {
+        if (!b) return b;
+        let sub = null, sup = null;
+        for (;;) {
+          const at = i; ws();
+          if (s[i] === '\\' && /^\\(no)?limits(?![A-Za-z])/.test(s.slice(i, i + 10))) { i += s[i + 1] === 'n' ? 9 : 7; continue; }
+          if (s[i] === "'") { let t = ''; while (s[i] === "'") { t += '′'; i++; } sup = sup ? row([sup, { k: 'o', t }]) : { k: 'o', t }; }
+          else if (s[i] === '^' && i + 1 < s.length) { i++; const g = arg(); sup = sup ? row([sup, g]) : g; }
+          else if (s[i] === '_' && i + 1 < s.length) { i++; const g = arg(); sub = sub ? row([sub, g]) : g; }
+          else { i = at; break; }
+        }
+        if (!sub && !sup) return b;
+        return b.k === 'nary' ? Object.assign(b, { sub, sup }) : { k: 'ss', b, sub, sup, lim: b.k === 'fn' && FN_LIMITS.test(b.t) };
+      }
+      function arg() {
+        ws();
+        if (i >= s.length) return row([]);
+        if (s[i] === '{') { i++; const r = parseRow(() => s[i] === '}'); i++; return r; }
+        const m = s.slice(i).match(/^[-−+]?[0-9]+(\.[0-9]+)?/);
+        if (m) { i += m[0].length; return mathNum(m[0]); }
+        return atom() || row([]);
+      }
+      const mathNum = t => /^[-−+]/.test(t) ? row([{ k: 'o', t: t[0] }, { k: 'n', t: t.slice(1) }]) : { k: 'n', t };
+      const sym = t => NARY_CH.has(t) ? { k: 'nary', t } : /^[\p{L}∞∅°…⋯∂∇]$/u.test(t) ? { k: 'i', t } : { k: 'o', t };
+      const delim = () => { ws(); if (s[i] === '\\') { const c = cmdAt(); i += c.length + 1; return FENCE_CMD[c] || (c === '|' ? '‖' : /^[{}]$/.test(c) ? c : ''); } const c = s[i++] || ''; return c === '.' ? '' : c === '<' ? '⟨' : c === '>' ? '⟩' : c; };
+      function atom() {
+        const ch = s[i];
+        if (ch === undefined) return null;
+        if (ch === '{') { i++; const r = parseRow(() => s[i] === '}'); i++; return r; }
+        if (ch === '}' || ch === '&') { i++; return null; }
+        if (ch === '\\') return command();
+        if (ch === '^' || ch === '_') { if (i + 1 >= s.length) { i++; return { k: 'o', t: ch }; } return { k: 'row', c: [] }; }
+        let m = s.slice(i).match(/^[0-9]+(?:[.,][0-9]+)*/);
+        if (m) { i += m[0].length; return { k: 'n', t: m[0] }; }
+        if ('(['.includes(ch)) {
+          const z = closeAt(i);
+          if (z < 0) { i++; return { k: 'o', t: ch }; }
+          i++; const e = parseRow(() => i >= z); i = z + 1;
+          return { k: 'fence', o: ch, c: s[z], e };
+        }
+        if (/[A-Za-z]/.test(ch)) {
+          if (words && i >= letters) {
+            const w = s.slice(i).match(/^[A-Za-z]+/)[0];
+            if (w === 'sqrt' && s[i + 4] === '(' && closeAt(i + 4) > 0) { const z = closeAt(i + 4); i += 5; const e = parseRow(() => i >= z); i = z + 1; return { k: 'rad', e }; }
+            if (has(NARY, w)) { i += w.length; return { k: 'nary', t: NARY[w] }; }
+            if (w !== 'inf' && MATH_FN.has(w)) { i += w.length; return { k: 'fn', t: w }; }
+            if (has(MATH_WORDS, w) && w !== 'sqrt') { i += w.length; return sym(MATH_WORDS[w]); }
+            letters = i + w.length;
           }
-          const m = str.slice(i).match(/^(\\[A-Za-z]+|-?[0-9.]+|[^])/); if (!m) return '';
-          i += m[0].length; return m[0];
-        };
-        const paren = g => /^(\\?[A-Za-zα-ωΑ-Ω]+|[0-9.]+|[^])?$/.test(g.trim()) ? parse(g.trim()) : '(' + parse(g) + ')';
-        while (i < str.length) {
-          const ch = str[i];
-          let m;
-          if ((ch === '^' || ch === '_') && i + 1 < str.length) { i++; const g = group(), k = ch === '^' ? 'sup' : 'sub'; out += `<${k}>${parse(g)}</${k}>`; }
-          else if (ch === '\\' && (m = str.slice(i).match(/^\\([A-Za-z]+)/))) {
-            i += m[0].length;
-            const w = m[1];
-            if (/^[dt]?frac$/.test(w)) { const a = group(), b = group(); out += paren(a) + '/' + paren(b); }
-            else if (w === 'sqrt' && /^\s*\{/.test(str.slice(i))) out += '√' + paren(group());
-            else if (/^(text|mathrm|mathbf|operatorname)$/.test(w)) out += escText(group());
-            else { out += mathSymbol(w, true) || escText(w); if (mathSymbol(w, true) && str[i] === ' ' && /[A-Za-z0-9]/.test(str[i + 1] || '')) i++; }
+          i++; return { k: 'i', t: ch };
+        }
+        const c = String.fromCodePoint(s.codePointAt(i)); i += c.length;
+        return sym(c);
+      }
+      function command() {
+        const c = cmdAt(); i += c.length + 1;
+        if (!c) return { k: 'o', t: '\\' };
+        if (/^[dt]?frac$/.test(c)) { const a = arg(), b = arg(); return { k: 'frac', a, b }; }
+        if (c === 'binom') { const a = arg(), b = arg(); return { k: 'mat', o: '(', c: ')', rows: [[a], [b]] }; }
+        if (c === 'sqrt') { ws(); let d = null; if (s[i] === '[') { i++; d = parseRow(() => s[i] === ']'); i++; } return { k: 'rad', e: arg(), d }; }
+        if (/^(text|textrm|mbox)$/.test(c)) return { k: 't', t: braced() };
+        if (/^(mathrm|operatorname|mathbf|boldsymbol|textbf|bm)$/.test(c)) { const t = braced(), bold = !/^(mathrm|operatorname)$/.test(c); const u = t.replace(/\\([A-Za-z]+)\s?/g, (m, w) => mathSymbol(w, true) || m); return !bold && MATH_FN.has(u) ? { k: 'fn', t: u } : { k: bold ? 'bf' : 'rm', t: u }; }
+        if (c === 'mathbb' || c === 'mathcal') { const t = braced(); return { k: 'i', t: Array.from(t).map(x => c === 'mathbb' ? styled(x, BB, 0x1D538) : styled(x, CAL, 0x1D49C)).join(''), tex: `\\${c}{${t}}` }; }
+        if (has(ACCENTS, c)) return { k: 'acc', n: c, e: arg() };
+        if (c === 'left') { const o = delim(), e = parseRow(() => /^\\right(?![A-Za-z])/.test(s.slice(i, i + 7))); let z = ''; if (i < s.length) { i += 6; z = delim(); } return { k: 'fence', o, c: z, e, lr: 1 }; }
+        if (c === 'right') { delim(); return null; }
+        if (c === 'begin') {
+          const env = braced(), br = MATRIX[env.replace('*', '')];
+          if (!br) return { k: 'raw', t: `\\begin{${env}}` };
+          const rows = [[]], end = () => /^(&|\\\\|\\end(?![A-Za-z]))/.test(s.slice(i, i + 5));
+          for (;;) {
+            rows[rows.length - 1].push(parseRow(end));
+            if (s[i] === '&') i++; else if (s[i] === '\\' && s[i + 1] === '\\') { i += 2; rows.push([]); } else { if (i < s.length) { i += 4; braced(); } break; }
           }
-          else if ((m = str.slice(i).match(/^[A-Za-z]+/))) { i += m[0].length; out += (!tex && mathSymbol(m[0])) || (m[0].length === 1 ? `<i>${m[0]}</i>` : m[0]); }
-          else { out += escText(ch); i++; }
+          const last = rows[rows.length - 1];
+          if (rows.length > 1 && last.length === 1 && last[0].k === 'row' && !last[0].c.length) rows.pop();
+          return { k: 'mat', o: br[0], c: br[1], rows, env };
+        }
+        if (c === 'end') { braced(); return null; }
+        if (has(NARY, c)) return { k: 'nary', t: NARY[c] };
+        if (MATH_FN.has(c)) return { k: 'fn', t: c };
+        if (/^(displaystyle|textstyle|limits|nolimits|big|Big|bigl|bigr|Bigl|Bigr|bigg|Bigg)$/.test(c)) return null;
+        const space = { ',': 0.17, ':': 0.22, ';': 0.28, ' ': 0.25, '!': 0, quad: 1, qquad: 2 };
+        if (has(space, c)) return space[c] ? { k: 'sp', w: space[c] } : null;
+        if (/^[{}%&#_$]$/.test(c)) return { k: 'o', t: c };
+        if (c === '|') return { k: 'o', t: '‖' };
+        if (has(FENCE_CMD, c)) return { k: 'o', t: FENCE_CMD[c] };
+        const g = mathSymbol(c, true);
+        return g && c !== 'sqrt' ? sym(g) : { k: 'raw', t: '\\' + c };
+      }
+      return parseRow(() => false);
+    }
+    const kidsOf = n => n.k === 'row' ? n.c : [n];
+    const isRow = n => n.k === 'row' && !n.c.length;
+    // tree → LaTeX, so that every formula can be opened again
+    function mathTex(n) {
+      const glue = list => list.reduce((a, b) => a + (/\\[A-Za-z]+$/.test(a) && /^[A-Za-z]/.test(b) ? ' ' : '') + b, '');
+      const g = x => `{${mathTex(x)}}`, one = x => (x.k === 'n' || x.k === 'i') && x.t.length === 1 && !x.tex && !texName[x.t] ? x.t : g(x);
+      const ch = t => Array.from(t).map(c => texName[c] || c).reduce((a, b) => a + (/\\[A-Za-z]+$/.test(a) && /^[A-Za-z]/.test(b) ? ' ' : '') + b, '');
+      const sc = x => (x.sub ? '_' + one(x.sub) : '') + (x.sup ? '^' + one(x.sup) : '');
+      const fc = c => c === '' ? '.' : c === '{' ? '\\{' : c === '}' ? '\\}' : c === '‖' ? '\\|' : Object.keys(FENCE_CMD).filter(k => FENCE_CMD[k] === c && !/brace|vert/i.test(k)).map(k => `\\${k} `)[0] || c;
+      switch (n.k) {
+        case 'row': return glue(n.c.map((x, k) => (x.k === 'o' && /^[=<>≤≥≠≈+−±·×→⇒∼≡∈-]$/.test(x.t) && k ? ' ' + ch(x.t) + ' ' : mathTex(x)))).replace(/ {2,}/g, ' ').trim();
+        case 'i': return n.tex || ch(n.t);
+        case 'n': return n.t;
+        case 'o': return /^′+$/.test(n.t) ? '\\prime'.repeat(0) + "'".repeat(n.t.length) : ch(n.t);
+        case 'fn': return /^(limsup|liminf|argmax|argmin|Var|Cov|Corr)$/.test(n.t) ? `\\operatorname{${n.t}}` : '\\' + n.t;
+        case 't': return `\\text{${n.t}}`;
+        case 'rm': return `\\mathrm{${n.t}}`;
+        case 'bf': return `\\mathbf{${n.t}}`;
+        case 'raw': return n.t;
+        case 'sp': return n.w >= 2 ? '\\qquad' : n.w >= 1 ? '\\quad' : '\\,';
+        case 'frac': return '\\frac' + g(n.a) + g(n.b);
+        case 'rad': return '\\sqrt' + (n.d ? `[${mathTex(n.d)}]` : '') + g(n.e);
+        case 'ss': return (/^(row|frac|ss)$/.test(n.b.k) ? g(n.b) : mathTex(n.b)) + (n.sup && !n.sub && n.sup.k === 'o' && /^′+$/.test(n.sup.t) ? "'".repeat(n.sup.t.length) : sc(n));
+        case 'nary': return NARY_TEX[n.t] + sc(n);
+        case 'acc': return '\\' + n.n + g(n.e);
+        case 'fence': return n.lr ? `\\left${fc(n.o)}${mathTex(n.e)}\\right${fc(n.c)}` : n.o + mathTex(n.e) + n.c;
+        case 'mat': { const env = n.env || Object.keys(MATRIX).find(k => MATRIX[k][0] === n.o && MATRIX[k][1] === n.c) || 'matrix'; return `\\begin{${env}}` + n.rows.map(r => r.map(mathTex).join(' & ')).join(' \\\\ ') + `\\end{${env}}`; }
+      }
+      return '';
+    }
+    // tree → MathML, which the browser draws itself
+    function mathML(n) {
+      const e = escText, w = (tag, x, a) => `<${tag}${a ? ' ' + a : ''}>${x}</${tag}>`, m = x => w('mrow', mathML(x));
+      switch (n.k) {
+        case 'row': return n.c.map((x, k) => {
+          const nx = n.c[k + 1], fn = x.k === 'fn' || (x.k === 'ss' && x.b.k === 'fn');
+          return mathML(x) + (fn && nx && !/^(fence|o|sp)$/.test(nx.k) ? '<mspace width="0.17em"></mspace>' : '');
+        }).join('');
+        case 'i': return w('mi', e(n.t));
+        case 'n': return w('mn', e(n.t));
+        case 'fn': return w('mi', e(n.t), 'mathvariant="normal"');
+        case 'o': return w('mo', e(n.t === '-' ? '−' : n.t), /^[()[\]{}|‖/⟨⟩⌊⌋⌈⌉]$/.test(n.t) ? 'stretchy="false"' : /^[,;]$/.test(n.t) ? 'separator="true"' : '');
+        case 't': return w('mtext', e(n.t.replace(/ /g, '\u00a0')));
+        case 'rm': return w('mi', e(n.t), 'mathvariant="normal"');
+        case 'bf': return w('mi', e(n.t), 'mathvariant="normal" style="font-weight: bold"');
+        case 'raw': return w('mtext', e(n.t), 'style="color: #c00000"');
+        case 'sp': return `<mspace width="${n.w}em"></mspace>`;
+        case 'frac': return w('mfrac', m(n.a) + m(n.b));
+        case 'rad': return n.d ? w('mroot', m(n.e) + m(n.d)) : w('msqrt', mathML(n.e));
+        case 'ss': case 'nary': {
+          const b = n.k === 'nary' ? w('mo', n.t, /[∑∏∐⋃⋂]/.test(n.t) ? 'movablelimits="true"' : '') : n.b.k === 'row' ? m(n.b) : mathML(n.b) || '<mrow></mrow>';
+          const under = n.k === 'nary' ? /[∑∏∐⋃⋂]/.test(n.t) : n.lim, base = n.k === 'ss' && n.lim ? w('mo', e(n.b.t), 'movablelimits="true" lspace="0" rspace="0"') : b;
+          if (n.sub && n.sup) return w(under ? 'munderover' : 'msubsup', base + m(n.sub) + m(n.sup));
+          if (n.sub) return w(under ? 'munder' : 'msub', base + m(n.sub));
+          if (n.sup) return w(under ? 'mover' : 'msup', base + m(n.sup));
+          return b;
+        }
+        case 'acc': return w('mover', m(n.e) + w('mo', ACCENTS[n.n][0], `stretchy="${ACCENTS[n.n][2] || n.n === 'bar' ? 'true' : 'false'}"`), 'accent="true"');
+        case 'fence': return w('mrow', (n.o ? w('mo', e(n.o), 'fence="true" form="prefix"') : '') + mathML(n.e) + (n.c ? w('mo', e(n.c), 'fence="true" form="postfix"') : ''));
+        case 'mat': return w('mrow', (n.o ? w('mo', e(n.o), 'fence="true" form="prefix"') : '') + w('mtable', n.rows.map(r => w('mtr', r.map((c, k) => w('mtd', mathML(c), n.env === 'cases' ? 'style="text-align: left"' : n.env === 'aligned' ? `style="text-align: ${k % 2 ? 'left' : 'right'}"` : '')).join(''))).join('')) + (n.c ? w('mo', e(n.c), 'fence="true" form="postfix"') : ''));
+      }
+      return '';
+    }
+    // tree → Word equation (OMML)
+    function mathOMML(tree, color) {
+      const MV = v => `m:val="${escText(v).replace(/"/g, '&quot;')}"`;
+      const wr = extra => `<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/>${extra || ''}${color ? `<w:color w:val="${color}"/>` : ''}</w:rPr>`;
+      const run = (t, pr, extra) => `<m:r>${pr ? `<m:rPr>${pr}</m:rPr>` : ''}${wr(extra)}<m:t xml:space="preserve">${escText(t)}</m:t></m:r>`;
+      const ctl = `<m:ctrlPr>${wr()}</m:ctrlPr>`, box = (tag, x) => `<m:${tag}>${x === null ? '' : list(kidsOf(x))}</m:${tag}>`;
+      const REL = /^[=<>≤≥≠≈∼≡→⇒∈,;+−±-]$/;
+      function list(c) {
+        let out = '';
+        for (let k = 0; k < c.length; k++) {
+          const fn = c[k].k === 'fn' || (c[k].k === 'ss' && c[k].b.k === 'fn'), nx = c[k + 1];
+          if (fn && nx && !/^(o|sp|nary|fn)$/.test(nx.k)) { out += `<m:func><m:funcPr>${ctl}</m:funcPr><m:fName>${one(c[k])}</m:fName><m:e>${one(nx)}</m:e></m:func>`; k++; continue; }
+          if (c[k].k !== 'nary') { out += one(c[k]); continue; }
+          const n = c[k], body = [];                                        // Word wants to know what is summed up
+          while (k + 1 < c.length && !(c[k + 1].k === 'o' && REL.test(c[k + 1].t))) { body.push(c[++k]); if (body[body.length - 1].k === 'nary') { body.push(...c.slice(k + 1)); k = c.length; } }
+          out += `<m:nary><m:naryPr><m:chr ${MV(n.t)}/><m:limLoc m:val="${/[∑∏∐⋃⋂]/.test(n.t) ? 'undOvr' : 'subSup'}"/>${n.sub ? '' : '<m:subHide m:val="1"/>'}${n.sup ? '' : '<m:supHide m:val="1"/>'}${ctl}</m:naryPr>${box('sub', n.sub || null)}${box('sup', n.sup || null)}<m:e>${body.length ? list(body) : run('\u200b')}</m:e></m:nary>`;
         }
         return out;
-      };
-      return parse(t);
+      }
+      function one(n) {
+        switch (n.k) {
+          case 'row': return list(n.c);
+          case 'i': case 'n': case 'o': return run(n.t);
+          case 'fn': case 'rm': return run(n.t, '<m:sty m:val="p"/>');
+          case 'bf': return run(n.t, '<m:sty m:val="b"/>', '<w:b/>');
+          case 't': case 'raw': return run(n.t, '<m:nor/>');
+          case 'sp': return run(n.w >= 2 ? '\u2003\u2003' : n.w >= 1 ? '\u2003' : '\u2009');
+          case 'frac': return `<m:f><m:fPr>${ctl}</m:fPr>${box('num', n.a)}${box('den', n.b)}</m:f>`;
+          case 'rad': return `<m:rad><m:radPr>${n.d ? '' : '<m:degHide m:val="1"/>'}${ctl}</m:radPr>${box('deg', n.d || null)}${box('e', n.e)}</m:rad>`;
+          case 'ss': {
+            if (n.lim && n.sub) { const low = `<m:limLow><m:limLowPr>${ctl}</m:limLowPr>${box('e', n.b)}${box('lim', n.sub)}</m:limLow>`; return n.sup ? `<m:sSup><m:sSupPr>${ctl}</m:sSupPr><m:e>${low}</m:e>${box('sup', n.sup)}</m:sSup>` : low; }
+            const tag = n.sub && n.sup ? 'sSubSup' : n.sub ? 'sSub' : 'sSup';
+            return `<m:${tag}><m:${tag}Pr>${ctl}</m:${tag}Pr>${box('e', n.b)}${n.sub ? box('sub', n.sub) : ''}${n.sup ? box('sup', n.sup) : ''}</m:${tag}>`;
+          }
+          case 'acc': return /^(bar|overline)$/.test(n.n) ? `<m:bar><m:barPr><m:pos m:val="top"/>${ctl}</m:barPr>${box('e', n.e)}</m:bar>` : `<m:acc><m:accPr><m:chr ${MV(ACCENTS[n.n][1])}/>${ctl}</m:accPr>${box('e', n.e)}</m:acc>`;
+          case 'fence': return `<m:d><m:dPr><m:begChr ${MV(n.o)}/><m:endChr ${MV(n.c)}/>${ctl}</m:dPr>${box('e', n.e)}</m:d>`;
+          case 'mat': {
+            const cols = Math.max(...n.rows.map(r => r.length)), jc = n.env === 'cases' ? 'left' : 'center';
+            const mat = `<m:m><m:mPr><m:mcs><m:mc><m:mcPr><m:count m:val="${cols}"/><m:mcJc m:val="${jc}"/></m:mcPr></m:mc></m:mcs>${ctl}</m:mPr>${n.rows.map(r => `<m:mr>${Array.from({ length: cols }, (_, k) => r[k] ? box('e', r[k]) : '<m:e></m:e>').join('')}</m:mr>`).join('')}</m:m>`;
+            return n.o || n.c ? `<m:d><m:dPr><m:begChr ${MV(n.o)}/><m:endChr ${MV(n.c)}/>${ctl}</m:dPr><m:e>${mat}</m:e></m:d>` : mat;
+          }
+        }
+        return '';
+      }
+      return `<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:w="${W_NS}">${list(kidsOf(tree))}</m:oMath>`;
     }
-    // the other way round, so that every formula can be opened again
+    // Word equation → LaTeX
+    function ommlTex(el) {
+      const part = (x, n) => Array.from(x.children).filter(c => c.localName === n);
+      const attr = (x, pr, n, or) => { const q = part(x, pr)[0], v = q && part(q, n)[0]; if (!v) return or; const a = Array.from(v.attributes).find(y => y.localName === 'val'); return a ? a.value : ''; };
+      const join = list => list.reduce((a, b) => a + (/\\[A-Za-z]+$/.test(a) && /^[A-Za-z]/.test(b) ? ' ' : '') + b, '');
+      const all = els => join(els.map(read)), of = (x, n) => all(part(x, n)), g = (x, n) => `{${of(x, n)}}`;
+      const base = x => { const t = of(x, 'e'); return Array.from(t).length === 1 || /^\\[A-Za-z]+$/.test(t) || /^\\(bar|hat|tilde|vec|mathbf|mathrm|operatorname)\{[^{}]*\}$/.test(t) ? t : `{${t}}`; };
+      const ch = t => join(Array.from(t.replace(/\u200b/g, '')).map(c => c === '\u2003' ? '\\quad' : c === '\u2009' ? '\\,' : c === '−' ? '-' : texName[c] || (NARY_TEX[c] || c)));
+      const fc = c => c === '' ? '.' : c === '{' ? '\\{' : c === '}' ? '\\}' : c === '‖' ? '\\|' : { '⟨': '\\langle ', '⟩': '\\rangle ', '⌊': '\\lfloor ', '⌋': '\\rfloor ', '⌈': '\\lceil ', '⌉': '\\rceil ' }[c] || c;
+      const cells = m => part(m, 'mr').map(r => part(r, 'e').map(read).join(' & ')).join(' \\\\ ');
+      function read(x) {
+        switch (x.localName) {
+          case 'r': {
+            const t = part(x, 't').map(q => q.textContent).join(''), pr = part(x, 'rPr').find(q => /math/.test(q.namespaceURI)), sty = attr(x, 'rPr', 'sty', '');
+            if (!t) return '';
+            if (pr && part(pr, 'nor').length) return `\\text{${t}}`;
+            if (MATH_FN.has(t.trim())) return /^(limsup|liminf|argmax|argmin|Var|Cov|Corr)$/.test(t.trim()) ? `\\operatorname{${t.trim()}}` : '\\' + t.trim();
+            if (sty === 'b' || sty === 'bi') return `\\mathbf{${t}}`;
+            if (sty === 'p' && /^[\p{L}]+$/u.test(t)) return `\\mathrm{${t}}`;
+            return ch(t);
+          }
+          case 'sSup': return base(x) + '^' + g(x, 'sup');
+          case 'sSub': return base(x) + '_' + g(x, 'sub');
+          case 'sSubSup': return base(x) + '_' + g(x, 'sub') + '^' + g(x, 'sup');
+          case 'sPre': return '{}_' + g(x, 'sub') + '^' + g(x, 'sup') + of(x, 'e');
+          case 'nary': { const c = attr(x, 'naryPr', 'chr', '∫'), sub = of(x, 'sub'), sup = of(x, 'sup'); return join([(NARY_TEX[c] || c) + (sub ? `_{${sub}}` : '') + (sup ? `^{${sup}}` : ''), of(x, 'e')]); }
+          case 'f': return attr(x, 'fPr', 'type', '') === 'lin' ? of(x, 'num') + '/' + of(x, 'den') : '\\frac' + g(x, 'num') + g(x, 'den');
+          case 'rad': { const d = of(x, 'deg'); return '\\sqrt' + (d ? `[${d}]` : '') + g(x, 'e'); }
+          case 'd': {
+            const o = attr(x, 'dPr', 'begChr', '('), c = attr(x, 'dPr', 'endChr', ')'), es = part(x, 'e');
+            const only = es.length === 1 && Array.from(es[0].children).filter(q => !/Pr$/.test(q.localName));
+            if (only && only.length === 1 && only[0].localName === 'm') { const env = Object.keys(MATRIX).find(k => k !== 'aligned' && MATRIX[k][0] === o && MATRIX[k][1] === c); if (env) return `\\begin{${env}}${cells(only[0])}\\end{${env}}`; }
+            const inner = es.map(read).join(fc(attr(x, 'dPr', 'sepChr', '|')));
+            return /^[([]$/.test(o) && /^[)\]]$/.test(c) ? o + inner + c : `\\left${fc(o)}${inner}\\right${fc(c)}`;
+          }
+          case 'func': return join([of(x, 'fName'), of(x, 'e')]);
+          case 'acc': { const c = attr(x, 'accPr', 'chr', '\u0302'), n = Object.keys(ACCENTS).find(k => ACCENTS[k][1] === c || ACCENTS[k][0] === c); return '\\' + (n || 'hat') + g(x, 'e'); }
+          case 'bar': return attr(x, 'barPr', 'pos', 'bot') === 'top' ? '\\bar' + g(x, 'e') : of(x, 'e');
+          case 'limLow': return base(x) + '_' + g(x, 'lim');
+          case 'limUpp': return base(x) + '^' + g(x, 'lim');
+          case 'm': return `\\begin{matrix}${cells(x)}\\end{matrix}`;
+          case 'eqArr': return `\\begin{aligned}${part(x, 'e').map(e => read(e).replace(/\\&/, '&')).join(' \\\\ ')}\\end{aligned}`;
+          default: return /Pr$/.test(x.localName) ? '' : all(Array.from(x.children));
+        }
+      }
+      return read(el);
+    }
+    function mathMarkup(tex, words, display) {
+      const tree = mathParse(tex, words);
+      return { tex: mathTex(tree), html: `<math${display ? ' displaystyle="true"' : ''}>${mathML(tree)}</math>` };
+    }
+    function makeMath(src, words, display) {
+      const m = mathMarkup(src, words, display), sp = document.createElement('span');
+      sp.className = 'math'; sp.setAttribute('contenteditable', 'false'); sp.setAttribute('data-tex', m.tex); sp.innerHTML = m.html;
+      return sp;
+    }
+    // LaTeX of a formula, or of an equation that also has text typed next to it
     function mathSource(el) {
+      if (el.nodeType === 1 && el.hasAttribute('data-tex')) return el.getAttribute('data-tex');
       let out = '';
-      const kids = Array.from(el.childNodes);
-      kids.forEach((n, k) => {
+      Array.from(el.childNodes).forEach(n => {
         if (n.nodeType === 3) { out += n.data.replace(/\u200b/g, '').replace(/\u00a0/g, ' '); return; }
         if (n.nodeType !== 1 || n.nodeName === 'BR') return;
         const inner = mathSource(n);
-        if (!/^SU[BP]$/.test(n.nodeName)) { out += inner; return; }
-        const next = kids[k + 1] ? kids[k + 1].textContent : '';
-        out += (n.nodeName === 'SUP' ? '^' : '_') + (inner.length === 1 && !(/[0-9]/.test(inner) && /^[0-9.]/.test(next)) ? inner : `{${inner}}`);
+        out += /^SU[BP]$/.test(n.nodeName) ? (n.nodeName === 'SUP' ? '^' : '_') + `{${inner}}` : inner;
       });
       return out;
+    }
+    // Formulas of older drafts and files were formatted text
+    function upgradeMath(root) {
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), marks = [];
+      while (w.nextNode()) if (w.currentNode.data.includes('\ue010')) marks.push(w.currentNode);
+      marks.forEach(n => {
+        const disp = !!n.parentElement.closest('p.equation') || !n.data.replace(/\ue010[^\ue011]*\ue011/g, '').trim() && n.parentElement.closest('p') && n.parentElement.closest('p').textContent.trim() === n.data.trim();
+        n.replaceWith(...n.data.split(/(\ue010[^\ue011]*\ue011)/).filter(Boolean).map(t => t[0] === '\ue010' ? makeMath(t.slice(1, -1), false, disp) : document.createTextNode(t)));
+      });
+      root.querySelectorAll('span.math:not([data-tex]), span[style*="Cambria Math"]').forEach(x => {
+        if (!x.isConnected && !root.contains(x) || x.closest('p.equation') || x.querySelector('sup.fn,.xref,img')) return;
+        const src = mathSource(x).trim(); if (src) x.replaceWith(makeMath(src, true)); 
+      });
+      root.querySelectorAll('p.equation').forEach(setEquation);
+      root.querySelectorAll('span.math[data-tex]').forEach(x => { if (!x.nextSibling) x.after(document.createTextNode('\u200b')); });
+    }
+    // An equation line: whatever was typed becomes one drawn formula. Returns true if something changed
+    function setEquation(eq) {
+      let box = eq;                                                          // all of it in one colour: keep that
+      while (box.childNodes.length === 1 && box.firstChild.nodeName === 'SPAN' && !box.firstChild.className) box = box.firstChild;
+      if (box.querySelector('img,sup.fn,.xref,.cmt,a')) return false;
+      const typed = Array.from(box.childNodes).some(n => !(n.nodeType === 1 && n.hasAttribute('data-tex')) && n.textContent.replace(/\u200b/g, '').trim());
+      const src = mathSource(box).trim();
+      if (!typed || !src) return false;
+      box.replaceChildren(makeMath(src, false, true), document.createTextNode('\u200b'));
+      return true;
     }
     // A formula typed straight into the page is set once the cursor leaves it
     let lastEq = null;
@@ -25480,12 +25969,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       const sel = selectionInEditor(), now = sel && closestInEditor(sel.anchorNode, 'p.equation'), eq = lastEq;
       lastEq = now;
       if (!eq || eq === now || !eq.isConnected) return;
-      let box = eq;                                                          // all of it in one colour: keep that
-      while (box.childNodes.length === 1 && box.firstChild.nodeName === 'SPAN' && !box.firstChild.className) box = box.firstChild;
-      if (box.querySelector('img,sup.fn,span,b,strong,u,s,strike,font,a')) return;
-      const src = mathSource(box).trim(), html = mathToHtml(src, true);
-      if (!src || html === box.innerHTML) return;
-      box.innerHTML = html; onEdit();
+      if (setEquation(eq)) onEdit();
     }
     function caretAfter(el) {
       const sel = window.getSelection(), r = document.createRange();
@@ -25513,7 +25997,16 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     }
     const mathDialog = $('mathDialog');
     let mathEditing = null;
-    $('mathInput').addEventListener('input', () => { $('mathPreview').innerHTML = mathToHtml($('mathInput').value); });
+    $('mathInput').addEventListener('input', () => { previewMath(); });
+    const previewMath = () => { $('mathPreview').innerHTML = $('mathInput').value.trim() ? mathMarkup($('mathInput').value, true, true).html : ''; };
+    document.querySelectorAll('#mathKeys button').forEach(b => {
+      b.addEventListener('pointerdown', e => e.preventDefault());
+      b.addEventListener('click', () => {
+        const f = $('mathInput'), a = f.selectionStart, z = f.selectionEnd, picked = f.value.slice(a, z), [l, r] = b.dataset.t.split('|');
+        f.focus(); f.setRangeText(l + picked + r, a, z, 'end');
+        const at = a + l.length + (picked ? picked.length + (r.startsWith('}{') ? 2 : r.length) : 0); f.setSelectionRange(at, at); previewMath();
+      });
+    });
     mathDialog.addEventListener('close', () => {
       const v = mathDialog.returnValue, src = $('mathInput').value.trim(), el = mathEditing; mathEditing = null;
       if (el && el.isConnected && (v === 'delete' || (v === 'ok' && !src))) {
@@ -25522,10 +26015,14 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         saveSelection(); onEdit(); return;
       }
       if (v !== 'ok' || !src) { restoreSelection(); return; }
-      if (el && el.isConnected) { snapshot(); el.innerHTML = mathToHtml(src); if (el.tagName === 'SPAN') el.classList.add('math'); caretAfter(el); onEdit(); return; }
+      if (el && el.isConnected) { 
+        snapshot();
+        let q = el;
+        if (el.tagName === 'P') el.replaceChildren(makeMath(src, true, true), document.createTextNode('\u200b')); else { q = makeMath(src, true, !!el.querySelector('math[displaystyle]')); el.replaceWith(q); }
+        caretAfter(q); onEdit(); return;
+      }
       selectSaved();
-      const sp = document.createElement('span'); sp.className = 'math'; sp.style.fontFamily = "'Cambria Math', Cambria, Georgia, serif"; sp.innerHTML = mathToHtml(src);
-      insertAtom(sp);
+      insertAtom(makeMath(src, true));
     });
     function openFormula(el) {
       saveSelection();
@@ -25535,7 +26032,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       $('mathTitle').textContent = src ? 'Edit formula' : 'Formula';
       $('mathOk').textContent = src ? 'Apply' : 'Insert';
       $('mathDelete').style.display = src ? '' : 'none';
-      $('mathInput').value = src; $('mathPreview').innerHTML = mathToHtml(src);
+      $('mathInput').value = src; previewMath();
       mathDialog.returnValue = '';
       mathDialog.showModal();
       setTimeout(() => $('mathInput').focus(), 30);
@@ -25566,6 +26063,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         } else if (c.contains('env')) {
           const m = (el.getAttribute('data-label') || '').match(/^(.*?)\s(\d+)\.$/); if (m) add('Statements', `${m[1]} ${m[2]}`, m[2]);
         } else if (c.contains('equation')) { const n = el.getAttribute('data-num') || ''; add('Equations', `${word('equation')} ${n}`, n); }
+        else if (c.contains('caption') && el.hasAttribute('data-cap')) { const l = el.getAttribute('data-label') || ''; add('Figures and tables', l, l.replace(/^\D+/, '')); }
         else if (c.contains('caption')) { const m = text.match(/^([^\d\s]+)\s*(\d+(?:\.\d+)*)/); if (m) add('Figures and tables', `${m[1]} ${m[2]}`, m[2], text.slice(m[0].length).replace(/^[\s.:–-]+/, '')); }
         else { const n = el.getAttribute('data-label') || ''; add('Sources', n, n); }
       });
@@ -25666,8 +26164,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     const ac = { items: [], i: 0, moved: false, off: null };
     const acOpen = () => acEl.classList.contains('open');
     const AC_BLOCK = ['section', 'subsection', 'subsubsection', 'paragraph', 'theorem', 'lemma', 'definition', 'example', 'remark', 'proof', 'equation', 'quote', 'quotation', 'itemize', 'enumerate',
-      'title', 'subtitle', 'author', 'date', 'abstract', 'caption', 'verse', 'epigraph', 'source', 'verbatim', 'tableofcontents', 'newpage', 'hrule', 'bibitem', 'bibliography'];
-    const AC_ACTS = { itemize: 'Bullet list', enumerate: 'Numbered list', tableofcontents: 'Table of contents', newpage: 'Page break', hrule: 'Horizontal line' };
+      'title', 'subtitle', 'author', 'date', 'abstract', 'caption', 'verse', 'epigraph', 'source', 'verbatim', 'tableofcontents', 'listoffigures', 'listoftables', 'newpage', 'hrule', 'bibitem', 'bibliography'];
+    const AC_ACTS = { itemize: 'Bullet list', enumerate: 'Numbered list', tableofcontents: 'Table of contents', listoffigures: 'List of figures', listoftables: 'List of tables', newpage: 'Page break', hrule: 'Horizontal line' };
     const AC_INLINE = { textbf: 'Bold', textit: 'Italic', emph: 'Emphasis', underline: 'Underline', ref: 'Reference (number)', autoref: 'Reference (with name)', cite: 'Cite a source', footnote: 'Footnote', enquote: 'Quotation marks', label: 'Label to refer to',
       textsc: 'Small caps', texttt: 'Monospace', textsf: 'Sans serif', sout: 'Strikethrough', textsuperscript: 'Superscript', textsubscript: 'Subscript', MakeUppercase: 'All capitals' };
     function acContext() {
@@ -26015,14 +26513,17 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       tocs.forEach(toc => {
         toc.innerHTML = '';
         toc.setAttribute('contenteditable', 'false');
-        const t = document.createElement('div'); t.className = 'toc-title'; t.textContent = title; toc.appendChild(t);
-        if (!heads.length) { const e = document.createElement('div'); e.className = 'toc-empty'; e.textContent = 'Headings will be listed here.'; toc.appendChild(e); }
+        const kind = toc.getAttribute('data-list');
+        const t = document.createElement('div'); t.className = 'toc-title'; t.textContent = kind ? word(kind + 's') : title; toc.appendChild(t);
+        const items = kind ? Array.from(editor.querySelectorAll(`p.caption[data-cap="${kind}"]`)) : heads;
+        if (kind && !items.length) { const e = document.createElement('div'); e.className = 'toc-empty'; e.textContent = 'Numbered captions will be listed here.'; toc.appendChild(e); }
+        if (!kind && !heads.length) { const e = document.createElement('div'); e.className = 'toc-empty'; e.textContent = 'Headings will be listed here.'; toc.appendChild(e); }
         num.fill(0);
-        heads.forEach(h => {
-          const lvl = +h.tagName[1];
+        items.forEach(h => {
+          const lvl = kind ? 1 : +h.tagName[1];
           num[lvl - 1]++; for (let i = lvl; i < 4; i++) num[i] = 0;
           const row = document.createElement('div'); row.className = 'toc-row l' + lvl;
-          const label = (state.numbered ? num.slice(0, lvl).join('.') + '  ' : '') + headingText(h);
+          const label = kind ? [h.getAttribute('data-label'), headingText(h)].filter(Boolean).join(': ') : (state.numbered ? num.slice(0, lvl).join('.') + '  ' : '') + headingText(h);
           const a = document.createElement('span'); a.textContent = label;
           const dots = document.createElement('span'); dots.className = 'dots';
           const pg = document.createElement('span'); pg.textContent = pageOf(h);
@@ -26036,8 +26537,77 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         });
       });
     }
-    function insertToc() {
-      exec('insertHTML', '<div class="toc" contenteditable="false"></div><p><br></p>');
+    // ---- Captions that number themselves ----
+    const CAP_WORDS = { figure: 'Abbildung|Abb\\.?|Figure|Fig\\.?|Figura', table: 'Tabelle|Tab\\.?|Tableau|Tabella|Table' };
+    const capPrefix = kind => new RegExp(`^\\s*(${CAP_WORDS[kind]})\\s*(\\d+)\\s*(?:[:.–—-]\\s*|$)`, 'i');
+    const nearTable = el => { const a = el.previousElementSibling, b = el.nextElementSibling; return (b && b.tagName === 'TABLE') || (a && a.tagName === 'TABLE' && !(b && b.querySelector('img'))); };
+    function dropPrefix(el, re) {
+      const m = el.textContent.replace(/\u200b/g, '').match(re);
+      let left = m ? m[0].length : 0;
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), all = [];
+      while (w.nextNode()) all.push(w.currentNode);
+      all.forEach(n => { while (left && n.data) { if (n.data[0] !== '\u200b') left--; n.data = n.data.slice(1); } });
+      Array.from(el.querySelectorAll('span,b,i,em,strong')).forEach(x => { if (!x.textContent && !x.children.length) x.remove(); });
+    }
+    function setCaption(el, kind) {
+      ['figure', 'table'].forEach(k => { if (capPrefix(k).test(el.textContent.replace(/\u200b/g, ''))) dropPrefix(el, capPrefix(k)); });
+      if (kind) el.setAttribute('data-cap', kind); else { el.removeAttribute('data-cap'); el.removeAttribute('data-label'); }
+      fillEmpty(el);
+    }
+    // Typed numbers become automatic ones only if that changes nothing: same word, and 1, 2, 3 without gaps
+    function adoptCaptions(root, lang) {
+      const all = Array.from(root.querySelectorAll('p.caption'));
+      ['figure', 'table'].forEach(kind => {
+        const l = lang.slice(0, 2), name = ENV_WORDS[kind][l] || ENV_WORDS[kind].en;
+        if (all.some(el => el.getAttribute('data-cap') === kind)) return;
+        const mine = all.filter(el => !el.hasAttribute('data-cap')).map(el => ({ el, m: el.textContent.match(new RegExp(`^\\s*(${CAP_WORDS[kind]})\\s*(\\d+)`, 'i')) })).filter(x => x.m);
+        if (!mine.length || !mine.every((x, i) => x.m[1] === name && +x.m[2] === i + 1 && /^[^:]*\d+(:\s|:?\s*$)/.test(x.el.textContent) && capPrefix(kind).test(x.el.textContent))) return;
+        mine.forEach(x => { dropPrefix(x.el, capPrefix(kind)); x.el.setAttribute('data-cap', kind); if (!x.el.childNodes.length || !x.el.textContent) x.el.innerHTML = '<br>'; });
+      });
+    }
+    function topBlock(sel) {
+      let at = sel.anchorNode; while (at !== editor && at.parentNode !== editor) at = at.parentNode;
+      return at === editor ? editor.children[Math.min(sel.anchorOffset, editor.children.length - 1)] || editor.lastElementChild : at;
+    }
+    function insertCaption(kind) {
+      restoreSelection(); ensureBlocks();
+      const sel = selectionInEditor();
+      if (!sel) return toast('Place the cursor in the text first');
+      snapshot();
+      const old = closestInEditor(sel.anchorNode, 'p.caption');
+      if (old) { setCaption(old, kind); onEdit(); return; }
+      const at = topBlock(sel);
+      const empty = at.tagName === 'P' && !at.textContent.replace(/\u200b/g, '').trim() && !at.querySelector('img');
+      const q = document.createElement('p'); q.className = 'caption'; q.innerHTML = '<br>'; q.setAttribute('data-cap', kind);
+      if (at.tagName === 'TABLE' && !at.classList.contains('box')) at.before(q); else if (empty) at.replaceWith(q); else at.after(q);
+      placeCaret(q); onEdit(); requestAnimationFrame(revealCaret);
+    }
+    function captionDrop(btn) {
+      openDrop(btn, () => {
+        const r = state.savedRange, c = r && r.startContainer.isConnected && closestInEditor(r.startContainer, 'p.caption'), now = c && (c.getAttribute('data-cap') || 'none');
+        dmLabel(c ? 'This caption is a' : 'Numbered caption, below a figure or above a table');
+        ['figure', 'table'].forEach(k => dmItem(`${word(k)} 1: …`, () => insertCaption(k), { active: now === k, hint: k === 'figure' ? '\\caption' : '' }));
+        if (c) dmItem('Without a number', () => insertCaption(null), { active: now === 'none' });
+        dmRule();
+        dmItem(word('figures'), () => insertToc('figure')); dmItem(word('tables'), () => insertToc('table'));
+      });
+    }
+    function tocDrop(btn) {
+      openDrop(btn, () => {
+        dmItem('Table of contents', () => insertToc(), { hint: '\\tableofcontents' });
+        dmItem(word('figures'), () => insertToc('figure'), { hint: '\\listoffigures' });
+        dmItem(word('tables'), () => insertToc('table'), { hint: '\\listoftables' });
+      });
+    }
+    function insertToc(list) {
+      restoreSelection(); ensureBlocks();
+      const sel = selectionInEditor();
+      if (!sel) return toast('Place the cursor in the text first');
+      snapshot();
+      const at = topBlock(sel), d = document.createElement('div'); d.className = 'toc'; if (list) d.setAttribute('data-list', list); d.setAttribute('contenteditable', 'false');
+      if (at.tagName === 'P' && !at.textContent.replace(/\u200b/g, '').trim() && !at.querySelector('img')) at.replaceWith(d); else at.after(d);
+      placeCaret(d.nextElementSibling && d.nextElementSibling.matches('p,h1,h2,h3,h4') ? d.nextElementSibling : newBody('after', d));
+      onEdit();
       renderToc(); schedulePaginate();
     }
     // ---- Design drop-down ----
@@ -26062,7 +26632,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
 
     const ACTIONS = {
       find: () => openFind(),
-      moreFormat: moreFormatDrop, toc: insertToc, design: designDrop,
+      moreFormat: moreFormatDrop, toc: tocDrop, caption: captionDrop, webwidth: widthDrop, design: designDrop,
       table: tableDrop, image: imageDrop, shape: shapeDrop, textbox: insertTextBox,
       link: () => insertLink(), footnote: () => openFootnote(null), comment: () => openComment(null),
       header: () => openHF('hfHeader'), footer: () => openHF('hfFooter'), pagenum: pageNumDrop,
@@ -26188,7 +26758,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           viewSet: !!state.viewSet,
           smart: state.smart !== false,
           numbered: state.numDefault !== false,
-          zoom: state.zoom,
+          zoom: state.zoom, webWidth: state.webWidth || 'full',
           tab: state.tab || 'text',
           marks: document.body.classList.contains('marks'),
           author: (loadUi().author || undefined),
@@ -26219,6 +26789,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     renumberFootnotes();
     state.smart = ui.smart !== false;
     state.numDefault = ui.numbered !== false;
+    state.webWidth = ui.webWidth || 'full'; applyWebWidth();
     showTab(ui.tab || 'text');
     if (ui.marks) toggleMarks();
     // A4 page view by default. On phones a page would be unreadably small, so they start in web view
@@ -26239,7 +26810,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     }
 
     // Small hook for automated tests
-    window.Foolscap = { buildBlob, openFile, state, hist };
+    window.Foolscap = { buildBlob, openFile, state, hist, math: { parse: mathParse, tex: mathTex, omml: mathOMML, read: ommlTex, ml: mathML } };
   })();
   </script>
 </body>
