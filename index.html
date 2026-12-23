@@ -72,6 +72,8 @@ button, select, input { font: inherit; color: inherit; }
   display: flex; align-items: stretch; gap: 0.75rem;
   padding: 0 0.75rem 0 1.1rem; min-height: 44px;
   flex-shrink: 0;
+  /* iPadOS 26 and later blur the top of a Home Screen app unless a fixed or sticky, opaque, full-width bar is there */
+  position: sticky; top: 0; z-index: 50; background-color: var(--bg);
 }
 .menu .narrow { display: none; }
 .brand { display: flex; align-items: center; flex: none; }
@@ -777,7 +779,8 @@ dialog.sheet::backdrop { background: rgba(20, 16, 12, 0.35); }
 body.kb-open .footer { display: none; }
 @media (max-width: 700px), (max-height: 500px) {
   .header { transition: margin-top 0.2s ease, opacity 0.2s ease; }
-  body.top-off .header { margin-top: calc(-1 * var(--top-h, 56px)); opacity: 0; pointer-events: none; }
+  body.top-off .header { margin-top: calc(-1 * var(--top-h, 56px)); opacity: 0; pointer-events: none; position: relative; }
+  body.top-off .toolbar { position: sticky; top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .header { transition: none !important; } }
 
