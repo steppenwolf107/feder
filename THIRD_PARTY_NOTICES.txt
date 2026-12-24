@@ -955,7 +955,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
-mammoth 1.8.0  (BSD-2-Clause)
+mammoth 1.13.1  (BSD-2-Clause)
 ========================================================================
 Copyright (c) 2013, Michael Williamson
 All rights reserved.
