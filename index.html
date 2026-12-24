@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https: http:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22782,6 +22783,22 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       'A', 'UL', 'OL', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'TABLE', 'THEAD', 'TBODY',
       'TFOOT', 'TR', 'TD', 'TH', 'IMG', 'HR', 'PRE', 'CODE', 'MARK']);
     const KEEP_ATTR = { A: ['href'], IMG: ['src', 'alt'], TD: ['colspan', 'rowspan'], TH: ['colspan', 'rowspan'], HR: ['class', 'data-label'], SUP: ['class', 'data-fn', 'contenteditable'], TABLE: ['data-borders', 'class'], P: ['class'], BLOCKQUOTE: ['class'] };
+    // Every document and paste from outside passes through here while it is still inert, that is before any of it
+    // touches the page: an <img onerror> would run even in an element that is never shown.
+    const UNSAFE = 'script,style,link,meta,base,title,iframe,frame,frameset,object,embed,applet,input,select,textarea,svg,video,audio,source,noscript,noembed,noframes,template,xmp,plaintext';
+    const MATH_TAGS = new Set('math mrow mspace mi mn mo mtext mfrac mroot msqrt munderover msubsup munder msub mover msup mtable mtr mtd'.split(' '));
+    const badUrl = u => /^(javascript|vbscript|data):/i.test(u.replace(/[\x00-\x20\x7f-\xa0]/g, ''));       // browsers skip tabs and line breaks in "java\nscript:"
+    function scrub(root) {
+      root.querySelectorAll(UNSAFE).forEach(x => x.remove());
+      root.querySelectorAll('form,button').forEach(x => x.replaceWith(...x.childNodes));      // their text stays
+      root.querySelectorAll('math *').forEach(x => { if (!MATH_TAGS.has(x.localName) || !/MathML$/.test(x.namespaceURI)) x.remove(); });
+      root.querySelectorAll('*').forEach(x => Array.from(x.attributes).forEach(a => {
+        const n = a.localName.toLowerCase();
+        if (/^on/i.test(a.name) || n === 'srcdoc' || (/^(href|action|formaction)$/.test(n) && badUrl(a.value)) || (n === 'src' && badUrl(a.value) && !/^\s*data:image\//i.test(a.value))) x.removeAttribute(a.name);
+      }));
+      return root;
+    }
+    const inertHTML = html => scrub(new DOMParser().parseFromString(html, 'text/html').body);
     function sanitize(root) {
       root.querySelectorAll('img').forEach(i => { if (!/^(data:image|https?:|blob:)/i.test(i.getAttribute('src') || '')) i.remove(); });   // files on the other program's disk
       wordLists(root);
@@ -22825,7 +22842,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           if (!ALLOWED.has(tag) || (/^(B|STRONG)$/.test(tag) && (plain || n.querySelector('p,h1,h2,h3,h4,ul,ol,table')))) { n.replaceWith(...n.childNodes); return; }
           const keep = KEEP_ATTR[tag] || [];
           Array.from(n.attributes).forEach(a => { if (!keep.includes(a.name)) n.removeAttribute(a.name); });
-          if (tag === 'A' && /^\s*(javascript|data|vbscript):/i.test(n.getAttribute('href') || '')) n.removeAttribute('href');
+          if (tag === 'A' && badUrl(n.getAttribute('href') || '')) n.removeAttribute('href');
           if ((tag === 'P' || tag === 'BLOCKQUOTE') && n.className) {       // drop foreign classes such as MsoNormal
             const ok = Array.from(n.classList).filter(c => (tag === 'P' ? P_CLASS_SET : Q_CLASS_SET).has(c));
             if (ok.length) n.className = ok.join(' '); else n.removeAttribute('class');
@@ -22898,12 +22915,10 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         const tmp = document.createElement('div');
         const doc = new DOMParser().parseFromString(html, 'text/html');       // inert: nothing in it can run or load
         const own = !!doc.querySelector('meta[name="feder"]');
+        if (!own) doc.querySelectorAll('img').forEach(i => { if (!/^(data:image|https?:|blob:)/i.test(i.getAttribute('src') || '')) i.remove(); });
+        scrub(doc.body);
         tmp.append(...doc.body.childNodes);
         if (own) {                                                              // copied in Feder: keep colours, comments, footnotes …
-          tmp.querySelectorAll('script,style,link,iframe,object,embed,meta,form,input,button').forEach(x => x.remove());
-          tmp.querySelectorAll('*').forEach(x => Array.from(x.attributes).forEach(a => {
-            if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*(javascript|vbscript):/i.test(a.value))) x.removeAttribute(a.name);
-          }));
           tmp.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));   // set again afterwards, the browser splits paragraphs at them
         } else sanitize(tmp);
         exec('insertHTML', tmp.innerHTML);
@@ -22965,7 +22980,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           return true;
         }
         if (!d || typeof d.html !== 'string') return false;
-        editor.innerHTML = d.html;
+        editor.innerHTML = inertHTML(d.html).innerHTML;
         upgradeMath(editor);
         adoptCaptions(editor, normalizeLang(d.lang) || DEFAULT_LANG);
         docTitle.value = d.title || 'Untitled document';
@@ -23347,7 +23362,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       const imgs = Array.from(root.querySelectorAll('img'));
       if (imgs.length === x.images.length) imgs.forEach((im, i) => { if (x.images[i]) im.style.width = px(x.images[i]) + 'px'; });
       ['toc', 'lof', 'lot'].forEach(k => root.querySelectorAll('p.fed-' + k).forEach((q, i) => { if (i) return q.remove(); const d = document.createElement('div'); d.className = 'toc'; if (k !== 'toc') d.setAttribute('data-list', k === 'lof' ? 'figure' : 'table'); d.setAttribute('contenteditable', 'false'); q.replaceWith(d); }));
-      root.querySelectorAll('a[href]').forEach(a => { if (/^\s*(javascript|data|vbscript):/i.test(a.getAttribute('href'))) a.removeAttribute('href'); });
+      root.querySelectorAll('a[href]').forEach(a => { if (badUrl(a.getAttribute('href'))) a.removeAttribute('href'); });
       // blank lines need a <br> to be visible. The one Feder writes after each table is not the person's
       root.querySelectorAll('p, h1, h2, h3, h4, td, th').forEach(q => {
         if (q.textContent.trim() || q.querySelector('img, br, hr, table, p')) return;
@@ -23397,11 +23412,12 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           mammoth.convertToHtml({ arrayBuffer: extras.buffer }, {
             styleMap: extras.styleMap.concat(extras.theme ? ['Toc', 'Lof', 'Lot'].reduce((a, k) => a.concat({ Toc: ['TOC Heading', 'TOC entry'], Lof: ['Figure List Heading', 'Figure List Entry'], Lot: ['Table List Heading', 'Table List Entry'] }[k].map(n => `p[style-name='${n}'] => p.fed-${k.toLowerCase()}:fresh`)), []) : [], STYLE_MAP),
             ignoreEmptyParagraphs: false,
+            includeEmbeddedStyleMap: false,      // rules inside the file could create any element, scripts included
             transformDocument: mammoth.transforms.paragraph(alignParagraph)
           })
         ]);
         const tmp = document.createElement('div');
-        tmp.innerHTML = result.value || '<p><br></p>';
+        tmp.append(...inertHTML(result.value || '<p><br></p>').childNodes);
         tmp.querySelectorAll('[class*="fs-a-"]').forEach(el => {
           const m = el.className.match(/fs-a-(\w+)/);
           if (m) { el.classList.remove(m[0]); el.style.textAlign = m[1]; }

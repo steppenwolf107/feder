@@ -1,7 +1,8 @@
 // Feder service worker: lets the Home Screen app start without a connection.
 // Pages load from the cache first and refresh it in the background,
 // so an updated index.html arrives on the next launch.
-const CACHE = 'feder-v14';
+const PREFIX = 'feder-';
+const CACHE = PREFIX + 'v15';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'fonts.css', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'fonts/carlito-latin-400-italic.woff2',
   'fonts/carlito-latin-400-normal.woff2',
@@ -25,10 +26,11 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 
+// Other apps on the same github.io address share this storage, so only own caches are removed.
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
