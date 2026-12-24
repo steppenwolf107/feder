@@ -1,61 +1,47 @@
-// Feder service worker: lets the Home Screen app start without a connection.
-// Pages load from the cache first and refresh it in the background,
-// so an updated index.html arrives on the next launch.
+// Offline support for Feder. The page itself comes from the network when it answers within three seconds,
+// so a new version shows up at the next start. Without a connection the stored copy opens.
+// Raise VERSION when the file list changes.
 const PREFIX = 'feder-';
-const CACHE = PREFIX + 'v16';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'fonts.css', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  'fonts/carlito-latin-400-italic.woff2',
-  'fonts/carlito-latin-400-normal.woff2',
-  'fonts/carlito-latin-700-italic.woff2',
-  'fonts/carlito-latin-700-normal.woff2',
-  'fonts/carlito-latin-ext-400-italic.woff2',
-  'fonts/carlito-latin-ext-400-normal.woff2',
-  'fonts/carlito-latin-ext-700-italic.woff2',
-  'fonts/carlito-latin-ext-700-normal.woff2',
-  'fonts/fraunces-latin-600-normal.woff2',
-  'fonts/fraunces-latin-ext-600-normal.woff2',
-  'fonts/inter-tight-latin-400-normal.woff2',
-  'fonts/inter-tight-latin-500-normal.woff2',
-  'fonts/inter-tight-latin-600-normal.woff2',
-  'fonts/inter-tight-latin-ext-400-normal.woff2',
-  'fonts/inter-tight-latin-ext-500-normal.woff2',
-  'fonts/inter-tight-latin-ext-600-normal.woff2'];
-// Other fonts (Arimo, Tinos …) are cached the first time a document uses them.
+const VERSION = PREFIX + 'v17';
+const FILES = ['./', 'manifest.webmanifest', 'fonts.css', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'fonts/carlito-latin-400-italic.woff2', 'fonts/carlito-latin-400-normal.woff2', 'fonts/carlito-latin-700-italic.woff2', 'fonts/carlito-latin-700-normal.woff2', 'fonts/carlito-latin-ext-400-italic.woff2', 'fonts/carlito-latin-ext-400-normal.woff2', 'fonts/carlito-latin-ext-700-italic.woff2', 'fonts/carlito-latin-ext-700-normal.woff2', 'fonts/fraunces-latin-600-normal.woff2', 'fonts/fraunces-latin-ext-600-normal.woff2', 'fonts/inter-tight-latin-400-normal.woff2', 'fonts/inter-tight-latin-500-normal.woff2', 'fonts/inter-tight-latin-600-normal.woff2', 'fonts/inter-tight-latin-ext-400-normal.woff2', 'fonts/inter-tight-latin-ext-500-normal.woff2', 'fonts/inter-tight-latin-ext-600-normal.woff2'];
+
+const scope = self.registration.scope;
+const keyOf = u => { const x = new URL(u); return x.origin + x.pathname.replace(/index\.html$/, ''); };
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(VERSION)
+    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'no-cache' }))))
+    .then(() => self.skipWaiting()));
 });
 
 // Other apps on the same github.io address share this storage, so only own caches are removed.
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
+
+// Stores the complete answer, so a connection that breaks off halfway never leaves half a page behind.
+async function load(cache, key, url) {
+  const res = await fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
+  if (!res.ok || res.redirected) return res;
+  // The body is already unpacked here, so its old length and encoding no longer apply
+  const headers = new Headers(res.headers); headers.delete('content-encoding'); headers.delete('content-length');
+  const body = await res.blob(), copy = () => new Response(body, { status: 200, headers });
+  await cache.put(key, copy()).catch(() => {});
+  return copy();
+}
 
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const cacheable = url.origin === location.origin;
-  if (!cacheable) return;
-
-  event.respondWith(
-    caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(req, { ignoreSearch: url.origin === location.origin });
-      const fresh = fetch(req)
-        .then(res => {
-          if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
-          return res;
-        })
-        .catch(() => null);
-      if (cached) { event.waitUntil(fresh); return cached; }
-      const res = await fresh;
-      if (res) return res;
-      if (req.mode === 'navigate') return (await cache.match('index.html')) || Response.error();
-      return Response.error();
-    })
-  );
+  if (req.method !== 'GET' || !req.url.startsWith(scope)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(VERSION), key = keyOf(req.url), page = req.mode === 'navigate';
+    const stored = await cache.match(key), fresh = load(cache, key, req.url);
+    event.waitUntil(fresh.catch(() => {}));
+    if (!stored) return fresh.catch(async () => (page && await cache.match(scope)) || Response.error());
+    if (!page) return stored;
+    const wait = new Promise(r => setTimeout(r, 3000, stored));
+    return Promise.race([fresh.then(r => r.ok ? r : stored, () => stored), wait]);
+  })());
 });

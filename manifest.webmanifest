@@ -1,9 +1,10 @@
 {
+  "id": "/feder/",
   "name": "Feder",
   "short_name": "Feder",
   "description": "A small offline editor for Word (.docx) documents.",
   "start_url": "./",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#eff1f3",
   "theme_color": "#b8552f",
