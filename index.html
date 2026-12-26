@@ -21494,6 +21494,7 @@ var __async = (__this, __arguments, generator) => {
         (document.body.classList.contains('page-view') ? ` · ${state.pageCount} ${state.pageCount === 1 ? 'page' : 'pages'}` : '');
     }
     function markDirty() {
+      state.edits = (state.edits || 0) + 1;
       if (!state.dirty) { state.dirty = true; renderFileName(); }
       scheduleDraftSave();
     }
@@ -22568,6 +22569,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       let url = await fileToDataUrl(file);
       // downscale very large photos so the document stays light
       url = await normalizeImage(url, 1600);
+      try { const probe = new Image(); probe.src = url; await probe.decode(); } catch (e) { toast('This picture could not be read. Try JPEG or PNG.', 3600); return; }
       exec('insertImage', url);
     }
     function normalizeImage(dataUrl, maxSide) {
@@ -22945,7 +22947,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       });
     }
     function saveDraft() {
-      if (state.loadingDraft) return;
+      if (state.loadingDraft || (state.keepDraft && !state.dirty)) return;     // never replace a draft that could not be read with an empty page
       const seq = ++draftSeq;
       let data;
       try {
@@ -22973,10 +22975,10 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           editor.innerHTML = '<p><br></p>'; editor.classList.add('loading'); setStatus('Loading your document…', 'busy');
           draftDb('readonly', st => st.get('current')).then(x => {
             state.loadingDraft = false;
-            if (!x || !loadDraft(x)) return setStatus('The draft could not be loaded', 'error');
+            if (!x || !loadDraft(x)) { state.keepDraft = true; return setStatus('The draft could not be loaded', 'error'); }
             applyTheme(); applyFonts(); applyLang(); applyOrientation(); renderHeaderFooter(); renderFileName(); updateCounts(); renumberFootnotes(); buildOutline(); paginate();
             state.savedRange = null; resetHistory();
-          }).catch(() => { state.loadingDraft = false; setStatus('The draft could not be loaded', 'error'); }).then(() => editor.classList.remove('loading'));
+          }).catch(() => { state.loadingDraft = false; state.keepDraft = true; setStatus('The draft could not be loaded', 'error'); }).then(() => editor.classList.remove('loading'));
           return true;
         }
         if (!d || typeof d.html !== 'string') return false;
@@ -23226,7 +23228,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       $('lossDialog').showModal();
     }
     async function readExtras(buffer) {
-      const x = { buffer, runs: [], tables: [], images: [], theme: null, numbered: false, styleMap: [] };
+      const x = { buffer, runs: [], tables: [], images: [], items: [], theme: null, numbered: false, styleMap: [] };
       try {
         const zip = await JSZip.loadAsync(buffer);
         const parse = async name => { const f = zip.file(name); return f ? new DOMParser().parseFromString((await f.async('text')).replace(CTRL, ' '), 'application/xml') : null; };
@@ -23257,6 +23259,15 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         x.losses = await fileLosses(zip, doc, st, x);
         Array.from(doc.getElementsByTagNameNS(W_NS, 'fldSimple')).forEach(f => f.replaceWith(...f.childNodes));      // their text would be missing otherwise
         wordMath(doc, mk);
+        // an empty paragraph with a line above or below is a horizontal line, and aligned list items are matched by order
+        Array.from(doc.getElementsByTagNameNS(W_NS, 'p')).forEach(q => {
+          const pr = kid(q, 'pPr'), bd = kid(pr, 'pBdr'), line = ['top', 'bottom'].some(n => { const v = at(kid(bd, n), 'val'); return v && !/^(nil|none)$/.test(v); });
+          if (line && !kid(bd, 'left') && !kid(bd, 'right') && !q.textContent.trim() && !['drawing', 'pict', 'object', 'br', 'sectPr'].some(n => q.getElementsByTagNameNS(W_NS, n).length)) {
+            const old = kid(pr, 'pStyle'); if (old) old.remove();
+            pr.insertBefore(mk('pStyle', { val: 'FEDRHR' }), pr.firstChild); x.styleMap[0] = 'p.FEDRHR => hr:fresh';
+          }
+          if (kid(pr, 'numPr') && !/^heading/i.test(at(kid(pr, 'pStyle'), 'val') || '')) x.items.push({ center: 'center', right: 'right', end: 'right', both: 'justify' }[at(kid(pr, 'jc'), 'val')] || '');
+        });
         const keys = {}, open = [];
         Array.from(doc.getElementsByTagNameNS(W_NS, '*')).forEach(el => {
           if (el.localName === 'commentRangeStart') { if (comments[at(el, 'id')]) open.push(at(el, 'id')); return; }
@@ -23308,7 +23319,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         x.buffer = await zip.generateAsync({ type: 'arraybuffer' });
       } catch (err) {
         console.warn('Extended formatting could not be read', err);
-        return { buffer, runs: [], tables: [], images: [], theme: null, numbered: false, styleMap: [] };
+        return { buffer, runs: [], tables: [], images: [], items: [], theme: null, numbered: false, styleMap: [] };
       }
       return x;
     }
@@ -23360,6 +23371,8 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         if (cells.length === 1 && d.w) { t.className = 'box'; t.style.width = px(d.w / 20) + 'px'; }
         Array.from(t.rows).forEach((r, k) => { if (d.rows[k] > 100) r.style.height = px(d.rows[k] / 20) + 'px'; });
       });
+      const items = Array.from(root.querySelectorAll('li'));
+      if (items.length === x.items.length) items.forEach((li, i) => { if (x.items[i]) li.style.textAlign = x.items[i]; });
       const imgs = Array.from(root.querySelectorAll('img'));
       if (imgs.length === x.images.length) imgs.forEach((im, i) => { if (x.images[i]) im.style.width = px(x.images[i]) + 'px'; });
       ['toc', 'lof', 'lot'].forEach(k => root.querySelectorAll('p.fed-' + k).forEach((q, i) => { if (i) return q.remove(); const d = document.createElement('div'); d.className = 'toc'; if (k !== 'toc') d.setAttribute('data-list', k === 'lof' ? 'figure' : 'table'); d.setAttribute('contenteditable', 'false'); q.replaceWith(d); }));
@@ -24161,6 +24174,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       btn.disabled = true;
       setStatus('Saving…', 'busy');
       const name = safeName(docTitle.value) + '.docx';
+      let edits = state.edits;
       try {
         let pickedHandle = null;
         const usePicker = 'showSaveFilePicker' in window && !isTouch &&
@@ -24175,6 +24189,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             if (err.name === 'AbortError') throw err;   // user closed the dialog
           }
         }
+        edits = state.edits;                         // changes made from here on are not in the file
         const { blob, skipped } = await buildBlob(docTitle.value.trim() || 'Untitled document');
         let how = null;
 
@@ -24216,7 +24231,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         // 4) Everywhere else: ordinary download
         if (!how) { download(blob, name); how = `Downloaded ${name}`; }
 
-        if (!asCopy) { state.dirty = false; if (!state.fileName) state.fileName = name; }
+        if (!asCopy) { state.dirty = state.edits !== edits; if (!state.fileName) state.fileName = name; }
         renderFileName(); saveDraft();
         setStatus(how);
         toast(skipped ? `${how} · ${skipped} image${skipped > 1 ? 's' : ''} could not be included` : how);
