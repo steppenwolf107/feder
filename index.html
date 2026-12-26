@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'self' data: blob: https: http:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ts0g3NQ+tOucPjkdtATeX4S9wvaBUohqEA2KnQju6s=' 'sha256-iM9rEckQ527uLOR8g3WB1ODXAdRxAmI9qs4Jhnb5bfo=' 'sha256-ENhROauZS8vtMEH+X5VmU1u3orBWFNqVl+Ovl56hcTI=' 'sha256-IOecUWCxj+1+qO9nsFRBzWw+wuTOyojwv+IR/4m9YV4=' 'sha256-d0XT6v1RfeOo9A3YHNYfigHm0jZ/ZXUaHlYPmwi/zbk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21755,7 +21756,7 @@ var __async = (__this, __arguments, generator) => {
     async function readDocFonts(buffer) {
       const out = { font: null, headingFont: null, sizePt: null, lang: null, header: null, footer: null };
       try {
-        const zip = await JSZip.loadAsync(buffer);
+        const zip = await openZip(buffer);
         const stylesFile = zip.file('word/styles.xml');
         if (!stylesFile) return out;
         const theme = {};
@@ -23230,7 +23231,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
     async function readExtras(buffer) {
       const x = { buffer, runs: [], tables: [], images: [], items: [], theme: null, numbered: false, styleMap: [] };
       try {
-        const zip = await JSZip.loadAsync(buffer);
+        const zip = await openZip(buffer);
         const parse = async name => { const f = zip.file(name); return f ? new DOMParser().parseFromString((await f.async('text')).replace(CTRL, ' '), 'application/xml') : null; };
         const doc = await parse('word/document.xml');
         if (!doc) return x;
@@ -23409,6 +23410,14 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         });
         b.querySelectorAll(':scope > span.math').forEach(x => { plain(x); x.style.fontFamily = "'Cambria Math', Cambria, Georgia, serif"; });
       });
+    }
+    // A small file can unpack to many gigabytes and freeze the device
+    async function openZip(buffer) {
+      const zip = await JSZip.loadAsync(buffer);
+      let size = 0;
+      zip.forEach((name, f) => { size += (f._data && f._data.uncompressedSize) || 0; });
+      if (size > 6e8) throw new Error('document too large');
+      return zip;
     }
     async function openFile(file, handle) {
       if (!/\.docx$/i.test(file.name)) {
