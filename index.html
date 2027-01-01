@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ts0g3NQ+tOucPjkdtATeX4S9wvaBUohqEA2KnQju6s=' 'sha256-iM9rEckQ527uLOR8g3WB1ODXAdRxAmI9qs4Jhnb5bfo=' 'sha256-ENhROauZS8vtMEH+X5VmU1u3orBWFNqVl+Ovl56hcTI=' 'sha256-FuE7CH2eSRuJVnIkzrs1rnfg1ZQBV6s/zp35W+knj2o=' 'sha256-d0XT6v1RfeOo9A3YHNYfigHm0jZ/ZXUaHlYPmwi/zbk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ts0g3NQ+tOucPjkdtATeX4S9wvaBUohqEA2KnQju6s=' 'sha256-iM9rEckQ527uLOR8g3WB1ODXAdRxAmI9qs4Jhnb5bfo=' 'sha256-ENhROauZS8vtMEH+X5VmU1u3orBWFNqVl+Ovl56hcTI=' 'sha256-FIij8mDeCD2IXsp2GC2uuTN1XaAl48HxkFDkaVnZa4Y=' 'sha256-d0XT6v1RfeOo9A3YHNYfigHm0jZ/ZXUaHlYPmwi/zbk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23283,6 +23283,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             const cp = kid(rPr, 'caps'); if (cp && !/^(0|false)$/.test(at(cp, 'val') || '')) o.upper = 1;
             const sz = parseInt(at(kid(rPr, 'sz'), 'val'), 10); if (sz) o.size = sz / 2;
             const sp = parseInt(at(kid(rPr, 'spacing'), 'val'), 10); if (sp > 5) o.space = sp;
+            if (/^(0|false|off)$/.test(at(kid(rPr, 'b'), 'val') || '') && /^(heading|berschrift|titre|title|titel)/i.test(at(kid(kid(el.parentNode, 'pPr'), 'pStyle'), 'val') || '')) o.plain = 1;
             const fill = at(kid(rPr, 'shd'), 'fill'); if (/^[0-9a-f]{6}$/i.test(fill || '') && fill.toUpperCase() !== 'FFFFFF') o.fill = fill.toUpperCase();
           }
           if (open.length) o.cmt = open[open.length - 1];
@@ -23332,6 +23333,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         const mono = sp.closest('pre');
         if (o.color) sp.style.color = '#' + o.color;
         if (o.font && !base.includes(o.font) && !mono) sp.style.fontFamily = fontStack(o.font);
+        if (o.plain) sp.style.fontWeight = 'normal';
         if (o.caps) sp.style.fontVariant = 'small-caps';
         if (o.upper) sp.style.textTransform = 'uppercase';
         if (o.size) {
@@ -23623,7 +23625,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       }
       function runOptions(fmt) {
         const o = {};
-        if (fmt.bold) o.bold = true;
+        if (fmt.bold) o.bold = true; else if (fmt.bold === false) o.bold = false;      // light text in a heading
         if (fmt.italics) o.italics = true;
         if (fmt.underline) o.underline = { type: D.UnderlineType.SINGLE };
         if (fmt.strike) o.strike = true;
@@ -23695,7 +23697,9 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
         out = out || [];
         nodes.forEach(n => {
           if (n.nodeType === 3) {
-            const text = n.textContent.replace(/[\r\n]+[ \t]*/g, ' ').replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
+            const text = n.textContent.replace(/[\r\n]+[ \t]*/g, ' ')
+              .replace(/\u00a0/g, (c, i, s) => /\S/.test(s[i - 1] || ' ') && /\S/.test(s[i + 1] || ' ') ? c : ' ')   // kept in “10 m³”, but not where the browser writes it for typed spaces
+              .replace(/\u200b/g, '');
             if (text.includes('\t')) out.push(new D.TextRun(Object.assign({ children: [].concat(...text.split('\t').map((t, i) => (i ? [new D.Tab()] : []).concat(t ? [t] : []))) }, runOptions(fmt))));
             else if (text) out.push(new D.TextRun(Object.assign({ text }, runOptions(fmt))));
             return;
@@ -23728,7 +23732,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           }
           if (tag === 'IMG') {
             const img = images.get(n);
-            if (img) out.push(new D.ImageRun({ data: img.data, transformation: { width: img.width, height: img.height } }));
+            if (img) out.push(new D.ImageRun({ data: img.data, transformation: { width: img.width, height: img.height }, altText: img.alt ? { name: '', title: '', description: img.alt } : undefined }));
             return;
           }
           if (tag === 'A' && /^(https?:|mailto:|tel:)/i.test(n.getAttribute('href') || '')) {
@@ -23931,7 +23935,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
             const startCol = ci; ci += cell.colSpan || 1;
             const fill = cssColorToHex(cell.style && cell.style.backgroundColor) || (cell.tagName === 'TH' ? 'F2F2F2' : null);
             const content = [];
-            blocks(cell, content, { props: { spacing: { after: 0 } }, fmt: cell.tagName === 'TH' ? { bold: true } : {} });
+            blocks(cell, content, { props: Object.assign({ spacing: { after: 0 } }, alignOf(cell) ? { alignment: alignOf(cell) } : {}), fmt: cell.tagName === 'TH' ? { bold: true } : {} });
             if (!content.length || content[content.length - 1] instanceof D.Table) content.push(new D.Paragraph({ children: [] }));
             const span = cell.colSpan || 1;
             return new D.TableCell({
@@ -24145,7 +24149,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
           const maxPx = maxImgPx();
           let width = Math.min(maxPx, shownW ? toWord(shownW) : Math.min(probe.naturalWidth, maxPx));
           let height = Math.round(width * probe.naturalHeight / probe.naturalWidth);
-          map.set(img, { data, width, height });
+          map.set(img, { data, width, height, alt: (img.getAttribute('alt') || '').replace(CTRL, ' ') });
         } catch (e) {
           skipped++;
         }
