@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ts0g3NQ+tOucPjkdtATeX4S9wvaBUohqEA2KnQju6s=' 'sha256-iM9rEckQ527uLOR8g3WB1ODXAdRxAmI9qs4Jhnb5bfo=' 'sha256-ENhROauZS8vtMEH+X5VmU1u3orBWFNqVl+Ovl56hcTI=' 'sha256-FIij8mDeCD2IXsp2GC2uuTN1XaAl48HxkFDkaVnZa4Y=' 'sha256-d0XT6v1RfeOo9A3YHNYfigHm0jZ/ZXUaHlYPmwi/zbk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2ts0g3NQ+tOucPjkdtATeX4S9wvaBUohqEA2KnQju6s=' 'sha256-iM9rEckQ527uLOR8g3WB1ODXAdRxAmI9qs4Jhnb5bfo=' 'sha256-ENhROauZS8vtMEH+X5VmU1u3orBWFNqVl+Ovl56hcTI=' 'sha256-sqp6xPTfZFt6+4YY8iRI6ZQK542zpPv9qPcvnkcm2PQ=' 'sha256-d0XT6v1RfeOo9A3YHNYfigHm0jZ/ZXUaHlYPmwi/zbk='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22851,7 +22851,7 @@ ABSHEAD: () => `font: 700 12.5px/1.2 var(--doc-font); font-variant: small-caps; 
       tidyPaste(root);
       return root;
     }
-    const CTRL = /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g;             // not allowed in Word files, one of them makes the whole file unreadable
+    const CTRL = /[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]|[\ud800-\udfff]/gu;             // not allowed in Word files, nor is half an emoji, one of them makes the whole file unreadable
     function allSelected() {
       const sel = selectionInEditor();
       if (!sel || sel.isCollapsed || editor.children.length < 2) return false;
